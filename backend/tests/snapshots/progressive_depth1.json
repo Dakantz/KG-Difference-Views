@@ -1,0 +1,2139 @@
+{
+ "empty": {
+  "request": {
+   "categorical_samples": null,
+   "constraint_sample_size": null,
+   "count_limit": null,
+   "count_subject": null,
+   "graph": {
+    "links": [],
+    "subjects": []
+   },
+   "numeric_percentiles": null,
+   "sample_constraints": null,
+   "sample_size": 10,
+   "seed": null,
+   "subject_ids": null
+  },
+  "result": {
+   "base_count": null,
+   "candidate_count": 3,
+   "constraint_candidate_count": null,
+   "count_limit": 1000000,
+   "count_subject": null,
+   "failed_constraints": [],
+   "modifications": [
+    {
+     "constraint": null,
+     "count": 1,
+     "description": "Start from person",
+     "details": {
+      "links": {},
+      "subjects": {
+       "person_1": {
+        "descendants": {},
+        "instance_count": 1,
+        "label": "person",
+        "properties": {},
+        "refcount": 0,
+        "spos": {
+         "rdfs:label": {
+          "label": null,
+          "property": "rdfs:label",
+          "values": [
+           {
+            "label": null,
+            "value": "person"
+           }
+          ]
+         }
+        },
+        "subject_id": "dbo:Person",
+        "subject_type": "class",
+        "total_descendants": 0
+       }
+      }
+     },
+     "id": "start|<http://dbpedia.org/ontology/Person>",
+     "kind": "start",
+     "label": "person",
+     "operations": [
+      {
+       "data": {
+        "id": "person_1",
+        "label": "person",
+        "subqueries": [],
+        "uri": "<http://dbpedia.org/ontology/Person>"
+       },
+       "operation": "add",
+       "subject_id": null
+      }
+     ]
+    },
+    {
+     "constraint": null,
+     "count": 0,
+     "description": "Start from place",
+     "details": {
+      "links": {},
+      "subjects": {
+       "place_1": {
+        "descendants": {},
+        "instance_count": 0,
+        "label": "place",
+        "properties": {},
+        "refcount": 0,
+        "spos": {
+         "rdfs:label": {
+          "label": null,
+          "property": "rdfs:label",
+          "values": [
+           {
+            "label": null,
+            "value": "place"
+           }
+          ]
+         }
+        },
+        "subject_id": "dbo:Place",
+        "subject_type": "class",
+        "total_descendants": 0
+       }
+      }
+     },
+     "id": "start|<http://dbpedia.org/ontology/Place>",
+     "kind": "start",
+     "label": "place",
+     "operations": [
+      {
+       "data": {
+        "id": "place_1",
+        "label": "place",
+        "subqueries": [],
+        "uri": "<http://dbpedia.org/ontology/Place>"
+       },
+       "operation": "add",
+       "subject_id": null
+      }
+     ]
+    },
+    {
+     "constraint": null,
+     "count": 0,
+     "description": "Start from vehicle",
+     "details": {
+      "links": {},
+      "subjects": {
+       "vehicle_1": {
+        "descendants": {},
+        "instance_count": 0,
+        "label": "vehicle",
+        "properties": {},
+        "refcount": 0,
+        "spos": {
+         "rdfs:label": {
+          "label": null,
+          "property": "rdfs:label",
+          "values": [
+           {
+            "label": null,
+            "value": "vehicle"
+           }
+          ]
+         }
+        },
+        "subject_id": "dbo:Vehicle",
+        "subject_type": "class",
+        "total_descendants": 0
+       }
+      }
+     },
+     "id": "start|<http://dbpedia.org/ontology/Vehicle>",
+     "kind": "start",
+     "label": "vehicle",
+     "operations": [
+      {
+       "data": {
+        "id": "vehicle_1",
+        "label": "vehicle",
+        "subqueries": [],
+        "uri": "<http://dbpedia.org/ontology/Vehicle>"
+       },
+       "operation": "add",
+       "subject_id": null
+      }
+     ]
+    }
+   ],
+   "seed": 2760303915
+  },
+  "ttl": "empty"
+ },
+ "fleet_constraints": {
+  "request": {
+   "categorical_samples": null,
+   "constraint_sample_size": 64,
+   "count_limit": null,
+   "count_subject": null,
+   "graph": {
+    "links": [
+     {
+      "allow_arbitrary": null,
+      "from_subject_id": "ship",
+      "from_subject_label": null,
+      "from_subject_uri": null,
+      "id": "l0",
+      "label": "homeport",
+      "property_type": null,
+      "quantifier": null,
+      "semantic_link_type": null,
+      "to_subject_id": "t0",
+      "to_subject_label": null,
+      "to_subject_uri": null,
+      "uri": "<http://dbpedia.org/ontology/homeport>"
+     }
+    ],
+    "subjects": [
+     {
+      "id": "ship",
+      "label": "ship",
+      "subqueries": [],
+      "uri": "<http://dbpedia.org/ontology/Ship>"
+     },
+     {
+      "id": "t0",
+      "label": "country",
+      "subqueries": [],
+      "uri": "<http://dbpedia.org/ontology/Country>"
+     }
+    ]
+   },
+   "numeric_percentiles": null,
+   "sample_constraints": true,
+   "sample_size": 1,
+   "seed": 1,
+   "subject_ids": null
+  },
+  "result": {
+   "base_count": 10,
+   "candidate_count": 0,
+   "constraint_candidate_count": 7,
+   "count_limit": 1000000,
+   "count_subject": "ship",
+   "failed_constraints": [],
+   "modifications": [
+    {
+     "constraint": {
+      "frequency": 7,
+      "kind": "category",
+      "percentile": null,
+      "property_id": "<http://dbpedia.org/ontology/inService>",
+      "property_label": "in service",
+      "subject_id": "ship",
+      "value": "true"
+     },
+     "count": 7,
+     "description": "Keep the ship results with in service = true (7 of the current results)",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/inService>|equals|True",
+     "kind": "constraint",
+     "label": "ship: in service = true",
+     "operations": [
+      {
+       "data": {
+        "id": "in_service_1",
+        "property_id": "<http://dbpedia.org/ontology/inService>",
+        "property_label": "in service",
+        "property_type": "xsd:boolean",
+        "type": "boolean",
+        "value": true
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": 3,
+      "kind": "category",
+      "percentile": null,
+      "property_id": "<http://dbpedia.org/ontology/inService>",
+      "property_label": "in service",
+      "subject_id": "ship",
+      "value": "false"
+     },
+     "count": 3,
+     "description": "Keep the ship results with in service = false (3 of the current results)",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/inService>|equals|False",
+     "kind": "constraint",
+     "label": "ship: in service = false",
+     "operations": [
+      {
+       "data": {
+        "id": "in_service_2",
+        "property_id": "<http://dbpedia.org/ontology/inService>",
+        "property_label": "in service",
+        "property_type": "xsd:boolean",
+        "type": "boolean",
+        "value": false
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 10.0,
+      "property_id": "<http://dbpedia.org/ontology/length>",
+      "property_label": "length",
+      "subject_id": "ship",
+      "value": "10"
+     },
+     "count": 0,
+     "description": "Keep the ship results with length below its 10th percentile 10",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/length>|less|10.0",
+     "kind": "constraint",
+     "label": "ship: length < 10 (p10)",
+     "operations": [
+      {
+       "data": {
+        "id": "length_1",
+        "operator": "less",
+        "property_id": "<http://dbpedia.org/ontology/length>",
+        "property_label": "length",
+        "property_type": "xsd:double",
+        "type": "number",
+        "value": 10.0
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 25.0,
+      "property_id": "<http://dbpedia.org/ontology/length>",
+      "property_label": "length",
+      "subject_id": "ship",
+      "value": "30"
+     },
+     "count": 2,
+     "description": "Keep the ship results with length below its 25th percentile 30",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/length>|less|30.0",
+     "kind": "constraint",
+     "label": "ship: length < 30 (p25)",
+     "operations": [
+      {
+       "data": {
+        "id": "length_2",
+        "operator": "less",
+        "property_id": "<http://dbpedia.org/ontology/length>",
+        "property_label": "length",
+        "property_type": "xsd:double",
+        "type": "number",
+        "value": 30.0
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 50.0,
+      "property_id": "<http://dbpedia.org/ontology/length>",
+      "property_label": "length",
+      "subject_id": "ship",
+      "value": "50"
+     },
+     "count": 5,
+     "description": "Keep the ship results with length above its 50th percentile 50",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/length>|greater|50.0",
+     "kind": "constraint",
+     "label": "ship: length > 50 (p50)",
+     "operations": [
+      {
+       "data": {
+        "id": "length_3",
+        "operator": "greater",
+        "property_id": "<http://dbpedia.org/ontology/length>",
+        "property_label": "length",
+        "property_type": "xsd:double",
+        "type": "number",
+        "value": 50.0
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 75.0,
+      "property_id": "<http://dbpedia.org/ontology/length>",
+      "property_label": "length",
+      "subject_id": "ship",
+      "value": "80"
+     },
+     "count": 2,
+     "description": "Keep the ship results with length above its 75th percentile 80",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/length>|greater|80.0",
+     "kind": "constraint",
+     "label": "ship: length > 80 (p75)",
+     "operations": [
+      {
+       "data": {
+        "id": "length_4",
+        "operator": "greater",
+        "property_id": "<http://dbpedia.org/ontology/length>",
+        "property_label": "length",
+        "property_type": "xsd:double",
+        "type": "number",
+        "value": 80.0
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 90.0,
+      "property_id": "<http://dbpedia.org/ontology/length>",
+      "property_label": "length",
+      "subject_id": "ship",
+      "value": "90"
+     },
+     "count": 1,
+     "description": "Keep the ship results with length above its 90th percentile 90",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/length>|greater|90.0",
+     "kind": "constraint",
+     "label": "ship: length > 90 (p90)",
+     "operations": [
+      {
+       "data": {
+        "id": "length_5",
+        "operator": "greater",
+        "property_id": "<http://dbpedia.org/ontology/length>",
+        "property_label": "length",
+        "property_type": "xsd:double",
+        "type": "number",
+        "value": 90.0
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": 5,
+      "kind": "category",
+      "percentile": null,
+      "property_id": "<http://dbpedia.org/ontology/shipClass>",
+      "property_label": "ship class",
+      "subject_id": "ship",
+      "value": "Frigate"
+     },
+     "count": 5,
+     "description": "Keep the ship results with ship class = \"Frigate\" (5 of the current results)",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/shipClass>|equals|Frigate",
+     "kind": "constraint",
+     "label": "ship: ship class = \"Frigate\"",
+     "operations": [
+      {
+       "data": {
+        "id": "ship_class_1",
+        "operator": "equals",
+        "property_id": "<http://dbpedia.org/ontology/shipClass>",
+        "property_label": "ship class",
+        "property_type": "xsd:string",
+        "type": "string",
+        "value": "Frigate"
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": 3,
+      "kind": "category",
+      "percentile": null,
+      "property_id": "<http://dbpedia.org/ontology/shipClass>",
+      "property_label": "ship class",
+      "subject_id": "ship",
+      "value": "Sloop"
+     },
+     "count": 3,
+     "description": "Keep the ship results with ship class = \"Sloop\" (3 of the current results)",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/shipClass>|equals|Sloop",
+     "kind": "constraint",
+     "label": "ship: ship class = \"Sloop\"",
+     "operations": [
+      {
+       "data": {
+        "id": "ship_class_2",
+        "operator": "equals",
+        "property_id": "<http://dbpedia.org/ontology/shipClass>",
+        "property_label": "ship class",
+        "property_type": "xsd:string",
+        "type": "string",
+        "value": "Sloop"
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 10.0,
+      "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+      "property_label": "ship launch",
+      "subject_id": "ship",
+      "value": "1900-01-01"
+     },
+     "count": 0,
+     "description": "Keep the ship results with ship launch below its 10th percentile 1900-01-01",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/shipLaunch>|less|1900-01-01",
+     "kind": "constraint",
+     "label": "ship: ship launch < 1900-01-01 (p10)",
+     "operations": [
+      {
+       "data": {
+        "id": "ship_launch_1",
+        "operator": "less",
+        "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+        "property_label": "ship launch",
+        "property_type": "xsd:date",
+        "type": "date",
+        "value": "1900-01-01"
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 25.0,
+      "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+      "property_label": "ship launch",
+      "subject_id": "ship",
+      "value": "1902-01-01"
+     },
+     "count": 2,
+     "description": "Keep the ship results with ship launch below its 25th percentile 1902-01-01",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/shipLaunch>|less|1902-01-01",
+     "kind": "constraint",
+     "label": "ship: ship launch < 1902-01-01 (p25)",
+     "operations": [
+      {
+       "data": {
+        "id": "ship_launch_2",
+        "operator": "less",
+        "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+        "property_label": "ship launch",
+        "property_type": "xsd:date",
+        "type": "date",
+        "value": "1902-01-01"
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 50.0,
+      "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+      "property_label": "ship launch",
+      "subject_id": "ship",
+      "value": "1904-01-01"
+     },
+     "count": 5,
+     "description": "Keep the ship results with ship launch above its 50th percentile 1904-01-01",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/shipLaunch>|greater|1904-01-01",
+     "kind": "constraint",
+     "label": "ship: ship launch > 1904-01-01 (p50)",
+     "operations": [
+      {
+       "data": {
+        "id": "ship_launch_3",
+        "operator": "greater",
+        "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+        "property_label": "ship launch",
+        "property_type": "xsd:date",
+        "type": "date",
+        "value": "1904-01-01"
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 75.0,
+      "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+      "property_label": "ship launch",
+      "subject_id": "ship",
+      "value": "1907-01-01"
+     },
+     "count": 2,
+     "description": "Keep the ship results with ship launch above its 75th percentile 1907-01-01",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/shipLaunch>|greater|1907-01-01",
+     "kind": "constraint",
+     "label": "ship: ship launch > 1907-01-01 (p75)",
+     "operations": [
+      {
+       "data": {
+        "id": "ship_launch_4",
+        "operator": "greater",
+        "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+        "property_label": "ship launch",
+        "property_type": "xsd:date",
+        "type": "date",
+        "value": "1907-01-01"
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 90.0,
+      "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+      "property_label": "ship launch",
+      "subject_id": "ship",
+      "value": "1908-01-01"
+     },
+     "count": 1,
+     "description": "Keep the ship results with ship launch above its 90th percentile 1908-01-01",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/shipLaunch>|greater|1908-01-01",
+     "kind": "constraint",
+     "label": "ship: ship launch > 1908-01-01 (p90)",
+     "operations": [
+      {
+       "data": {
+        "id": "ship_launch_5",
+        "operator": "greater",
+        "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+        "property_label": "ship launch",
+        "property_type": "xsd:date",
+        "type": "date",
+        "value": "1908-01-01"
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": 6,
+      "kind": "category",
+      "percentile": null,
+      "property_id": null,
+      "property_label": null,
+      "subject_id": "t0",
+      "value": "England"
+     },
+     "count": 6,
+     "description": "Keep the country results with = England (6 of the current results)",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "t0|instance|equals|<http://dbpedia.org/resource/England>",
+     "kind": "constraint",
+     "label": "country: = England",
+     "operations": [
+      {
+       "data": {
+        "id": "instance_1",
+        "instance_id": "<http://dbpedia.org/resource/England>",
+        "instance_label": "England",
+        "property_id": null,
+        "property_label": null,
+        "property_type": "owl:Thing",
+        "type": "subject"
+       },
+       "operation": "add",
+       "subject_id": "t0"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": 3,
+      "kind": "category",
+      "percentile": null,
+      "property_id": null,
+      "property_label": null,
+      "subject_id": "t0",
+      "value": "France"
+     },
+     "count": 3,
+     "description": "Keep the country results with = France (3 of the current results)",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "t0|instance|equals|<http://dbpedia.org/resource/France>",
+     "kind": "constraint",
+     "label": "country: = France",
+     "operations": [
+      {
+       "data": {
+        "id": "instance_2",
+        "instance_id": "<http://dbpedia.org/resource/France>",
+        "instance_label": "France",
+        "property_id": null,
+        "property_label": null,
+        "property_type": "owl:Thing",
+        "type": "subject"
+       },
+       "operation": "add",
+       "subject_id": "t0"
+      }
+     ]
+    }
+   ],
+   "seed": 1
+  },
+  "ttl": "fleet"
+ },
+ "fleet_constraints_seed5": {
+  "request": {
+   "categorical_samples": null,
+   "constraint_sample_size": null,
+   "count_limit": null,
+   "count_subject": null,
+   "graph": {
+    "links": [],
+    "subjects": [
+     {
+      "id": "ship",
+      "label": "ship",
+      "subqueries": [],
+      "uri": "<http://dbpedia.org/ontology/Ship>"
+     }
+    ]
+   },
+   "numeric_percentiles": [
+    25.0,
+    50.0,
+    90.0
+   ],
+   "sample_constraints": true,
+   "sample_size": 3,
+   "seed": 5,
+   "subject_ids": null
+  },
+  "result": {
+   "base_count": 12,
+   "candidate_count": 1,
+   "constraint_candidate_count": 6,
+   "count_limit": 1000000,
+   "count_subject": "ship",
+   "failed_constraints": [],
+   "modifications": [
+    {
+     "constraint": null,
+     "count": 10,
+     "description": "Link ship by homeport to a new country",
+     "details": {
+      "links": {
+       "homeport_1": {
+        "from_id": "dbo:Ship",
+        "from_subject": null,
+        "instance_count": 10,
+        "label": "homeport",
+        "link_id": 6,
+        "link_type": "owl:ObjectProperty",
+        "property_id": "dbo:homeport",
+        "to_id": "dbo:Country",
+        "to_proptype": null,
+        "to_subject": null
+       }
+      },
+      "subjects": {
+       "country_1": {
+        "descendants": {},
+        "instance_count": 3,
+        "label": "country",
+        "properties": {},
+        "refcount": 0,
+        "spos": {
+         "rdfs:label": {
+          "label": null,
+          "property": "rdfs:label",
+          "values": [
+           {
+            "label": null,
+            "value": "country"
+           }
+          ]
+         }
+        },
+        "subject_id": "dbo:Country",
+        "subject_type": "class",
+        "total_descendants": 0
+       }
+      }
+     },
+     "id": "ship|<http://dbpedia.org/ontology/homeport>|<http://dbpedia.org/ontology/Country>",
+     "kind": "link",
+     "label": "ship \u2192 homeport \u2192 country",
+     "operations": [
+      {
+       "data": {
+        "id": "country_1",
+        "label": "country",
+        "subqueries": [],
+        "uri": "<http://dbpedia.org/ontology/Country>"
+       },
+       "operation": "add",
+       "subject_id": null
+      },
+      {
+       "data": {
+        "allow_arbitrary": null,
+        "from_subject_id": "ship",
+        "from_subject_label": "ship",
+        "from_subject_uri": "<http://dbpedia.org/ontology/Ship>",
+        "id": "homeport_1",
+        "label": "homeport",
+        "property_type": null,
+        "quantifier": null,
+        "semantic_link_type": null,
+        "to_subject_id": "country_1",
+        "to_subject_label": "country",
+        "to_subject_uri": "<http://dbpedia.org/ontology/Country>",
+        "uri": "<http://dbpedia.org/ontology/homeport>"
+       },
+       "operation": "add",
+       "subject_id": null
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": 2,
+      "kind": "category",
+      "percentile": null,
+      "property_id": "rdfs:label",
+      "property_label": "label",
+      "subject_id": "ship",
+      "value": "Enterprise"
+     },
+     "count": 2,
+     "description": "Keep the ship results with label = \"Enterprise\" (2 of the current results)",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|rdfs:label|equals|Enterprise",
+     "kind": "constraint",
+     "label": "ship: label = \"Enterprise\"",
+     "operations": [
+      {
+       "data": {
+        "id": "label_1",
+        "operator": "equals",
+        "property_id": "rdfs:label",
+        "property_label": "label",
+        "property_type": "xsd:string",
+        "type": "string",
+        "value": "Enterprise"
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": 7,
+      "kind": "category",
+      "percentile": null,
+      "property_id": "<http://dbpedia.org/ontology/inService>",
+      "property_label": "in service",
+      "subject_id": "ship",
+      "value": "true"
+     },
+     "count": 7,
+     "description": "Keep the ship results with in service = true (7 of the current results)",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/inService>|equals|True",
+     "kind": "constraint",
+     "label": "ship: in service = true",
+     "operations": [
+      {
+       "data": {
+        "id": "in_service_1",
+        "property_id": "<http://dbpedia.org/ontology/inService>",
+        "property_label": "in service",
+        "property_type": "xsd:boolean",
+        "type": "boolean",
+        "value": true
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": 3,
+      "kind": "category",
+      "percentile": null,
+      "property_id": "<http://dbpedia.org/ontology/inService>",
+      "property_label": "in service",
+      "subject_id": "ship",
+      "value": "false"
+     },
+     "count": 3,
+     "description": "Keep the ship results with in service = false (3 of the current results)",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/inService>|equals|False",
+     "kind": "constraint",
+     "label": "ship: in service = false",
+     "operations": [
+      {
+       "data": {
+        "id": "in_service_2",
+        "property_id": "<http://dbpedia.org/ontology/inService>",
+        "property_label": "in service",
+        "property_type": "xsd:boolean",
+        "type": "boolean",
+        "value": false
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 25.0,
+      "property_id": "<http://dbpedia.org/ontology/length>",
+      "property_label": "length",
+      "subject_id": "ship",
+      "value": "30"
+     },
+     "count": 2,
+     "description": "Keep the ship results with length below its 25th percentile 30",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/length>|less|30.0",
+     "kind": "constraint",
+     "label": "ship: length < 30 (p25)",
+     "operations": [
+      {
+       "data": {
+        "id": "length_1",
+        "operator": "less",
+        "property_id": "<http://dbpedia.org/ontology/length>",
+        "property_label": "length",
+        "property_type": "xsd:double",
+        "type": "number",
+        "value": 30.0
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 50.0,
+      "property_id": "<http://dbpedia.org/ontology/length>",
+      "property_label": "length",
+      "subject_id": "ship",
+      "value": "60"
+     },
+     "count": 6,
+     "description": "Keep the ship results with length above its 50th percentile 60",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/length>|greater|60.0",
+     "kind": "constraint",
+     "label": "ship: length > 60 (p50)",
+     "operations": [
+      {
+       "data": {
+        "id": "length_2",
+        "operator": "greater",
+        "property_id": "<http://dbpedia.org/ontology/length>",
+        "property_label": "length",
+        "property_type": "xsd:double",
+        "type": "number",
+        "value": 60.0
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 90.0,
+      "property_id": "<http://dbpedia.org/ontology/length>",
+      "property_label": "length",
+      "subject_id": "ship",
+      "value": "1000"
+     },
+     "count": 1,
+     "description": "Keep the ship results with length above its 90th percentile 1000",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/length>|greater|1000.0",
+     "kind": "constraint",
+     "label": "ship: length > 1000 (p90)",
+     "operations": [
+      {
+       "data": {
+        "id": "length_3",
+        "operator": "greater",
+        "property_id": "<http://dbpedia.org/ontology/length>",
+        "property_label": "length",
+        "property_type": "xsd:double",
+        "type": "number",
+        "value": 1000.0
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": 5,
+      "kind": "category",
+      "percentile": null,
+      "property_id": "<http://dbpedia.org/ontology/shipClass>",
+      "property_label": "ship class",
+      "subject_id": "ship",
+      "value": "Frigate"
+     },
+     "count": 5,
+     "description": "Keep the ship results with ship class = \"Frigate\" (5 of the current results)",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/shipClass>|equals|Frigate",
+     "kind": "constraint",
+     "label": "ship: ship class = \"Frigate\"",
+     "operations": [
+      {
+       "data": {
+        "id": "ship_class_1",
+        "operator": "equals",
+        "property_id": "<http://dbpedia.org/ontology/shipClass>",
+        "property_label": "ship class",
+        "property_type": "xsd:string",
+        "type": "string",
+        "value": "Frigate"
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": 3,
+      "kind": "category",
+      "percentile": null,
+      "property_id": "<http://dbpedia.org/ontology/shipClass>",
+      "property_label": "ship class",
+      "subject_id": "ship",
+      "value": "Sloop"
+     },
+     "count": 3,
+     "description": "Keep the ship results with ship class = \"Sloop\" (3 of the current results)",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/shipClass>|equals|Sloop",
+     "kind": "constraint",
+     "label": "ship: ship class = \"Sloop\"",
+     "operations": [
+      {
+       "data": {
+        "id": "ship_class_2",
+        "operator": "equals",
+        "property_id": "<http://dbpedia.org/ontology/shipClass>",
+        "property_label": "ship class",
+        "property_type": "xsd:string",
+        "type": "string",
+        "value": "Sloop"
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 25.0,
+      "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+      "property_label": "ship launch",
+      "subject_id": "ship",
+      "value": "1902-01-01"
+     },
+     "count": 2,
+     "description": "Keep the ship results with ship launch below its 25th percentile 1902-01-01",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/shipLaunch>|less|1902-01-01",
+     "kind": "constraint",
+     "label": "ship: ship launch < 1902-01-01 (p25)",
+     "operations": [
+      {
+       "data": {
+        "id": "ship_launch_1",
+        "operator": "less",
+        "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+        "property_label": "ship launch",
+        "property_type": "xsd:date",
+        "type": "date",
+        "value": "1902-01-01"
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 50.0,
+      "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+      "property_label": "ship launch",
+      "subject_id": "ship",
+      "value": "1904-01-01"
+     },
+     "count": 5,
+     "description": "Keep the ship results with ship launch above its 50th percentile 1904-01-01",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/shipLaunch>|greater|1904-01-01",
+     "kind": "constraint",
+     "label": "ship: ship launch > 1904-01-01 (p50)",
+     "operations": [
+      {
+       "data": {
+        "id": "ship_launch_2",
+        "operator": "greater",
+        "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+        "property_label": "ship launch",
+        "property_type": "xsd:date",
+        "type": "date",
+        "value": "1904-01-01"
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    },
+    {
+     "constraint": {
+      "frequency": null,
+      "kind": "percentile",
+      "percentile": 90.0,
+      "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+      "property_label": "ship launch",
+      "subject_id": "ship",
+      "value": "1908-01-01"
+     },
+     "count": 1,
+     "description": "Keep the ship results with ship launch above its 90th percentile 1908-01-01",
+     "details": {
+      "links": {},
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/shipLaunch>|greater|1908-01-01",
+     "kind": "constraint",
+     "label": "ship: ship launch > 1908-01-01 (p90)",
+     "operations": [
+      {
+       "data": {
+        "id": "ship_launch_3",
+        "operator": "greater",
+        "property_id": "<http://dbpedia.org/ontology/shipLaunch>",
+        "property_label": "ship launch",
+        "property_type": "xsd:date",
+        "type": "date",
+        "value": "1908-01-01"
+       },
+       "operation": "add",
+       "subject_id": "ship"
+      }
+     ]
+    }
+   ],
+   "seed": 5
+  },
+  "ttl": "fleet"
+ },
+ "wide_person": {
+  "request": {
+   "categorical_samples": null,
+   "constraint_sample_size": null,
+   "count_limit": null,
+   "count_subject": null,
+   "graph": {
+    "links": [],
+    "subjects": [
+     {
+      "id": "p",
+      "label": "person",
+      "subqueries": [],
+      "uri": "<http://dbpedia.org/ontology/Person>"
+     }
+    ]
+   },
+   "numeric_percentiles": null,
+   "sample_constraints": null,
+   "sample_size": 7,
+   "seed": 4,
+   "subject_ids": null
+  },
+  "result": {
+   "base_count": 1,
+   "candidate_count": 20,
+   "constraint_candidate_count": null,
+   "count_limit": 1000000,
+   "count_subject": "p",
+   "failed_constraints": [],
+   "modifications": [
+    {
+     "constraint": null,
+     "count": 0,
+     "description": "Link person by prop 1 to a new place",
+     "details": {
+      "links": {
+       "prop_1_1": {
+        "from_id": "dbo:Person",
+        "from_subject": null,
+        "instance_count": 0,
+        "label": "prop 1",
+        "link_id": 0,
+        "link_type": "owl:ObjectProperty",
+        "property_id": "dbo:prop1",
+        "to_id": "dbo:Place",
+        "to_proptype": null,
+        "to_subject": null
+       }
+      },
+      "subjects": {
+       "place_1": {
+        "descendants": {},
+        "instance_count": 0,
+        "label": "place",
+        "properties": {},
+        "refcount": 0,
+        "spos": {
+         "rdfs:label": {
+          "label": null,
+          "property": "rdfs:label",
+          "values": [
+           {
+            "label": null,
+            "value": "place"
+           }
+          ]
+         }
+        },
+        "subject_id": "dbo:Place",
+        "subject_type": "class",
+        "total_descendants": 0
+       }
+      }
+     },
+     "id": "p|<http://dbpedia.org/ontology/prop1>|<http://dbpedia.org/ontology/Place>",
+     "kind": "link",
+     "label": "person \u2192 prop 1 \u2192 place",
+     "operations": [
+      {
+       "data": {
+        "id": "place_1",
+        "label": "place",
+        "subqueries": [],
+        "uri": "<http://dbpedia.org/ontology/Place>"
+       },
+       "operation": "add",
+       "subject_id": null
+      },
+      {
+       "data": {
+        "allow_arbitrary": null,
+        "from_subject_id": "p",
+        "from_subject_label": "person",
+        "from_subject_uri": "<http://dbpedia.org/ontology/Person>",
+        "id": "prop_1_1",
+        "label": "prop 1",
+        "property_type": null,
+        "quantifier": null,
+        "semantic_link_type": null,
+        "to_subject_id": "place_1",
+        "to_subject_label": "place",
+        "to_subject_uri": "<http://dbpedia.org/ontology/Place>",
+        "uri": "<http://dbpedia.org/ontology/prop1>"
+       },
+       "operation": "add",
+       "subject_id": null
+      }
+     ]
+    },
+    {
+     "constraint": null,
+     "count": 0,
+     "description": "Link person by prop 10 to a new place",
+     "details": {
+      "links": {
+       "prop_10_1": {
+        "from_id": "dbo:Person",
+        "from_subject": null,
+        "instance_count": 0,
+        "label": "prop 10",
+        "link_id": 21,
+        "link_type": "owl:ObjectProperty",
+        "property_id": "dbo:prop10",
+        "to_id": "dbo:Place",
+        "to_proptype": null,
+        "to_subject": null
+       }
+      },
+      "subjects": {
+       "place_2": {
+        "descendants": {},
+        "instance_count": 0,
+        "label": "place",
+        "properties": {},
+        "refcount": 0,
+        "spos": {
+         "rdfs:label": {
+          "label": null,
+          "property": "rdfs:label",
+          "values": [
+           {
+            "label": null,
+            "value": "place"
+           }
+          ]
+         }
+        },
+        "subject_id": "dbo:Place",
+        "subject_type": "class",
+        "total_descendants": 0
+       }
+      }
+     },
+     "id": "p|<http://dbpedia.org/ontology/prop10>|<http://dbpedia.org/ontology/Place>",
+     "kind": "link",
+     "label": "person \u2192 prop 10 \u2192 place",
+     "operations": [
+      {
+       "data": {
+        "id": "place_2",
+        "label": "place",
+        "subqueries": [],
+        "uri": "<http://dbpedia.org/ontology/Place>"
+       },
+       "operation": "add",
+       "subject_id": null
+      },
+      {
+       "data": {
+        "allow_arbitrary": null,
+        "from_subject_id": "p",
+        "from_subject_label": "person",
+        "from_subject_uri": "<http://dbpedia.org/ontology/Person>",
+        "id": "prop_10_1",
+        "label": "prop 10",
+        "property_type": null,
+        "quantifier": null,
+        "semantic_link_type": null,
+        "to_subject_id": "place_2",
+        "to_subject_label": "place",
+        "to_subject_uri": "<http://dbpedia.org/ontology/Place>",
+        "uri": "<http://dbpedia.org/ontology/prop10>"
+       },
+       "operation": "add",
+       "subject_id": null
+      }
+     ]
+    },
+    {
+     "constraint": null,
+     "count": 0,
+     "description": "Link person by prop 11 to a new place",
+     "details": {
+      "links": {
+       "prop_11_1": {
+        "from_id": "dbo:Person",
+        "from_subject": null,
+        "instance_count": 0,
+        "label": "prop 11",
+        "link_id": 4,
+        "link_type": "owl:ObjectProperty",
+        "property_id": "dbo:prop11",
+        "to_id": "dbo:Place",
+        "to_proptype": null,
+        "to_subject": null
+       }
+      },
+      "subjects": {
+       "place_3": {
+        "descendants": {},
+        "instance_count": 0,
+        "label": "place",
+        "properties": {},
+        "refcount": 0,
+        "spos": {
+         "rdfs:label": {
+          "label": null,
+          "property": "rdfs:label",
+          "values": [
+           {
+            "label": null,
+            "value": "place"
+           }
+          ]
+         }
+        },
+        "subject_id": "dbo:Place",
+        "subject_type": "class",
+        "total_descendants": 0
+       }
+      }
+     },
+     "id": "p|<http://dbpedia.org/ontology/prop11>|<http://dbpedia.org/ontology/Place>",
+     "kind": "link",
+     "label": "person \u2192 prop 11 \u2192 place",
+     "operations": [
+      {
+       "data": {
+        "id": "place_3",
+        "label": "place",
+        "subqueries": [],
+        "uri": "<http://dbpedia.org/ontology/Place>"
+       },
+       "operation": "add",
+       "subject_id": null
+      },
+      {
+       "data": {
+        "allow_arbitrary": null,
+        "from_subject_id": "p",
+        "from_subject_label": "person",
+        "from_subject_uri": "<http://dbpedia.org/ontology/Person>",
+        "id": "prop_11_1",
+        "label": "prop 11",
+        "property_type": null,
+        "quantifier": null,
+        "semantic_link_type": null,
+        "to_subject_id": "place_3",
+        "to_subject_label": "place",
+        "to_subject_uri": "<http://dbpedia.org/ontology/Place>",
+        "uri": "<http://dbpedia.org/ontology/prop11>"
+       },
+       "operation": "add",
+       "subject_id": null
+      }
+     ]
+    },
+    {
+     "constraint": null,
+     "count": 0,
+     "description": "Link person by prop 15 to a new place",
+     "details": {
+      "links": {
+       "prop_15_1": {
+        "from_id": "dbo:Person",
+        "from_subject": null,
+        "instance_count": 0,
+        "label": "prop 15",
+        "link_id": 18,
+        "link_type": "owl:ObjectProperty",
+        "property_id": "dbo:prop15",
+        "to_id": "dbo:Place",
+        "to_proptype": null,
+        "to_subject": null
+       }
+      },
+      "subjects": {
+       "place_4": {
+        "descendants": {},
+        "instance_count": 0,
+        "label": "place",
+        "properties": {},
+        "refcount": 0,
+        "spos": {
+         "rdfs:label": {
+          "label": null,
+          "property": "rdfs:label",
+          "values": [
+           {
+            "label": null,
+            "value": "place"
+           }
+          ]
+         }
+        },
+        "subject_id": "dbo:Place",
+        "subject_type": "class",
+        "total_descendants": 0
+       }
+      }
+     },
+     "id": "p|<http://dbpedia.org/ontology/prop15>|<http://dbpedia.org/ontology/Place>",
+     "kind": "link",
+     "label": "person \u2192 prop 15 \u2192 place",
+     "operations": [
+      {
+       "data": {
+        "id": "place_4",
+        "label": "place",
+        "subqueries": [],
+        "uri": "<http://dbpedia.org/ontology/Place>"
+       },
+       "operation": "add",
+       "subject_id": null
+      },
+      {
+       "data": {
+        "allow_arbitrary": null,
+        "from_subject_id": "p",
+        "from_subject_label": "person",
+        "from_subject_uri": "<http://dbpedia.org/ontology/Person>",
+        "id": "prop_15_1",
+        "label": "prop 15",
+        "property_type": null,
+        "quantifier": null,
+        "semantic_link_type": null,
+        "to_subject_id": "place_4",
+        "to_subject_label": "place",
+        "to_subject_uri": "<http://dbpedia.org/ontology/Place>",
+        "uri": "<http://dbpedia.org/ontology/prop15>"
+       },
+       "operation": "add",
+       "subject_id": null
+      }
+     ]
+    },
+    {
+     "constraint": null,
+     "count": 0,
+     "description": "Link person by prop 17 to a new place",
+     "details": {
+      "links": {
+       "prop_17_1": {
+        "from_id": "dbo:Person",
+        "from_subject": null,
+        "instance_count": 0,
+        "label": "prop 17",
+        "link_id": 19,
+        "link_type": "owl:ObjectProperty",
+        "property_id": "dbo:prop17",
+        "to_id": "dbo:Place",
+        "to_proptype": null,
+        "to_subject": null
+       }
+      },
+      "subjects": {
+       "place_5": {
+        "descendants": {},
+        "instance_count": 0,
+        "label": "place",
+        "properties": {},
+        "refcount": 0,
+        "spos": {
+         "rdfs:label": {
+          "label": null,
+          "property": "rdfs:label",
+          "values": [
+           {
+            "label": null,
+            "value": "place"
+           }
+          ]
+         }
+        },
+        "subject_id": "dbo:Place",
+        "subject_type": "class",
+        "total_descendants": 0
+       }
+      }
+     },
+     "id": "p|<http://dbpedia.org/ontology/prop17>|<http://dbpedia.org/ontology/Place>",
+     "kind": "link",
+     "label": "person \u2192 prop 17 \u2192 place",
+     "operations": [
+      {
+       "data": {
+        "id": "place_5",
+        "label": "place",
+        "subqueries": [],
+        "uri": "<http://dbpedia.org/ontology/Place>"
+       },
+       "operation": "add",
+       "subject_id": null
+      },
+      {
+       "data": {
+        "allow_arbitrary": null,
+        "from_subject_id": "p",
+        "from_subject_label": "person",
+        "from_subject_uri": "<http://dbpedia.org/ontology/Person>",
+        "id": "prop_17_1",
+        "label": "prop 17",
+        "property_type": null,
+        "quantifier": null,
+        "semantic_link_type": null,
+        "to_subject_id": "place_5",
+        "to_subject_label": "place",
+        "to_subject_uri": "<http://dbpedia.org/ontology/Place>",
+        "uri": "<http://dbpedia.org/ontology/prop17>"
+       },
+       "operation": "add",
+       "subject_id": null
+      }
+     ]
+    },
+    {
+     "constraint": null,
+     "count": 0,
+     "description": "Link person by prop 2 to a new place",
+     "details": {
+      "links": {
+       "prop_2_1": {
+        "from_id": "dbo:Person",
+        "from_subject": null,
+        "instance_count": 0,
+        "label": "prop 2",
+        "link_id": 15,
+        "link_type": "owl:ObjectProperty",
+        "property_id": "dbo:prop2",
+        "to_id": "dbo:Place",
+        "to_proptype": null,
+        "to_subject": null
+       }
+      },
+      "subjects": {
+       "place_6": {
+        "descendants": {},
+        "instance_count": 0,
+        "label": "place",
+        "properties": {},
+        "refcount": 0,
+        "spos": {
+         "rdfs:label": {
+          "label": null,
+          "property": "rdfs:label",
+          "values": [
+           {
+            "label": null,
+            "value": "place"
+           }
+          ]
+         }
+        },
+        "subject_id": "dbo:Place",
+        "subject_type": "class",
+        "total_descendants": 0
+       }
+      }
+     },
+     "id": "p|<http://dbpedia.org/ontology/prop2>|<http://dbpedia.org/ontology/Place>",
+     "kind": "link",
+     "label": "person \u2192 prop 2 \u2192 place",
+     "operations": [
+      {
+       "data": {
+        "id": "place_6",
+        "label": "place",
+        "subqueries": [],
+        "uri": "<http://dbpedia.org/ontology/Place>"
+       },
+       "operation": "add",
+       "subject_id": null
+      },
+      {
+       "data": {
+        "allow_arbitrary": null,
+        "from_subject_id": "p",
+        "from_subject_label": "person",
+        "from_subject_uri": "<http://dbpedia.org/ontology/Person>",
+        "id": "prop_2_1",
+        "label": "prop 2",
+        "property_type": null,
+        "quantifier": null,
+        "semantic_link_type": null,
+        "to_subject_id": "place_6",
+        "to_subject_label": "place",
+        "to_subject_uri": "<http://dbpedia.org/ontology/Place>",
+        "uri": "<http://dbpedia.org/ontology/prop2>"
+       },
+       "operation": "add",
+       "subject_id": null
+      }
+     ]
+    },
+    {
+     "constraint": null,
+     "count": 0,
+     "description": "Link person by prop 5 to a new place",
+     "details": {
+      "links": {
+       "prop_5_1": {
+        "from_id": "dbo:Person",
+        "from_subject": null,
+        "instance_count": 0,
+        "label": "prop 5",
+        "link_id": 13,
+        "link_type": "owl:ObjectProperty",
+        "property_id": "dbo:prop5",
+        "to_id": "dbo:Place",
+        "to_proptype": null,
+        "to_subject": null
+       }
+      },
+      "subjects": {
+       "place_7": {
+        "descendants": {},
+        "instance_count": 0,
+        "label": "place",
+        "properties": {},
+        "refcount": 0,
+        "spos": {
+         "rdfs:label": {
+          "label": null,
+          "property": "rdfs:label",
+          "values": [
+           {
+            "label": null,
+            "value": "place"
+           }
+          ]
+         }
+        },
+        "subject_id": "dbo:Place",
+        "subject_type": "class",
+        "total_descendants": 0
+       }
+      }
+     },
+     "id": "p|<http://dbpedia.org/ontology/prop5>|<http://dbpedia.org/ontology/Place>",
+     "kind": "link",
+     "label": "person \u2192 prop 5 \u2192 place",
+     "operations": [
+      {
+       "data": {
+        "id": "place_7",
+        "label": "place",
+        "subqueries": [],
+        "uri": "<http://dbpedia.org/ontology/Place>"
+       },
+       "operation": "add",
+       "subject_id": null
+      },
+      {
+       "data": {
+        "allow_arbitrary": null,
+        "from_subject_id": "p",
+        "from_subject_label": "person",
+        "from_subject_uri": "<http://dbpedia.org/ontology/Person>",
+        "id": "prop_5_1",
+        "label": "prop 5",
+        "property_type": null,
+        "quantifier": null,
+        "semantic_link_type": null,
+        "to_subject_id": "place_7",
+        "to_subject_label": "place",
+        "to_subject_uri": "<http://dbpedia.org/ontology/Place>",
+        "uri": "<http://dbpedia.org/ontology/prop5>"
+       },
+       "operation": "add",
+       "subject_id": null
+      }
+     ]
+    }
+   ],
+   "seed": 4
+  },
+  "ttl": "wide"
+ },
+ "wide_ship_default_seed": {
+  "request": {
+   "categorical_samples": null,
+   "constraint_sample_size": null,
+   "count_limit": null,
+   "count_subject": null,
+   "graph": {
+    "links": [],
+    "subjects": [
+     {
+      "id": "ship",
+      "label": "ship",
+      "subqueries": [],
+      "uri": "<http://dbpedia.org/ontology/Ship>"
+     }
+    ]
+   },
+   "numeric_percentiles": null,
+   "sample_constraints": null,
+   "sample_size": 10,
+   "seed": null,
+   "subject_ids": null
+  },
+  "result": {
+   "base_count": 2,
+   "candidate_count": 3,
+   "constraint_candidate_count": null,
+   "count_limit": 1000000,
+   "count_subject": "ship",
+   "failed_constraints": [],
+   "modifications": [
+    {
+     "constraint": null,
+     "count": 0,
+     "description": "Link ship by commander to a new person",
+     "details": {
+      "links": {
+       "commander_1": {
+        "from_id": "dbo:Ship",
+        "from_subject": null,
+        "instance_count": 0,
+        "label": "commander",
+        "link_id": 3,
+        "link_type": "owl:ObjectProperty",
+        "property_id": "dbo:commander",
+        "to_id": "dbo:Person",
+        "to_proptype": null,
+        "to_subject": null
+       }
+      },
+      "subjects": {
+       "person_1": {
+        "descendants": {},
+        "instance_count": 1,
+        "label": "person",
+        "properties": {},
+        "refcount": 0,
+        "spos": {
+         "rdfs:label": {
+          "label": null,
+          "property": "rdfs:label",
+          "values": [
+           {
+            "label": null,
+            "value": "person"
+           }
+          ]
+         }
+        },
+        "subject_id": "dbo:Person",
+        "subject_type": "class",
+        "total_descendants": 0
+       }
+      }
+     },
+     "id": "ship|<http://dbpedia.org/ontology/commander>|<http://dbpedia.org/ontology/Person>",
+     "kind": "link",
+     "label": "ship \u2192 commander \u2192 person",
+     "operations": [
+      {
+       "data": {
+        "id": "person_1",
+        "label": "person",
+        "subqueries": [],
+        "uri": "<http://dbpedia.org/ontology/Person>"
+       },
+       "operation": "add",
+       "subject_id": null
+      },
+      {
+       "data": {
+        "allow_arbitrary": null,
+        "from_subject_id": "ship",
+        "from_subject_label": "ship",
+        "from_subject_uri": "<http://dbpedia.org/ontology/Ship>",
+        "id": "commander_1",
+        "label": "commander",
+        "property_type": null,
+        "quantifier": null,
+        "semantic_link_type": null,
+        "to_subject_id": "person_1",
+        "to_subject_label": "person",
+        "to_subject_uri": "<http://dbpedia.org/ontology/Person>",
+        "uri": "<http://dbpedia.org/ontology/commander>"
+       },
+       "operation": "add",
+       "subject_id": null
+      }
+     ]
+    },
+    {
+     "constraint": null,
+     "count": 2,
+     "description": "Link ship by homeport to a new country",
+     "details": {
+      "links": {
+       "homeport_1": {
+        "from_id": "dbo:Ship",
+        "from_subject": null,
+        "instance_count": 2,
+        "label": "homeport",
+        "link_id": 11,
+        "link_type": "owl:ObjectProperty",
+        "property_id": "dbo:homeport",
+        "to_id": "dbo:Country",
+        "to_proptype": null,
+        "to_subject": null
+       }
+      },
+      "subjects": {
+       "country_1": {
+        "descendants": {},
+        "instance_count": 1,
+        "label": "country",
+        "properties": {},
+        "refcount": 0,
+        "spos": {
+         "rdfs:label": {
+          "label": null,
+          "property": "rdfs:label",
+          "values": [
+           {
+            "label": null,
+            "value": "country"
+           }
+          ]
+         },
+         "rdfs:subClassOf": {
+          "label": null,
+          "property": "rdfs:subClassOf",
+          "values": [
+           {
+            "label": null,
+            "value": "dbo:Place"
+           }
+          ]
+         }
+        },
+        "subject_id": "dbo:Country",
+        "subject_type": "class",
+        "total_descendants": 0
+       }
+      }
+     },
+     "id": "ship|<http://dbpedia.org/ontology/homeport>|<http://dbpedia.org/ontology/Country>",
+     "kind": "link",
+     "label": "ship \u2192 homeport \u2192 country",
+     "operations": [
+      {
+       "data": {
+        "id": "country_1",
+        "label": "country",
+        "subqueries": [],
+        "uri": "<http://dbpedia.org/ontology/Country>"
+       },
+       "operation": "add",
+       "subject_id": null
+      },
+      {
+       "data": {
+        "allow_arbitrary": null,
+        "from_subject_id": "ship",
+        "from_subject_label": "ship",
+        "from_subject_uri": "<http://dbpedia.org/ontology/Ship>",
+        "id": "homeport_1",
+        "label": "homeport",
+        "property_type": null,
+        "quantifier": null,
+        "semantic_link_type": null,
+        "to_subject_id": "country_1",
+        "to_subject_label": "country",
+        "to_subject_uri": "<http://dbpedia.org/ontology/Country>",
+        "uri": "<http://dbpedia.org/ontology/homeport>"
+       },
+       "operation": "add",
+       "subject_id": null
+      }
+     ]
+    },
+    {
+     "constraint": null,
+     "count": 1,
+     "description": "Link ship by owner to a new thing",
+     "details": {
+      "links": {
+       "owner_1": {
+        "from_id": "dbo:Vehicle",
+        "from_subject": null,
+        "instance_count": 1,
+        "label": "owner",
+        "link_id": 2,
+        "link_type": "owl:ObjectProperty",
+        "property_id": "dbo:owner",
+        "to_id": "owl:Thing",
+        "to_proptype": null,
+        "to_subject": null
+       }
+      },
+      "subjects": {}
+     },
+     "id": "ship|<http://dbpedia.org/ontology/owner>|",
+     "kind": "link",
+     "label": "ship \u2192 owner \u2192 thing",
+     "operations": [
+      {
+       "data": {
+        "id": "thing_1",
+        "label": "thing",
+        "subqueries": [],
+        "uri": ""
+       },
+       "operation": "add",
+       "subject_id": null
+      },
+      {
+       "data": {
+        "allow_arbitrary": null,
+        "from_subject_id": "ship",
+        "from_subject_label": "ship",
+        "from_subject_uri": "<http://dbpedia.org/ontology/Ship>",
+        "id": "owner_1",
+        "label": "owner",
+        "property_type": null,
+        "quantifier": null,
+        "semantic_link_type": null,
+        "to_subject_id": "thing_1",
+        "to_subject_label": "thing",
+        "to_subject_uri": "",
+        "uri": "<http://dbpedia.org/ontology/owner>"
+       },
+       "operation": "add",
+       "subject_id": null
+      }
+     ]
+    }
+   ],
+   "seed": 2905858731
+  },
+  "ttl": "wide"
+ }
+}

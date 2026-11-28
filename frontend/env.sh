@@ -1,7 +1,7 @@
 #!/bin/sh
 # from https://stackoverflow.com/a/77454537
 # Make sure to use the prefix MY_APP_ if you have any other prefix in env.production file varialbe name replace it with MY_APP_
-for i in $(env | grep OS_) 
+for i in $(env | grep "^OS_") 
 do
     key=$(echo $i | cut -d '=' -f 1)
     value=$(echo $i | cut -d '=' -f 2-)

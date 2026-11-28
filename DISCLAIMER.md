@@ -10,14 +10,11 @@ The Query Builder is a research tool for exploring and querying ontologies and k
 | Field | Value |
 |---|---|
 | Name | Query Builder |
-| Version | `v0.3.0` (git tag; archived on Zenodo as `v0.3.0-alpha`) |
+| Version | `v0.3.0` (git tag) |
 | Type | Web application (Vue frontend, FastAPI backend) with full source code |
 | Owner partner and contact | TU Graz, Institute of Visual Computing (IVC); Benedikt Kantz, benedikt.kantz@tugraz.at |
 | Licence | MIT, see [LICENSE](LICENSE) |
-| Repository / DOI / demo | Repository: https://github.com/hereditary-eu/OnSET · Paper: https://doi.org/10.1145/3726302.3730148 · Software archive: https://doi.org/10.5281/zenodo.17606868 · Demo: https://onset.cgv.tugraz.at/ |
-| Release date | 2025-11-14 (Zenodo archive of `v0.3.0`) |
 | Related HEREDITARY task | WP5, T5.3 (querying components, D5.5/D5.6); user study in D5.7 |
-| How to cite | Kantz, Innerebner, Waldert, Lengauer, Lex, Schreck. *OnSET: Ontology and Semantic Exploration Toolkit*. 2025. https://doi.org/10.1145/3726302.3730148 |
 
 ## Intended use
 

@@ -46,8 +46,7 @@ const switchConfig = (event: Event) => {
         <RouterLink v-if="!configId" :to="{ name: 'onto-builder' }" class="builder_link">
             <OnsetIcon icon="mdi-sitemap-outline" /> Ontology builder
         </RouterLink>
-        <a class="disclaimer" href="https://github.com/hereditary-eu/OnSET/blob/main/DISCLAIMER.md" target="_blank"
-            rel="noopener">Research use only. Not a medical device.</a>
+        <span class="disclaimer">Research use only. Not a medical device.</span>
     </header>
 </template>
 

@@ -2,53 +2,53 @@ import { createRouter, createWebHistory } from 'vue-router'
 import ConfigSelectView from '@/views/ConfigSelectView.vue'
 import { listConfigs, setActiveConfig } from '@/utils/api'
 import { OntoConfig } from '@/utils/sparql/ontoconfig'
-
+const BASE_URL = import.meta.env.ONSET_SITE_BASE_URL || import.meta.env.BASE_URL || ""
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(BASE_URL),
   routes: [
     {
-      path: '/',
+      path: BASE_URL + '/',
       name: 'configs',
       component: ConfigSelectView
     },
     // the ontology builder is not bound to a configuration: before /:configId
     {
-      path: '/onto-builder',
+      path:  BASE_URL + '/onto-builder',
       name: 'onto-builder',
       component: () => import('@/views/OntoBuilderSelectView.vue')
     },
     {
-      path: '/onto-builder/:builderId',
+      path:  BASE_URL + '/onto-builder/:builderId',
       name: 'onto-builder-session',
       component: () => import('@/views/OntoBuilder.vue')
     },
     // Every page below operates on the configuration given by the first path segment
     {
-      path: '/:configId',
+      path:  BASE_URL + '/:configId',
       redirect: to => ({ name: 'explore', params: to.params })
     },
     {
-      path: '/:configId/explore',
+      path:  BASE_URL + '/:configId/explore',
       name: 'explore',
       component: () => import('@/views/OntologyExplorative.vue')
     },
     {
-      path: '/:configId/circles',
+      path:  BASE_URL + '/:configId/circles',
       name: 'circles',
       component: () => import('@/views/3D-Circles.vue')
     },
     {
-      path: '/:configId/graph',
+      path:  BASE_URL + '/:configId/graph',
       name: 'graph',
       component: () => import('@/views/OntologyGraph.vue')
     },
     {
-      path: '/:configId/linked-circles',
+      path:  BASE_URL + '/:configId/linked-circles',
       name: 'linked-circles',
       component: () => import('@/views/LinkedOntology.vue')
     },
     {
-      path: '/:pathMatch(.*)*',
+      path:  BASE_URL + '/:pathMatch(.*)*',
       redirect: '/'
     }
   ]

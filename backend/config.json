@@ -1,5 +1,6 @@
 {
   "default": "${ONSET_DEFAULT_CONFIG:-dbpedia}",
+  "query_session_dir": "${ONSET_QUERY_SESSION_DIR:-../data/query-sessions}",
   "defaults": {
     "model_id": "${LLM_MODEL_ID:-NousResearch/Hermes-3-Llama-3.2-3B-GGUF}",
     "model_quant": "${LLM_MODEL_QUANT:-*Q8_0.gguf}",
@@ -223,7 +224,8 @@
         "glob": "*/_sent_mail/*",
         "max_documents": "${ONSET_BUILDER_MAX_DOCUMENTS:-}"
       },
-      "extract_instances": "${ONSET_BUILDER_EXTRACT_INSTANCES:-4}"
+      "extract_instances": "${ONSET_BUILDER_EXTRACT_INSTANCES:-4}",
+      "save_dir": "${ONSET_BUILDER_SAVE_DIR:-../data/text-extraction}/enron/saves"
     },
     "gutbrainie": {
       "name": "GutBrainIE",
@@ -239,7 +241,8 @@
         ],
         "max_documents": "${ONSET_BUILDER_MAX_DOCUMENTS:-}"
       },
-      "extract_instances": "${ONSET_BUILDER_EXTRACT_INSTANCES:-4}"
+      "extract_instances": "${ONSET_BUILDER_EXTRACT_INSTANCES:-4}",
+      "save_dir": "${ONSET_BUILDER_SAVE_DIR:-../data/text-extraction}/gutbrainie/saves"
     },
     "llms4ol-ecology": {
       "name": "LLMs4OL 2025 Text2Onto: ecology",
@@ -253,7 +256,8 @@
         "format": "llms4ol",
         "path": "${ONSET_TEXT_SETS:-../data/text-sets}/llms4ol-2025/ecology/train"
       },
-      "extract_instances": "${ONSET_BUILDER_EXTRACT_INSTANCES:-4}"
+      "extract_instances": "${ONSET_BUILDER_EXTRACT_INSTANCES:-4}",
+      "save_dir": "${ONSET_BUILDER_SAVE_DIR:-../data/text-extraction}/llms4ol-ecology/saves"
     },
     "llms4ol-engineering": {
       "name": "LLMs4OL 2025 Text2Onto: engineering",
@@ -267,7 +271,8 @@
         "format": "llms4ol",
         "path": "${ONSET_TEXT_SETS:-../data/text-sets}/llms4ol-2025/engineering/train"
       },
-      "extract_instances": "${ONSET_BUILDER_EXTRACT_INSTANCES:-4}"
+      "extract_instances": "${ONSET_BUILDER_EXTRACT_INSTANCES:-4}",
+      "save_dir": "${ONSET_BUILDER_SAVE_DIR:-../data/text-extraction}/llms4ol-engineering/saves"
     },
     "llms4ol-scholarly": {
       "name": "LLMs4OL 2025 Text2Onto: scholarly",
@@ -281,7 +286,8 @@
         "format": "llms4ol",
         "path": "${ONSET_TEXT_SETS:-../data/text-sets}/llms4ol-2025/scholarly/train"
       },
-      "extract_instances": "${ONSET_BUILDER_EXTRACT_INSTANCES:-4}"
+      "extract_instances": "${ONSET_BUILDER_EXTRACT_INSTANCES:-4}",
+      "save_dir": "${ONSET_BUILDER_SAVE_DIR:-../data/text-extraction}/llms4ol-scholarly/saves"
     }
   }
 }

@@ -19,7 +19,7 @@ authors:
 - family-names: "Schreck"
   given-names: "Tobias"
   orcid: "https://orcid.org/0000-0003-0778-8665"
-title: "OnSET: Ontology and Semantic Exploration Toolkit"
+title: "Visual Query Evolution of Graph Query Building in Multiple Domain"
 version: v0.3.0
 doi: 10.1145/3726302.3730148
 identifiers:

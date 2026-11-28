@@ -93,7 +93,7 @@ def wikimedia_proxy(url: str) -> Response:
             content=img_cache[url].content, media_type=img_cache[url].media_type
         )
     assert url.startswith("https://commons.wikimedia.org/wiki/")
-    resp = requests.get(url, headers={"User-Agent": "OnSET/1.0"})
+    resp = requests.get(url, headers={"User-Agent": "QueryBuilder/1.0"})
     if resp.status_code != 200:
         img_cache[url] = ImgCacheEntry(content=b"", media_type="", failed=True)
         raise ValueError(f"Failed to fetch Wikimedia page: {resp.status_code}")

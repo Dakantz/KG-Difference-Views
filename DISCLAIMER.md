@@ -1,6 +1,6 @@
-# OnSET: Disclaimer
+# Query Builder: Disclaimer
 
-OnSET (Ontology and Semantic Exploration Toolkit) is a research tool for exploring and querying ontologies and knowledge graphs through natural-language input and a visual query editor; it has no clinical function.
+The Query Builder is a research tool for exploring and querying ontologies and knowledge graphs through natural-language input and a visual query editor; it has no clinical function.
 
 > **Research use only. Not a medical device.**
 > This software was developed in the HEREDITARY project as a research prototype. It has not been assessed or certified under the EU Medical Device Regulation (EU) 2017/745. It must not be used to diagnose, treat, monitor or make any other decision about individual patients.
@@ -9,7 +9,7 @@ OnSET (Ontology and Semantic Exploration Toolkit) is a research tool for explori
 
 | Field | Value |
 |---|---|
-| Name | OnSET - Ontology and Semantic Exploration Toolkit |
+| Name | Query Builder |
 | Version | `v0.3.0` (git tag; archived on Zenodo as `v0.3.0-alpha`) |
 | Type | Web application (Vue frontend, FastAPI backend) with full source code |
 | Owner partner and contact | TU Graz, Institute of Visual Computing (IVC); Benedikt Kantz, benedikt.kantz@tugraz.at |
@@ -53,7 +53,7 @@ The committed files under `exploration/` and `test.json` hold ontology class/rel
 - **Training.** Nothing is trained or fine-tuned. Embeddings and topic models are computed at deployment time from the ontology's labels.
 - **Caching.** Query strings, prototype graphs and assistant operations are cached in Redis; embeddings and topics are stored in PostgreSQL.
 - **Privacy techniques.** None; the tool is designed for public, non-personal knowledge graphs.
-- **Outside services.** No hosted LLM API (OpenAI, Anthropic, Gemini or similar) is called; all inference runs on the server. The backend (server side) downloads model weights from the **Hugging Face Hub** when it first starts: the GGUF language model set in `backend/src/eval_config.py` (by default `NousResearch/Hermes-3-Llama-3.1-8B-GGUF`, overridable with `LLM_MODEL_ID`/`LLM_MODEL_QUANT`), the embedding model `dunzhang/stella_en_400M_v5` (loaded with `trust_remote_code=True`) and, for the dataset matcher, `sentence-transformers/all-MiniLM-L6-v2`. No user input is sent to Hugging Face. The browser only talks to the OnSET backend (`ONSET_API_BASE_URL`).
+- **Outside services.** No hosted LLM API (OpenAI, Anthropic, Gemini or similar) is called; all inference runs on the server. The backend (server side) downloads model weights from the **Hugging Face Hub** when it first starts: the GGUF language model set in `backend/src/eval_config.py` (by default `NousResearch/Hermes-3-Llama-3.1-8B-GGUF`, overridable with `LLM_MODEL_ID`/`LLM_MODEL_QUANT`), the embedding model `dunzhang/stella_en_400M_v5` (loaded with `trust_remote_code=True`) and, for the dataset matcher, `sentence-transformers/all-MiniLM-L6-v2`. No user input is sent to Hugging Face. The browser only talks to the Query Builder backend (`ONSET_API_BASE_URL`).
 
 ## Performance
 

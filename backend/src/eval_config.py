@@ -1,4 +1,4 @@
-"""Configuration loading for OnSET.
+"""Configuration loading for the Query Builder.
 
 All configurations live in a single JSON file (``backend/config.json`` by
 default, overridable through the ``ONSET_CONFIG`` environment variable)::

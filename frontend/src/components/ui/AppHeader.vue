@@ -30,7 +30,7 @@ const switchConfig = (event: Event) => {
             <OnsetIcon icon="mdi-arrow-left" />
         </RouterLink>
         <RouterLink :to="{ name: 'configs' }" class="brand">
-            <Logo /> OnSET
+            <Logo /> Query Builder
         </RouterLink>
         <template v-if="configId">
             <span class="divider">/</span>

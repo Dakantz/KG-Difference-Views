@@ -1,10 +1,6 @@
 # Visual Query Evolution of Graph Query Building in Multiple Domain
 
-[![DOI](https://img.shields.io/badge/DOI-10.1145%2F3726302.3730148-blue)](https://doi.org/10.1145/3726302.3730148)
-[![Zenodo](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.17606868-blue)](https://doi.org/10.5281/zenodo.17606868)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
-
-[Demo](https://onset.cgv.tugraz.at/) · [Paper](https://doi.org/10.1145/3726302.3730148) · [Video](https://www.youtube.com/watch?v=Q2ZeioBnfhQ)
 
 ![Query editor with a DBpedia query and its results](figures/screenshot.png)
 

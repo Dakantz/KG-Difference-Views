@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-OnSET (Ontology and Semantic Exploration Toolkit, SIGIR 2025 demo): a FastAPI backend plus a Vue 3/Vuetify frontend. With it, users explore knowledge graphs served by QLever SPARQL endpoints and build queries visually or from natural language, using a local llama.cpp model with grammar-constrained output. It calls no hosted LLM API. See README.md for the full setup.
+OnSET (Ontology and Semantic Exploration Toolkit): a FastAPI backend plus a Vue 3/Vuetify frontend. With it, users explore knowledge graphs served by QLever SPARQL endpoints and build queries visually or from natural language, using a local llama.cpp model with grammar-constrained output. It calls no hosted LLM API. See README.md for the full setup.
 
 ## Commands
 

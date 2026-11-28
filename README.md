@@ -1,10 +1,10 @@
-# OnSET
+# Visual Query Evolution of Graph Query Building in Multiple Domain
 
 [![DOI](https://img.shields.io/badge/DOI-10.1145%2F3726302.3730148-blue)](https://doi.org/10.1145/3726302.3730148)
 [![Zenodo](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.17606868-blue)](https://doi.org/10.5281/zenodo.17606868)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-Code for *OnSET: Ontology and Semantic Exploration Toolkit*, presented at ACM SIGIR 2025 (demo track).
+Code for *OnSET: Ontology and Semantic Exploration Toolkit*.
 
 [Demo](https://onset.cgv.tugraz.at/) · [Paper](https://doi.org/10.1145/3726302.3730148) · [Video](https://www.youtube.com/watch?v=Q2ZeioBnfhQ)
 
@@ -91,23 +91,6 @@ All knowledge graph configurations live in `backend/config.json` (path overridab
    npm run dev
    ```
    The frontend reads the backend URL from `ONSET_API_BASE_URL` (`frontend/.env.development`: `http://localhost:8001`).
-
-## Citation
-
-```bibtex
-@inproceedings{2025-onset,
-  author    = {Kantz, Benedikt and Innerebner, Kevin and Waldert, Peter and Lengauer, Stefan and Lex, Elisabeth and Schreck, Tobias},
-  title     = {{OnSET: Ontology and Semantic Exploration Toolkit}},
-  booktitle = {Proceedings of the 48th International ACM SIGIR Conference on Research and Development in Information Retrieval},
-  series    = {SIGIR '25},
-  pages     = {3980--3984},
-  year      = {2025},
-  publisher = {Association for Computing Machinery},
-  address   = {New York, NY, USA},
-  isbn      = {9798400715921},
-  doi       = {10.1145/3726302.3730148}
-}
-```
 
 ## Acknowledgement
 

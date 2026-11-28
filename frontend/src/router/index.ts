@@ -2,59 +2,61 @@ import { createRouter, createWebHistory } from 'vue-router'
 import ConfigSelectView from '@/views/ConfigSelectView.vue'
 import { listConfigs, setActiveConfig } from '@/utils/api'
 import { OntoConfig } from '@/utils/sparql/ontoconfig'
-const BASE_URL = import.meta.env.ONSET_SITE_BASE_URL || import.meta.env.BASE_URL || ""
-const API_BASE_URL = import.meta.env.ONSET_API_BASE_URL || import.meta.env.API_BASE_URL || ""
-console.log('SITE_BASE_URL:', BASE_URL, 'API_BASE_URL:', API_BASE_URL)
+// Site base: a path (`/query-editor`) or a full URL (`https://host/query-editor`); only its path is used.
+// A placeholder that env.sh did not substitute (no OS_SITE_BASE_URL set) means the site root.
+const SITE_BASE_URL = import.meta.env.ONSET_SITE_BASE_URL ?? ""
+const BASE_PATH = SITE_BASE_URL.startsWith("OS_") ? "" : new URL(SITE_BASE_URL || "/", window.location.origin).pathname.replace(/\/+$/, "")
+console.log('SITE_BASE_URL:', SITE_BASE_URL, '-> base path:', BASE_PATH)
 const routes = [
   {
-    path: BASE_URL + '/',
+    path: '/',
     name: 'configs',
     component: ConfigSelectView
   },
   // the ontology builder is not bound to a configuration: before /:configId
   {
-    path: BASE_URL + '/onto-builder',
+    path: '/onto-builder',
     name: 'onto-builder',
     component: () => import('@/views/OntoBuilderSelectView.vue')
   },
   {
-    path: BASE_URL + '/onto-builder/:builderId',
+    path: '/onto-builder/:builderId',
     name: 'onto-builder-session',
     component: () => import('@/views/OntoBuilder.vue')
   },
   // Every page below operates on the configuration given by the first path segment
   {
-    path: BASE_URL + '/:configId',
+    path: '/:configId',
     redirect: to => ({ name: 'explore', params: to.params })
   },
   {
-    path: BASE_URL + '/:configId/explore',
+    path: '/:configId/explore',
     name: 'explore',
     component: () => import('@/views/OntologyExplorative.vue')
   },
   {
-    path: BASE_URL + '/:configId/circles',
+    path: '/:configId/circles',
     name: 'circles',
     component: () => import('@/views/3D-Circles.vue')
   },
   {
-    path: BASE_URL + '/:configId/graph',
+    path: '/:configId/graph',
     name: 'graph',
     component: () => import('@/views/OntologyGraph.vue')
   },
   {
-    path: BASE_URL + '/:configId/linked-circles',
+    path: '/:configId/linked-circles',
     name: 'linked-circles',
     component: () => import('@/views/LinkedOntology.vue')
   },
   {
-    path: BASE_URL + '/:pathMatch(.*)*',
+    path: '/:pathMatch(.*)*',
     redirect: '/'
   }
 ]
 console.log('Router routes:', routes)
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory(BASE_PATH),
   routes: routes as any
 })
 

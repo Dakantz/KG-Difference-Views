@@ -6,15 +6,6 @@
   <link rel="icon" href="./src/assets/onset_logo.png" type="image/webp">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Query Builder</title>
-  <script>
-    // Dynamically set the base URL for the application
-    window.__getFile = function (filename) {
-      const baseUrl = OS_SITE_BASE_URL || '/';
-      const fileUrl = new URL(filename, baseUrl).href;
-      console.log('Resolving file:', filename, 'to URL:', fileUrl);
-      return fileUrl;
-    };
-  </script>
 </head>
 
 <body>

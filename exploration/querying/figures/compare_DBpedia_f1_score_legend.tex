@@ -1,150 +1,119 @@
 % This file was created with tikzplotlib v0.10.1.post13.
-\begin{tikzpicture}[
-scale=0.5,
-every axis/.style={
-                    legend pos=south west, 
-                    legend style={
-                font=\small},
-                    legend columns=2, 
-                }
-]
+\begin{tikzpicture}
 
-\definecolor{lightblue161201244}{RGB}{161,201,244}
-\definecolor{lightgreen141229161}{RGB}{141,229,161}
-\definecolor{lightgrey203}{RGB}{203,203,203}
-\definecolor{lightgrey204}{RGB}{204,204,204}
-\definecolor{lightsalmon255159155}{RGB}{255,159,155}
-\definecolor{lightsalmon255180130}{RGB}{255,180,130}
-\definecolor{thistle208187255}{RGB}{208,187,255}
-\definecolor{whitesmoke240}{RGB}{240,240,240}
+\definecolor{darkgrey176}{RGB}{176,176,176}
+\definecolor{darkslategrey51}{RGB}{51,51,51}
+\definecolor{gainsboro221}{RGB}{221,221,221}
+\definecolor{lightcoral238102119}{RGB}{238,102,119}
+\definecolor{silver187}{RGB}{187,187,187}
+\definecolor{steelblue31119180}{RGB}{31,119,180}
+\definecolor{steelblue68119170}{RGB}{68,119,170}
 
 \begin{axis}[
-axis line style={whitesmoke240},
-height=1.5\textwidth,
+height=0.55\linewidth,
 legend cell align={left},
-legend columns=2,
-legend style={
-  fill opacity=0.8,
-  draw opacity=1,
-  text opacity=1,
-  at={(0.97,0.03)},
-  anchor=south east,
-  draw=lightgrey204
-},
+legend columns=3,
+legend style={fill opacity=0.8, draw opacity=1, text opacity=1, at={(0.5,1)}, anchor=south, draw=none},
+legend style={font=\footnotesize, draw=none, fill=none, at={(0.5,1.02)}, anchor=south},
 tick align=outside,
 tick pos=left,
-width=2\textwidth,
-x grid style={lightgrey203},
-xlabel={\(\displaystyle k\)},
-xmajorgrids,
-xmin=1.75, xmax=7.25,
+width=\linewidth,
+x grid style={darkgrey176},
+xmin=-0.3282, xmax=1.4582,
 xtick style={color=black},
-xtick={1,2,3,4,5,6,7,8},
-xticklabels={
-  \(\displaystyle {1}\),
-  \(\displaystyle {2}\),
-  \(\displaystyle {3}\),
-  \(\displaystyle {4}\),
-  \(\displaystyle {5}\),
-  \(\displaystyle {6}\),
-  \(\displaystyle {7}\),
-  \(\displaystyle {8}\)
-},
-y grid style={lightgrey203},
+xtick={0,1},
+xticklabels={LFM3 1.7B,Qwen3.8 27B},
+y grid style={gainsboro221},
+ybar legend,
 ylabel={Mean \(\displaystyle F_{1,node}\)},
 ymajorgrids,
 ymin=0, ymax=1,
-ytick style={color=black},
-ytick={0,0.2,0.4,0.6,0.8,1},
-yticklabels={
-  \(\displaystyle {0.0}\),
-  \(\displaystyle {0.2}\),
-  \(\displaystyle {0.4}\),
-  \(\displaystyle {0.6}\),
-  \(\displaystyle {0.8}\),
-  \(\displaystyle {1.0}\)
-}
+ytick style={color=black}
 ]
-\addplot [thick, lightblue161201244, mark=x, mark size=5, mark options={solid,fill opacity=0}]
-table {%
-2 0.667940979208585
-3 0.74788838612368
-5 0.749741797965148
-7 0.710023418846948
-};
-\addlegendentry{Hermes 3 3B aligned}
-\addplot [thick, lightblue161201244, dashed, mark=x, mark size=5, mark options={solid,fill opacity=0}]
-table {%
-2 0.683568075117371
-3 0.752280399339223
-5 0.755312087799397
-7 0.716396323143728
-};
+\draw[draw=none,fill=silver187] (axis cs:-0.247,0) rectangle (axis cs:-0.013,0.427259868663804);
+\addlegendimage{ybar,ybar legend,draw=none,fill=silver187}
 \addlegendentry{raw}
-\addplot [thick, lightsalmon255180130, mark=x, mark size=5, mark options={solid,fill opacity=0}]
+
+\draw[draw=none,fill=steelblue68119170] (axis cs:0.013,0) rectangle (axis cs:0.247,0.500726637353806);
+\addlegendimage{ybar,ybar legend,draw=none,fill=steelblue68119170}
+\addlegendentry{aligned}
+
+\draw[draw=none,fill=silver187] (axis cs:0.623,0) rectangle (axis cs:0.857,0.692237724188634);
+\draw[draw=none,fill=steelblue68119170] (axis cs:0.883,0) rectangle (axis cs:1.117,0.698291117978993);
+\draw[draw=none,fill=lightcoral238102119] (axis cs:1.143,0) rectangle (axis cs:1.377,0.961375296769087);
+\addlegendimage{ybar,ybar legend,draw=none,fill=lightcoral238102119}
+\addlegendentry{agent}
+
+\path [draw=darkslategrey51, semithick]
+(axis cs:-0.13,0.404457874720022)
+--(axis cs:-0.13,0.450061862607587);
+
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
-2 0.48341307814992
-3 0.705425092411394
-5 0.731748621748622
-7 0.742349081564768
+-0.13 0.404457874720022
 };
-\addlegendentry{Hermes 3 8B aligned}
-\addplot [thick, lightsalmon255180130, dashed, mark=x, mark size=5, mark options={solid,fill opacity=0}]
+\addlegendentry{agent}
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
-2 0.485805422647528
-3 0.714220482713633
-5 0.714148444148444
-7 0.758754077525704
+-0.13 0.450061862607587
 };
-\addlegendentry{raw}
-\addplot [thick, lightgreen141229161, mark=x, mark size=5, mark options={solid,fill opacity=0}]
+\addlegendentry{agent}
+\path [draw=darkslategrey51, semithick]
+(axis cs:0.13,0.4785675981876)
+--(axis cs:0.13,0.522885676520013);
+
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
-2 0.635726495726496
-3 0.748304132973944
-5 0.798049794318451
-7 0.781842610940972
+0.13 0.4785675981876
 };
-\addlegendentry{Hermes 3 70B aligned}
-\addplot [thick, lightgreen141229161, dashed, mark=x, mark size=5, mark options={solid,fill opacity=0}]
+\addlegendentry{agent}
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
-2 0.647692307692308
-3 0.769418238993711
-5 0.804838445136953
-7 0.797848008985907
+0.13 0.522885676520013
 };
-\addlegendentry{raw}
-\addplot [thick, lightsalmon255159155, mark=x, mark size=5, mark options={solid,fill opacity=0}]
+\addlegendentry{agent}
+\path [draw=darkslategrey51, semithick]
+(axis cs:0.74,0.668700210110222)
+--(axis cs:0.74,0.715775238267046);
+
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
-2 0.489622641509434
-3 0.664746543778802
-5 0.702896932127701
-7 0.749501242742795
+0.74 0.668700210110222
 };
-\addlegendentry{Qwen2.5 Coder 32B aligned}
-\addplot [thick, lightsalmon255159155, dashed, mark=x, mark size=5, mark options={solid,fill opacity=0}]
+\addlegendentry{agent}
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
-2 0.444025157232704
-3 0.632762782532368
-5 0.685825285825286
-7 0.720094562647754
+0.74 0.715775238267046
 };
-\addlegendentry{raw}
-\addplot [thick, thistle208187255, mark=x, mark size=5, mark options={solid,fill opacity=0}]
+\addlegendentry{agent}
+\path [draw=darkslategrey51, semithick]
+(axis cs:1,0.67536816158607)
+--(axis cs:1,0.721214074371916);
+
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
-2 0.513888888888889
-3 0.637301587301587
-5 0.658574562362441
-7 0.670032728008188
+1 0.67536816158607
 };
-\addlegendentry{Qwen2.5 Instruct 32B aligned}
-\addplot [thick, thistle208187255, dashed, mark=x, mark size=5, mark options={solid,fill opacity=0}]
+\addlegendentry{agent}
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
-2 0.454938271604938
-3 0.583289845618613
-5 0.605194805194805
-7 0.611072865101432
+1 0.721214074371916
 };
-\addlegendentry{raw}
+\addlegendentry{agent}
+\path [draw=darkslategrey51, semithick]
+(axis cs:1.26,0.95410021908749)
+--(axis cs:1.26,0.968650374450684);
+
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+1.26 0.95410021908749
+};
+\addlegendentry{agent}
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+1.26 0.968650374450684
+};
+\addlegendentry{agent}
 \end{axis}
 
 \end{tikzpicture}

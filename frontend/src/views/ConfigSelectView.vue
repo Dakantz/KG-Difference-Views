@@ -45,9 +45,9 @@ watch(() => route.query.failed, (failed) => {
 
 <template>
     <main class="config_select">
-        <h2>Ontology and Semantic data Exploration Tool</h2>
+        <h2>Query Builder</h2>
         <p class="intro">
-            OnSET lets you explore ontologies and the semantic data attached to them, and build queries over them
+            Explore ontologies and the semantic data attached to them, and build queries over them
             visually. Pick the knowledge graph configuration to work with.
         </p>
 

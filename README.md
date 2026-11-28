@@ -4,24 +4,22 @@
 [![Zenodo](https://img.shields.io/badge/Zenodo-10.5281%2Fzenodo.17606868-blue)](https://doi.org/10.5281/zenodo.17606868)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
-Code for *OnSET: Ontology and Semantic Exploration Toolkit*.
-
 [Demo](https://onset.cgv.tugraz.at/) · [Paper](https://doi.org/10.1145/3726302.3730148) · [Video](https://www.youtube.com/watch?v=Q2ZeioBnfhQ)
 
-![OnSET query editor with a DBpedia query and its results](figures/screenshot.png)
+![Query editor with a DBpedia query and its results](figures/screenshot.png)
 
 > **Research use only. Not a medical device.** See [DISCLAIMER.md](DISCLAIMER.md) for intended use, data provenance and limitations.
 
 ## Overview
 
-OnSET lets researchers explore and query ontologies and knowledge graphs (KGs) without writing SPARQL, and get a quick impression of the scale and structure of an unfamiliar KG. It has three main views:
+The Query Builder lets researchers explore and query ontologies and knowledge graphs (KGs) without writing SPARQL, and get a quick impression of the scale and structure of an unfamiliar KG. It has three main views:
 
 * a **query view**, where users build queries from topics or from a natural-language prompt and refine them in a visual node-link editor,
 * an **explorative view** of the ontology as a whole, its sparse relations and its named instances, and
 * a **linked view** showing the class hierarchy and the topic model side by side.
 
 For natural-language queries, a language model running locally on the server (via llama-cpp-python) extracts a prototype query graph. A grammar generated from the ontology restricts it to classes and relations that exist in the KG; the graph is then editable and runs as SPARQL against a [QLever](https://github.com/ad-freiburg/qlever) endpoint.
-OnSET calls no hosted LLM API. On first start, the backend downloads the language model and the sentence-embedding models from the Hugging Face Hub.
+It calls no hosted LLM API. On first start, the backend downloads the language model and the sentence-embedding models from the Hugging Face Hub.
 
 ## Data
 

@@ -96,11 +96,13 @@ h2, h3 { font-size: var(--fs-sm); font-weight: 600; }
 
 .panel_header {
   display: flex;
+  /* controls that do not fit flow into further rows instead of being cut off */
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1);
+  gap: 2px var(--space-1);
   flex: 0 0 auto;
   min-height: 1.75rem;
-  padding: 0 var(--space-1) 0 var(--space-2);
+  padding: 2px var(--space-1) 2px var(--space-2);
   border-bottom: 1px solid var(--c-border);
   font-size: var(--fs-sm);
 }

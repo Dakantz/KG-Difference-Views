@@ -74,7 +74,7 @@ const open = (id: string) => {
 
 .side_panel_tabs {
     min-width: 0;
-    overflow: hidden;
+    flex-wrap: wrap;
 }
 
 .side_panel_rail {

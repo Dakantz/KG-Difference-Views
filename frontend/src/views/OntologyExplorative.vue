@@ -2,7 +2,7 @@
     <div class="explore" :style="colour_vars">
         <div class="explore_main">
             <!-- (a) query graph editor -->
-            <section class="panel explore_editor">
+            <section class="panel explore_editor" data-tour="editor">
                 <header class="panel_header">
                     <span class="panel_title">Query</span>
                     <OnsetBtn v-model="ui_state.show_examples" size="small" icon="mdi-lightbulb-outline"
@@ -94,11 +94,11 @@
             </section>
 
             <!-- (b) results -->
-            <ResultsView class="explore_results" :query_string="query_string" :store="store" :diff="ui_state.diff">
+            <ResultsView class="explore_results" data-tour="results" :query_string="query_string" :store="store" :diff="ui_state.diff">
             </ResultsView>
 
             <!-- (c) side panel: agent chat, progressive discovery and topics -->
-            <SidePanel :tabs="side_tabs" v-model:active="ui_state.side_tab" v-model:collapsed="ui_state.side_collapsed">
+            <SidePanel data-tour="agent" :tabs="side_tabs" v-model:active="ui_state.side_tab" v-model:collapsed="ui_state.side_collapsed">
                 <template #chat>
                     <AgentChat :session="agent"></AgentChat>
                 </template>
@@ -118,6 +118,8 @@
             </SidePanel>
         </div>
 
+        <IntroTour :store="store" :agent="agent" @example="selected_example" @track="ui_state.diff_active = true"
+            @side-tab="showSideTab"></IntroTour>
     </div>
 </template>
 <script setup lang="ts">
@@ -142,10 +144,14 @@ import type { HistoryTooltipEvent } from '@/utils/sparql/helpers';
 import HistoryElement from '@/components/explore/history/HistoryElement.vue';
 import { activeConfigId } from '@/utils/api'
 import { HistorySync } from '@/utils/historySync'
-import { newQuerySessionId, QUERY_SESSION_ID_PATTERN, querySessions, type QuerySessionSummary } from '@/utils/sparql/querySession'
+import {
+    knownQuerySessions, newQuerySessionId, QUERY_SESSION_ID_PATTERN, querySessions, rememberQuerySession, type QuerySessionSummary,
+} from '@/utils/sparql/querySession'
 import { useAgentSession } from '@/utils/agent/agentSession'
 import { applyGraphChange, toAgentGraph } from '@/utils/agent/graph_sync'
 import type { GraphChange, GraphDetails } from '@/utils/agent/protocol'
+import IntroTour from '@/components/explore/IntroTour.vue'
+import { closeIntroTour, introTourSeen, openIntroTour } from '@/utils/introTour'
 import { agentProvenance, flashChatEntries, progressiveProvenance, type EditProvenance } from '@/utils/sparql/provenance'
 
 
@@ -333,7 +339,8 @@ const agent = useAgentSession(activeConfigId, {
 
 // --- query session (backend query_session.py): the query and its history are saved on the server
 // after every change, so the session can be reopened by its id (also in another browser); the last
-// session id is kept per configuration in the browser. The history entries get the server's timestamps.
+// session id is kept per configuration in the browser, and the ids of all sessions it used, the only
+// ones the Recent sessions list shows (the backend does not list the sessions of other users). The history entries get the server's timestamps.
 const QUERY_SAVE_DEBOUNCE_MS = 1000
 const session = reactive({
     id: '', config: '', open: false, input: '', message: '', failed: false, busy: false,
@@ -416,6 +423,7 @@ const openSession = async (config: string, sid: string, { create = true, migrate
     loading_session = true
     Object.assign(session, { id: sid, config, input: '' })
     localStorage.setItem(sessionKey(config), sid)
+    rememberQuerySession(config, sid)
     history_sync = new HistorySync(
         // only while it is the editor's session (a late sync of a left session does nothing)
         () => session.id == sid && session.config == config ? ui_state.history.toStored() : null,
@@ -499,7 +507,8 @@ const loadSessionList = async () => {
         return
     }
     try {
-        session.list = await querySessions(session.config).list()
+        // only this browser's sessions (the backend lists no others)
+        session.list = await querySessions(session.config).list(knownQuerySessions(session.config))
     } catch (e) {
         Object.assign(session, { message: `Listing the sessions failed: ${describe(e)}`, failed: true })
     }
@@ -592,10 +601,22 @@ const colour_vars = computed(() => {
     }
 })
 
+function showSideTab(id: string) {
+    ui_state.side_tab = id
+    ui_state.side_collapsed = false
+}
+// the introduction opens by itself on the first visit, later from the "?" in the app header;
+// only once the session is open, which would otherwise replace the example the tour loads
+watch(() => session.id, (id) => {
+    if (id && !introTourSeen()) {
+        openIntroTour()
+    }
+}, { immediate: true })
+onBeforeUnmount(closeIntroTour)
+
 // history entry -> the agent's tool calls in the chat (entry ids are only valid in this session)
 function showInChat(chat_entry_ids: string[]) {
-    ui_state.side_tab = 'chat'
-    ui_state.side_collapsed = false
+    showSideTab('chat')
     nextTick(() => flashChatEntries(chat_entry_ids))
 }
 

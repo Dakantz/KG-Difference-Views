@@ -17,7 +17,7 @@ import { mapERLToStore } from '@/utils/sparql/helpers'
 import { api } from '@/utils/api'
 
 const emit = defineEmits<{
-    select: [value: MixedResponse]
+    select: [value: MixedResponse, message: string]
 }>()
 
 const state = reactive({
@@ -36,7 +36,7 @@ onMounted(() => {
 const select = (example: EnrichedEntitiesRelations) => {
     const response = new MixedResponse()
     response.store = mapERLToStore(example)
-    emit('select', response)
+    emit('select', response, example.message)
 }
 </script>
 <style scoped>

@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { listConfigs, type ConfigSummary } from '@/utils/api'
 import OnsetIcon from './OnsetIcon.vue'
 import Logo from './Logo.vue'
+import { openIntroTour } from '@/utils/introTour'
 
 const route = useRoute()
 const router = useRouter()
@@ -47,6 +48,11 @@ const switchConfig = (event: Event) => {
             <OnsetIcon icon="mdi-sitemap-outline" /> Ontology builder
         </RouterLink>
         <span class="disclaimer">Research use only. Not a medical device.</span>
+        <!-- the introduction tour of the query editor (components/explore/IntroTour.vue) -->
+        <button v-if="route.name == 'explore'" type="button" class="help" title="Introduction: a guided tour of the query editor"
+            aria-label="Open the introduction" @click="openIntroTour()">
+            <OnsetIcon icon="mdi-help-circle-outline" />
+        </button>
     </header>
 </template>
 
@@ -56,9 +62,10 @@ const switchConfig = (event: Event) => {
     top: 0;
     z-index: 10;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2);
-    height: 2rem;
+    gap: 0 var(--space-2);
+    min-height: 2rem;
     padding: 0 var(--space-3);
     font-size: var(--fs-sm);
     border-bottom: 1px solid var(--color-border);
@@ -127,6 +134,32 @@ const switchConfig = (event: Event) => {
 
 .builder_link~.disclaimer {
     margin-left: 1rem;
+}
+
+.help {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.1rem;
+    font-size: var(--fs-lg);
+    color: var(--color-text);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.help:hover,
+.help:focus-visible {
+    color: var(--color-link);
+    border-color: var(--c-accent);
+}
+
+/* narrow screens: the disclaimer would push the controls onto further rows */
+@media (max-width: 720px) {
+    .disclaimer {
+        display: none;
+    }
 }
 
 .views a.router-link-active {

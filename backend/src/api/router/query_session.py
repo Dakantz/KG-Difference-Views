@@ -3,7 +3,8 @@
 A session is created on first access (or restored from its save; ``?create=false`` answers 404
 for an unknown session). The editor PUTs its query (SPARQL plus the serialized visual query) and
 PATCHes its edit history; both are saved with the session, the history entries with the server's
-timestamps. The sessions need none of the configuration's services, so these routes do not load
+timestamps. The random session id is the access to a session: there is no listing of all sessions,
+only summaries of the sessions whose ids a client sends. The sessions need none of the configuration's services, so these routes do not load
 its ManMan.
 """
 
@@ -47,10 +48,18 @@ def get_session(store: QuerySessionStore, session_id: str, create: bool = True) 
         raise HTTPException(404, f"No query session '{session_id}'")
 
 
+MAX_LISTED_SESSIONS = 100
+
+
 @query_session_router.get("")
-def list_query_sessions(store: StoreDep, limit: int = Query(50, ge=1, le=500)) -> list[QuerySessionSummary]:
-    """The saved sessions of the configuration, most recently changed first."""
-    return store.list(limit)
+def list_query_sessions(
+    store: StoreDep,
+    ids: list[str] = Query([], max_length=MAX_LISTED_SESSIONS, description="ids of the sessions to summarise"),
+) -> list[QuerySessionSummary]:
+    """Summaries of the given sessions that exist, most recently changed first. Only sessions the
+    client names: the ids are the access to the sessions, so no client can list those of others
+    (the frontend keeps the ids of its own sessions in the browser)."""
+    return store.summaries(ids)
 
 
 @query_session_router.get("/{session_id}")

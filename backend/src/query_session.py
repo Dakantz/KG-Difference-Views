@@ -164,26 +164,28 @@ class QuerySessionStore:
                 self.sessions.popitem(last=False)
             return session
 
-    def list(self, limit: int = 50) -> list[QuerySessionSummary]:
-        """The saved sessions (and loaded ones with changes), most recently changed first."""
+    def summaries(self, session_ids: list[str]) -> list[QuerySessionSummary]:
+        """The summaries of the given sessions that exist (saved, or loaded with changes), most
+        recently changed first. There is no listing of all sessions: a session id is the only
+        access to a session, so a client only sees the sessions whose ids it knows."""
         summaries: dict[str, QuerySessionSummary] = {}
-        if self.save_dir.is_dir():
-            for path in self.save_dir.glob("*.json"):
-                session_id = path.name.removesuffix(".json")
-                if path.name.endswith(HISTORY_SUFFIX) or not SESSION_ID_PATTERN.fullmatch(session_id):
-                    continue
-                try:
-                    state = json.loads(path.read_text())
-                except (OSError, ValueError):
-                    continue
-                summaries[session_id] = QuerySessionSummary(
-                    session_id=session_id, created_at=state.get("created_at", 0),
-                    updated_at=state.get("updated_at", 0), query=state.get("query", ""),
-                    history_entries=state.get("history_entries", 0),
-                )
-        with self._lock:
-            loaded = list(self.sessions.values())
-        for session in loaded:
-            if session.state_path.exists():
-                summaries[session.session_id] = session.summary()
-        return sorted(summaries.values(), key=lambda s: s.updated_at, reverse=True)[:limit]
+        for session_id in dict.fromkeys(session_ids):
+            if not SESSION_ID_PATTERN.fullmatch(session_id):
+                continue
+            with self._lock:
+                session = self.sessions.get(session_id)
+            if session is not None:
+                if session.state_path.exists():
+                    summaries[session_id] = session.summary()
+                continue
+            path = self.save_dir / f"{session_id}.json"
+            try:
+                state = json.loads(path.read_text())
+            except (OSError, ValueError):
+                continue
+            summaries[session_id] = QuerySessionSummary(
+                session_id=session_id, created_at=state.get("created_at", 0),
+                updated_at=state.get("updated_at", 0), query=state.get("query", ""),
+                history_entries=state.get("history_entries", 0),
+            )
+        return sorted(summaries.values(), key=lambda s: s.updated_at, reverse=True)

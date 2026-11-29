@@ -1,6 +1,8 @@
 try:
     from cuml.manifold.umap import UMAP
     from cuml import TSNE
+
+    print("Cuml found, using GPU-based libraries.")
 except ImportError:
     print("Cuml not found, using CPU-based libraries.")
     cuml = None
@@ -55,13 +57,17 @@ class DimensionalityReducer:
             for prop in target_properties:
                 if prop not in data.columns:
                     raise ValueError(f"Property '{prop}' not found in query results.")
-            for row_index, record in enumerate(data[target_properties].itertuples(index=False)):
+            for row_index, record in enumerate(
+                data[target_properties].itertuples(index=False)
+            ):
                 if any(not isinstance(value, str) for value in record):
                     continue
                 vectors.append(
                     np.concatenate(
                         [
-                            np.asarray(DataTensor.from_literal(value).data, dtype=np.float32).ravel()
+                            np.asarray(
+                                DataTensor.from_literal(value).data, dtype=np.float32
+                            ).ravel()
                             for value in record
                         ]
                     )
@@ -79,4 +85,6 @@ class DimensionalityReducer:
             by_query = dict(frames)
             for (query_index, row_index), coords in zip(rows, reduced_embedding):
                 by_query[query_index].at[row_index, "dim_reduced"] = coords
-        return [record for _, data in frames for record in data.to_dict(orient="records")]
+        return [
+            record for _, data in frames for record in data.to_dict(orient="records")
+        ]

@@ -78,7 +78,7 @@ def test_query_sessions_api(client, sessions_dir):
     state = client.get(f"{base}/s1").json()
     assert (state["session_id"], state["config_id"], state["query"], state["history"]["entries"]) == ("s1", "dbpedia", "", 0)
     # a new session is only listed (saved) once it changes
-    assert client.get(base).json() == []
+    assert client.get(base, params={"ids": ["s1"]}).json() == []
 
     state = client.put(f"{base}/s1/query", json={"query": "SELECT * {}", "visual_query": '[{"nodes":"1"}]'}).json()
     assert (state["version"], state["visual_query"]) == (1, '[{"nodes":"1"}]')
@@ -88,8 +88,11 @@ def test_query_sessions_api(client, sessions_dir):
     records = client.get(f"{base}/s1/history").json()
     assert records[0]["entry"] == "[{}]" and records[0]["created_at"] == records[0]["updated_at"]
 
-    [summary] = client.get(base).json()
+    [summary] = client.get(base, params={"ids": ["s1", "unknown", "bad.id"]}).json()
     assert (summary["session_id"], summary["query"], summary["history_entries"]) == ("s1", "SELECT * {}", 1)
+    # only the sessions a client names: no listing of the sessions of others
+    assert client.get(base).json() == []
+    assert client.get(base, params={"ids": ["s2"]}).json() == []
     saved = json.loads((sessions_dir / "dbpedia" / "s1.json").read_text())
     assert saved["visual_query"] == '[{"nodes":"1"}]'
     assert json.loads((sessions_dir / "dbpedia" / "s1.history.json").read_text())[0]["timestamp"] == 5
@@ -112,3 +115,5 @@ def test_query_session_restored(client, sessions_dir):
     state = client.get(f"{base}/s2", params={"create": False}).json()
     assert (state["query"], state["visual_query"], state["created_at"], state["history"]["entries"]) == ("ASK {}", None, created, 1)
     assert client.get(f"{base}/s2/history").json()[0]["entry"] == {"label": "e1"}
+    [summary] = client.get(base, params={"ids": ["s2"]}).json()
+    assert (summary["query"], summary["history_entries"]) == ("ASK {}", 1)

@@ -4529,19 +4529,23 @@
   },
   "/query-sessions": {
    "get": {
-    "description": "The saved sessions of the configuration, most recently changed first.",
+    "description": "Summaries of the given sessions that exist, most recently changed first. Only sessions the\nclient names: the ids are the access to the sessions, so no client can list those of others\n(the frontend keeps the ids of its own sessions in the browser).",
     "operationId": "list_query_sessions_query_sessions_get",
     "parameters": [
      {
+      "description": "ids of the sessions to summarise",
       "in": "query",
-      "name": "limit",
+      "name": "ids",
       "required": false,
       "schema": {
-       "default": 50,
-       "maximum": 500,
-       "minimum": 1,
-       "title": "Limit",
-       "type": "integer"
+       "default": [],
+       "description": "ids of the sessions to summarise",
+       "items": {
+        "type": "string"
+       },
+       "maxItems": 100,
+       "title": "Ids",
+       "type": "array"
       }
      }
     ],

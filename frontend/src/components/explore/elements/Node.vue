@@ -12,38 +12,38 @@
             :y="AGGREGATE_BOX_Y" :width="AGGREGATE_BOX_WIDTH" :height="AGGREGATE_BOX_HEIGHT">
             <div class="node_aggregate">
                 <AggregateControls :target="subject" :kind="AggregateKind.NODE" :readonly="!aggregation_editable"
-                    :expanded="editor_data.show_editpoints" collapsible />
+                    :expanded="show_editpoints" collapsible />
             </div>
         </foreignObject>
 
         <g v-for="constr_info in constraint_list_mapped" :transform="`translate(${subject.width / 2},${constr_info.y})`">
             <Sublink :subquery="constr_info.subquery" :extend_path="constr_info.extend_path" :diff="diff_node"
-                :show_editpoints="editor_data.show_editpoints" :node="subject" @delete="deleteConstraint"
+                :show_editpoints="show_editpoints" :node="subject" @delete="deleteConstraint"
                 :mode="mode" @instance-search-clicked="emit('instanceSearchClicked', $event)" />
         </g>
 
-        <circle v-if="mode == DisplayMode.RESULT_INTERACTIVE" v-show="editor_data.show_editpoints"
+        <circle v-if="mode == DisplayMode.RESULT_INTERACTIVE" v-show="show_editpoints"
             :cx="subject.width / 2" :cy="subject.height" :r="EDITPOINT_R" class="edit_point edit_point_prop"
             @click="emit('propPointClicked', { node: subject as InstanceNode })" />
-        <g v-if="mode == DisplayMode.EDIT" v-show="editor_data.show_editpoints">
-            <circle :cx="0" :cy="subject.height / 2" :r="EDITPOINT_R" class="edit_point edit_point_link"
+        <g v-if="mode == DisplayMode.EDIT" v-show="show_editpoints" :data-tour-node="subject.internal_id">
+            <circle :cx="0" :cy="subject.height / 2" :r="EDITPOINT_R" class="edit_point edit_point_link" data-tour-handle="from"
                 @click="emit('linkPointClicked', { side: OpenEventType.FROM, node: subject, evt: $event })" />
             <text :x="-EDITPOINT_R - 2" :y="subject.height / 2" class="help_text_left">From</text>
 
             <circle :cx="subject.width / 2" :cy="constraints_height + subject.height" :r="EDITPOINT_R"
-                class="edit_point edit_point_prop"
+                class="edit_point edit_point_prop" data-tour-handle="prop"
                 @click="emit('linkPointClicked', { side: OpenEventType.PROP, node: subject, evt: $event })" />
             <text :x="subject.width / 2 + EDITPOINT_R + 2" :y="constraints_height + subject.height"
                 class="help_text_right">Constraint/Property</text>
 
             <circle :cx="subject.width" :cy="subject.height / 2" :r="EDITPOINT_R"
                 @click="emit('linkPointClicked', { side: OpenEventType.TO, node: subject, evt: $event })"
-                class="edit_point edit_point_link" />
+                class="edit_point edit_point_link" data-tour-handle="to" />
             <text :x="subject.width + EDITPOINT_R + 2" :y="subject.height / 2" class="help_text_right">To</text>
 
             <circle :cx="subject.width / 2" :cy="0" :r="EDITPOINT_R"
                 @click="emit('typePointClicked', { side: OpenEventType.TO, node: subject, evt: $event })"
-                class="edit_point edit_point_type" />
+                class="edit_point edit_point_type" data-tour-handle="type" />
             <text :x="subject.width / 2" :y="-EDITPOINT_R * 2" class="help_text_top">Specify</text>
 
             <circle :cx="subject.width" :cy="0" :r="EDITPOINT_R" @mouseover="hoverDeletion(true)"
@@ -63,6 +63,7 @@ import { pointerDrag } from '@/utils/graph-layout';
 import type { PropertiesOpenEvent } from '@/utils/sparql/querymapper';
 import type { NodeLinkRepository } from '@/utils/sparql/store';
 import type { NodeLinkRepositoryDiff } from '@/utils/sparql/diff';
+import { introTour } from '@/utils/introTour';
 
 const emit = defineEmits<{
     linkPointClicked: [value: SelectorOpenEvent]
@@ -94,7 +95,7 @@ const { subject, mode, store, diff, scale } = defineProps({
     }
 })
 const editor_data = reactive({
-    show_editpoints: false,
+    hover: false,
     hover_deletion: false,
     state: NodeState.NORMAL
 })
@@ -228,8 +229,11 @@ const editPointHover = (event: MouseEvent, state: boolean) => {
     if (!state && node_ref.value?.contains(event.relatedTarget as Node | null)) {
         return
     }
-    editor_data.show_editpoints = state
+    editor_data.hover = state
 }
+// the introduction tour keeps the handles of the node it explains visible
+const tour_focused = computed(() => introTour.open && mode == DisplayMode.EDIT && introTour.focus?.node == subject.internal_id)
+const show_editpoints = computed(() => editor_data.hover || tour_focused.value)
 const deleteConstraint = (constraint) => {
     subject.subqueries = subject.subqueries.filter((constr) => constr != constraint)
 }
@@ -256,7 +260,7 @@ watch(() => subject.label, () => {
 const hover_extent = computed(() => {
     const subquery_width = constraint_list_mapped.value.reduce((acc, c) => Math.max(acc, c.subquery.width), 0)
     // while hovered, reach up to the aggregate popover, so moving to it keeps the node hovered
-    const y = editor_data.show_editpoints && show_aggregation.value && aggregation_editable.value ? AGGREGATE_BOX_Y : -EDITPOINT_R
+    const y = show_editpoints.value && show_aggregation.value && aggregation_editable.value ? AGGREGATE_BOX_Y : -EDITPOINT_R
     return {
         y,
         width: Math.max(subject.width, subject.width / 2 + subquery_width) + EDITPOINT_R * 2,

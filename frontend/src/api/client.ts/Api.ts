@@ -2260,7 +2260,7 @@ export class Api<
   };
   querySessions = {
     /**
-     * @description The saved sessions of the configuration, most recently changed first.
+     * @description Summaries of the given sessions that exist, most recently changed first. Only sessions the client names: the ids are the access to the sessions, so no client can list those of others (the frontend keeps the ids of its own sessions in the browser).
      *
      * @tags query-sessions
      * @name ListQuerySessionsQuerySessionsGet
@@ -2270,12 +2270,12 @@ export class Api<
     listQuerySessionsQuerySessionsGet: (
       query?: {
         /**
-         * Limit
-         * @min 1
-         * @max 500
-         * @default 50
+         * Ids
+         * ids of the sessions to summarise
+         * @maxItems 100
+         * @default []
          */
-        limit?: number;
+        ids?: string[];
       },
       params: RequestParams = {},
     ) =>

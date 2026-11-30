@@ -1,0 +1,60 @@
+{
+  "paper": "Fig. 9: age at onset (ageOnset) of patients' onsets, the bulbarOnset filter changed from true to false (in the local BTO data 690 vs. 1514 onsets, median age 68.2 vs. 63.6)",
+  "config": "bto",
+  "before": {
+    "subjects": [
+      {
+        "id": "patient",
+        "uri": "<https://w3id.org/brainteaser/ontology/schema/Patient>",
+        "label": "Patient",
+        "subqueries": []
+      },
+      {
+        "id": "onset",
+        "uri": "<https://w3id.org/brainteaser/ontology/schema/Onset>",
+        "label": "Onset",
+        "subqueries": [
+          {
+            "id": "1",
+            "type": "boolean",
+            "property_id": "<https://w3id.org/brainteaser/ontology/schema/bulbarOnset>",
+            "property_label": "bulbarOnset",
+            "property_type": "xsd:boolean",
+            "value": true
+          },
+          {
+            "id": "2",
+            "type": "query_prop",
+            "property_id": "<https://w3id.org/brainteaser/ontology/schema/ageOnset>",
+            "property_label": "ageOnset"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "id": "undergo",
+        "from": "patient",
+        "uri": "<https://w3id.org/brainteaser/ontology/schema/undergo>",
+        "label": "undergo",
+        "to": "onset"
+      }
+    ]
+  },
+  "change": {
+    "subqueries": {
+      "onset": {
+        "update": [
+          {
+            "id": "1",
+            "type": "boolean",
+            "property_id": "<https://w3id.org/brainteaser/ontology/schema/bulbarOnset>",
+            "property_label": "bulbarOnset",
+            "property_type": "xsd:boolean",
+            "value": false
+          }
+        ]
+      }
+    }
+  }
+}

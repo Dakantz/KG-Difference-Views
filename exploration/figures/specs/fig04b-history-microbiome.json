@@ -1,0 +1,89 @@
+{
+  "paper": "Fig. 4 (b): a Microbiome relation is added, another link added, the anatomical site removed (history view)",
+  "config": "gutbrainie",
+  "width": 560,
+  "height": 900,
+  "panels": [
+    "history"
+  ],
+  "history_width": 540,
+  "steps": [
+    {
+      "subjects": [
+        {
+          "id": "microbiome",
+          "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/Microbiome>",
+          "label": "Microbiome",
+          "subqueries": []
+        },
+        {
+          "id": "mention",
+          "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/Mention>",
+          "label": "Mention",
+          "subqueries": []
+        },
+        {
+          "id": "site",
+          "uri": "<https://w3id.org/brainteaser/ontology/schema/AnatomicalSite>",
+          "label": "Anatomical Site",
+          "subqueries": []
+        }
+      ],
+      "links": [
+        {
+          "id": "contained",
+          "from": "microbiome",
+          "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/containedIn>",
+          "label": "containedIn",
+          "to": "mention"
+        },
+        {
+          "id": "located",
+          "from": "microbiome",
+          "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/locatedIn>",
+          "label": "locatedIn",
+          "to": "site"
+        }
+      ]
+    },
+    {
+      "add": {
+        "subjects": [
+          {
+            "id": "microbiome2",
+            "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/Microbiome>",
+            "label": "Microbiome",
+            "subqueries": []
+          }
+        ],
+        "links": [
+          {
+            "id": "contained2",
+            "from": "microbiome2",
+            "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/containedIn>",
+            "label": "containedIn",
+            "to": "mention"
+          }
+        ]
+      }
+    },
+    {
+      "add": {
+        "links": [
+          {
+            "id": "located2",
+            "from": "microbiome2",
+            "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/locatedIn>",
+            "label": "locatedIn",
+            "to": "site"
+          }
+        ]
+      }
+    },
+    {
+      "remove": [
+        "site"
+      ]
+    }
+  ]
+}

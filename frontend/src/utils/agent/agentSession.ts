@@ -69,6 +69,36 @@ function newSessionId(): string {
     return globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`
 }
 
+/** The chat entries of a chat history (sent by the server, or recorded for a figure). */
+export function replayHistory(history: ChatHistoryEntry[]): ChatEntry[] {
+    const entries: ChatEntry[] = []
+    for (const item of history) {
+        switch (item.type) {
+            case 'user_message':
+                entries.push({ kind: 'user', id: nextEntryId('user'), content: item.content })
+                break
+            case 'thinking':
+                entries.push({ kind: 'thinking', id: nextEntryId('thinking'), content: item.content ?? item.delta, streaming: false, expanded: false, toggled: false })
+                break
+            case 'assistant_message':
+                entries.push({ kind: 'assistant', id: nextEntryId('assistant'), content: item.content ?? item.delta, streaming: false })
+                break
+            case 'tool_call':
+                entries.push({ kind: 'tool', id: nextEntryId('tool'), call: item })
+                break
+            case 'error':
+                entries.push({ kind: 'notice', id: nextEntryId('notice'), content: item.message, level: 'error' })
+                break
+            case 'done':
+                if (item.reason == 'cancelled') {
+                    entries.push({ kind: 'notice', id: nextEntryId('notice'), content: 'Stopped.', level: 'info' })
+                }
+                break
+        }
+    }
+    return entries
+}
+
 interface ConfigSession {
     session_id: string
     entries: ChatEntry[]
@@ -278,36 +308,6 @@ export class AgentSession {
         return this.state.entries.find((e) => e.kind == kind && e.id == id) as Extract<ChatEntry, { kind: K }> | undefined
     }
 
-    /** The local entries of the server's chat history. */
-    private replay(history: ChatHistoryEntry[]): ChatEntry[] {
-        const entries: ChatEntry[] = []
-        for (const item of history) {
-            switch (item.type) {
-                case 'user_message':
-                    entries.push({ kind: 'user', id: nextEntryId('user'), content: item.content })
-                    break
-                case 'thinking':
-                    entries.push({ kind: 'thinking', id: nextEntryId('thinking'), content: item.content ?? item.delta, streaming: false, expanded: false, toggled: false })
-                    break
-                case 'assistant_message':
-                    entries.push({ kind: 'assistant', id: nextEntryId('assistant'), content: item.content ?? item.delta, streaming: false })
-                    break
-                case 'tool_call':
-                    entries.push({ kind: 'tool', id: nextEntryId('tool'), call: item })
-                    break
-                case 'error':
-                    entries.push({ kind: 'notice', id: nextEntryId('notice'), content: item.message, level: 'error' })
-                    break
-                case 'done':
-                    if (item.reason == 'cancelled') {
-                        entries.push({ kind: 'notice', id: nextEntryId('notice'), content: 'Stopped.', level: 'info' })
-                    }
-                    break
-            }
-        }
-        return entries
-    }
-
     private handle(message: ServerMessage) {
         this.endpoint.onMessage?.(message)
         switch (message.type) {
@@ -322,7 +322,7 @@ export class AgentSession {
                 // the server's history is the chat; unless it has none and the local one is
                 // all that is left of a lost session, or a clear is on its way
                 if (!this.clearing && (this.resumed || message.entries.length > 0)) {
-                    this.state.entries = this.replay(message.entries)
+                    this.state.entries = replayHistory(message.entries)
                 }
                 break
             case 'thinking': {

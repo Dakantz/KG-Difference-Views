@@ -5,7 +5,7 @@
     "model_id": "${LLM_MODEL_ID:-NousResearch/Hermes-3-Llama-3.2-3B-GGUF}",
     "model_quant": "${LLM_MODEL_QUANT:-*Q8_0.gguf}",
     "device": "${LLM_DEVICE:-auto}",
-    "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-localhost:5434}/onset",
+    "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-${ONSET_DB_HOST:-localhost}:5434}/onset",
     "sparql_endpoint": "${ONSET_SPARQL_ENDPOINT:-http://localhost:7012}",
     "redis_cache_url": "${REDIS_CACHE_URL:-redis://localhost:6379/1}",
     "selection_distribution": "instances",
@@ -84,7 +84,7 @@
     "oma": {
       "name": "OMA",
       "description": "Orthologous MAtrix (OMA) browser data.",
-      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-localhost:5434}/onset-oma",
+      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-${ONSET_DB_HOST:-localhost}:5434}/onset-oma",
       "sparql_endpoint": "${OMA_SPARQL_ENDPOINT:-http://localhost:7013}",
       "selection_distribution": "uniform",
       "variants": [
@@ -103,7 +103,7 @@
     "uniprot": {
       "name": "UniProt",
       "description": "UniProt protein knowledge base.",
-      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-localhost:5434}/onset-uniprot",
+      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-${ONSET_DB_HOST:-localhost}:5434}/onset-uniprot",
       "sparql_endpoint": "${UNIPROT_SPARQL_ENDPOINT:-http://localhost:7014}",
       "selection_distribution": "uniform",
       "variants": [
@@ -122,7 +122,7 @@
     "dnb": {
       "name": "DNB",
       "description": "Deutsche Nationalbibliothek (DNB) catalogue data.",
-      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-localhost:5434}/onset-dnb",
+      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-${ONSET_DB_HOST:-localhost}:5434}/onset-dnb",
       "sparql_endpoint": "${DNB_SPARQL_ENDPOINT:-http://localhost:7035}",
       "selection_distribution": "uniform",
       "variants": [
@@ -141,7 +141,7 @@
     "yago": {
       "name": "Yago",
       "description": "YAGO knowledge base.",
-      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-localhost:5434}/onset-yago",
+      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-${ONSET_DB_HOST:-localhost}:5434}/onset-yago",
       "sparql_endpoint": "${YAGO_SPARQL_ENDPOINT:-http://localhost:9024}",
       "variants": [
         {
@@ -159,7 +159,7 @@
     "bto": {
       "name": "BTO",
       "description": "BRENDA Tissue Ontology (BTO).",
-      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_HOST:-localhost:5434}/onset-bto",
+      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-${ONSET_DB_HOST:-localhost}:5434}/onset-bto",
       "sparql_endpoint": "${BTO_SPARQL_HOST:-http://localhost:7015}",
       "selection_distribution": "uniform",
       "variants": [
@@ -178,7 +178,7 @@
     "gutbrainie": {
       "name": "GutBrainIE",
       "description": "GutBrainIE biomedical relation-extraction corpus.",
-      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-localhost:5434}/onset-gutbrainie-test",
+      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-${ONSET_DB_HOST:-localhost}:5434}/onset-gutbrainie-test",
       "sparql_endpoint": "http://${GUTBRAINIE_SPARQL_ENDPOINT:-localhost}:9101",
       "selection_distribution": "uniform",
       "variants": [
@@ -197,14 +197,14 @@
     "dblp": {
       "name": "DBLP Dump",
       "description": "DBLP computer science bibliography dump.",
-      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-localhost:5434}/onset-dblp",
+      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-${ONSET_DB_HOST:-localhost}:5434}/onset-dblp",
       "sparql_endpoint": "http://${DBLP_SPARQL_ENDPOINT:-localhost}:9601",
       "selection_distribution": "uniform"
     },
     "als-emb": {
       "name": "ALS Gene Embeddings",
       "description": "Embeddings of genes associated with Amyotrophic Lateral Sclerosis (ALS) over the HERO ontology.",
-      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-localhost:5434}/onset-als-emb",
+      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-${ONSET_DB_HOST:-localhost}:5434}/onset-als-emb",
       "sparql_endpoint": "http://${ALS_EMB_SPARQL_ENDPOINT:-localhost}:7019",
       "selection_distribution": "uniform",
       "multimodal_config": {

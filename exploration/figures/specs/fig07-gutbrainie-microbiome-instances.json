@@ -1,0 +1,50 @@
+{
+  "paper": "Fig. 7: adding the Microbiome linked to 'Disease, Disorder or Finding' (instance results)",
+  "config": "gutbrainie",
+  "before": {
+    "subjects": [
+      {
+        "id": "drug",
+        "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/Drug>",
+        "label": "Drug",
+        "subqueries": []
+      },
+      {
+        "id": "ddf",
+        "uri": "<https://w3id.org/brainteaser/ontology/schema/DiseaseDisorderOrFinding>",
+        "label": "Disease, Disorder or Finding",
+        "subqueries": []
+      }
+    ],
+    "links": [
+      {
+        "id": "effect",
+        "from": "drug",
+        "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/changeEffect>",
+        "label": "changeEffect",
+        "to": "ddf"
+      }
+    ]
+  },
+  "change": {
+    "add": {
+      "subjects": [
+        {
+          "id": "microbiome",
+          "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/Microbiome>",
+          "label": "Microbiome",
+          "subqueries": []
+        }
+      ],
+      "links": [
+        {
+          "id": "linked",
+          "from": "microbiome",
+          "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/isLinkedTo>",
+          "label": "isLinkedTo",
+          "to": "ddf"
+        }
+      ]
+    }
+  }
+}

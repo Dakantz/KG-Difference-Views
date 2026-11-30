@@ -1,0 +1,62 @@
+{
+  "paper": "Fig. 12: the assistant's turn for 'add the birthplace and the date of birth of the person': its tool calls (chat) and the change set (editor, instance results)",
+  "config": "dbpedia",
+  "width": 1860,
+  "height": 600,
+  "panels": [
+    "chat",
+    "editor",
+    "results"
+  ],
+  "chat_width": 440,
+  "agent": {
+    "prompt": "Add the birthplace and the date of birth of the person.",
+    "file": "fig12-dbpedia-assistant-birthplace.agent.json"
+  },
+  "before": {
+    "subjects": [
+      {
+        "id": "work",
+        "uri": "dbo:Work",
+        "label": "work",
+        "subqueries": []
+      },
+      {
+        "id": "person",
+        "uri": "dbo:Person",
+        "label": "person",
+        "subqueries": []
+      }
+    ],
+    "links": [
+      {
+        "id": "author",
+        "from": "work",
+        "uri": "dbo:author",
+        "label": "author",
+        "to": "person"
+      }
+    ]
+  },
+  "change": {
+    "add": {
+      "subjects": [
+        {
+          "id": "place",
+          "uri": "dbo:Place",
+          "label": "place",
+          "subqueries": []
+        }
+      ],
+      "links": [
+        {
+          "id": "birth",
+          "from": "person",
+          "uri": "dbo:birthPlace",
+          "label": "birth place",
+          "to": "place"
+        }
+      ]
+    }
+  }
+}

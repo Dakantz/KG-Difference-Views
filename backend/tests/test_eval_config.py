@@ -46,6 +46,33 @@ def test_interpolate_env_missing_variable(monkeypatch):
         _interpolate_env("${ONSET_TEST_UNSET}")
 
 
+@pytest.mark.parametrize(
+    "env, expected",
+    [
+        ({}, "localhost:5434"),
+        ({"ONSET_DB_HOST": "db"}, "db:5434"),
+        ({"ONSET_DB_ENDPOINT": "db:5432"}, "db:5432"),
+        ({"ONSET_DB_HOST": "old", "ONSET_DB_ENDPOINT": "db:5432"}, "db:5432"),
+    ],
+)
+def test_interpolate_nested_fallback(monkeypatch, env, expected):
+    for name in ["ONSET_DB_HOST", "ONSET_DB_ENDPOINT"]:
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    value = "pg://u@${ONSET_DB_ENDPOINT:-${ONSET_DB_HOST:-localhost}:5434}/onset"
+    assert _interpolate_env(value) == f"pg://u@{expected}/onset"
+
+
+def test_repository_db_endpoint(monkeypatch):
+    """Every configuration of backend/config.json takes the DB endpoint from the environment."""
+    monkeypatch.setenv("ONSET_DB_ENDPOINT", "db.example:6543")
+    raw = json.loads(eval_config.DEFAULT_CONFIG_PATH.read_text())
+    config = OnsetConfigFile(**_interpolate_env(raw))
+    for key in config.keys():
+        assert "@db.example:6543/" in config.base(key).conn_str, key
+
+
 def test_resolution_order(tmp_path):
     config = load_config_file(
         write_config(
@@ -280,7 +307,8 @@ def test_repository_config_is_valid(monkeypatch):
     for name in [
         "ONSET_DEFAULT_CONFIG",
         "ONSET_DB_HOST",
-        "ONSET_SPARQL_HOST",
+        "ONSET_DB_ENDPOINT",
+        "ONSET_SPARQL_ENDPOINT",
         "REDIS_CACHE_URL",
         "LLM_MODEL_ID",
         "LLM_MODEL_QUANT",

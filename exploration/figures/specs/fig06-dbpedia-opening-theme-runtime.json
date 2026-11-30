@@ -1,0 +1,68 @@
+{
+  "paper": "Fig. 6: runtime of opening themes of TV shows vs. musical works recorded in places labelled 'York'",
+  "config": "dbpedia",
+  "before": {
+    "subjects": [
+      {
+        "id": "show",
+        "uri": "dbo:TelevisionShow",
+        "label": "television show",
+        "subqueries": []
+      },
+      {
+        "id": "work",
+        "uri": "dbo:MusicalWork",
+        "label": "musical work",
+        "subqueries": [
+          {
+            "id": "1",
+            "type": "query_prop",
+            "property_id": "dbo:runtime",
+            "property_label": "runtime (s)"
+          }
+        ]
+      },
+      {
+        "id": "place",
+        "uri": "dbo:PopulatedPlace",
+        "label": "populated place",
+        "subqueries": []
+      }
+    ],
+    "links": [
+      {
+        "id": "theme",
+        "from": "show",
+        "uri": "dbo:openingTheme",
+        "label": "opening theme",
+        "to": "work"
+      },
+      {
+        "id": "recorded",
+        "from": "work",
+        "uri": "dbo:recordedIn",
+        "label": "recorded in",
+        "to": "place"
+      }
+    ]
+  },
+  "change": {
+    "remove": [
+      "show"
+    ],
+    "subqueries": {
+      "place": {
+        "add": [
+          {
+            "id": "2",
+            "type": "string",
+            "property_id": "rdfs:label",
+            "property_label": "label",
+            "value": "York",
+            "operator": "contains"
+          }
+        ]
+      }
+    }
+  }
+}

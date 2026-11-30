@@ -8,7 +8,7 @@
 <script setup lang="ts" generic="E extends TimelineEntry">
 // The time embedding curve of a history (the query builder's or the ontology builder's): its
 // entries in a 2D manifold of their embeddings, connected in time order, with provenance glyphs.
-import { watch, onMounted, ref } from 'vue'
+import { watch, onMounted, onBeforeUnmount, ref } from 'vue'
 import * as d3 from 'd3'
 import { Vector2, type Vector2Like } from 'three';
 import { CatmullRomSplits } from '@/utils/d3-man/CatmullRomSplits';
@@ -19,7 +19,7 @@ import {
 } from '@/utils/sparql/provenance';
 const svg_ref = ref(null as SVGSVGElement | null)
 const tooltip_div = ref(null as HTMLDivElement | null)
-const history_overview_box = ref(null as SVGGElement | null)
+const history_overview_box = ref(null as HTMLDivElement | null)
 const { history } = defineProps<{ history: TimelineHistory<E> }>()
 
 const emit = defineEmits<{
@@ -43,11 +43,51 @@ function updateSvgSize() {
     }
     return rect;
 }
-function recomputeEmbeddings() {
-    const rect = updateSvgSize();
-    const PADDING = 20;
-    (async () => {
+const PADDING = 20
+type Embedding = { v: Vector2, entry: E }
+// the last embedding of the history, drawn again on resizes (no new dim reduction)
+let last_embeddings: Embedding[] | null = null
+let request_id = 0
+
+// entries fetch their embeddings asynchronously and outside Vue's reactivity (a new entry has none
+// yet when the history changes): while some are missing, the embedding is computed again
+const PENDING_RETRY_MS = 500
+const PENDING_MAX_RETRIES = 20
+let retry_timer: ReturnType<typeof setTimeout> | null = null
+
+/** Embeds the history entries in 2D (backend dim reduction) and draws them. */
+async function recomputeEmbeddings(retries: number = PENDING_MAX_RETRIES) {
+    const id = ++request_id
+    if (retry_timer) {
+        clearTimeout(retry_timer)
+        retry_timer = null
+    }
+    try {
         const embeddings = await history.dimReduceEmbeddings(2, ManifoldAlg.Smacof)
+        if (id != request_id) {
+            return
+        }
+        last_embeddings = embeddings
+        draw()
+        if (retries > 0 && history.entries.some((e) => e.embedding === null)) {
+            retry_timer = setTimeout(() => recomputeEmbeddings(retries - 1), PENDING_RETRY_MS)
+        }
+    } catch (e) {
+        console.error(e)
+    }
+}
+
+/**
+ * Draws the last embedding at the current size. Nothing while the overview has no size (mounted
+ * hidden, e.g. the closed history overlay); the resize observer draws it once it is shown.
+ */
+function draw() {
+    const rect = updateSvgSize()
+    const embeddings = last_embeddings
+    if (!embeddings || !rect || rect.width == 0 || rect.height == 0) {
+        return
+    }
+    {
 
         const embeddings_mapped = embeddings.map((emb) => {
             return {
@@ -58,7 +98,6 @@ function recomputeEmbeddings() {
         //normalize embeddings to [0,1] and scale to fit in svg
         const xExtent = d3.extent(embeddings, (d) => d.v.x);
         const yExtent = d3.extent(embeddings, (d) => d.v.y);
-        const rect = updateSvgSize();
         const xScale = d3.scaleLinear()
             .domain([xExtent[0] || 0, xExtent[1] || 1])
             .range([PADDING, (rect?.width || 100) - PADDING]);
@@ -162,7 +201,7 @@ function recomputeEmbeddings() {
             badge.append("text")
                 .attr("text-anchor", "middle")
                 .attr("dominant-baseline", "central")
-                .attr("font-family", MDI_FONT_FAMILY)
+                .style("font-family", MDI_FONT_FAMILY)
                 .attr("font-size", BADGE_R * 1.6)
                 .attr("fill", "white")
                 .text((d) => mdiGlyph((SOURCE_STYLES[d.entry.provenance.source] ?? SOURCE_STYLES.user).icon))
@@ -185,7 +224,7 @@ function recomputeEmbeddings() {
                     const text = row.append("text")
                         .attr("x", i * 12)
                         .attr("dominant-baseline", "central")
-                        .attr("font-family", MDI_FONT_FAMILY)
+                        .style("font-family", MDI_FONT_FAMILY)
                         .attr("font-size", 12)
                         .style("fill", OP_COLOURS[group.style.direction])
                         .text(mdiGlyph(group.style.icon))
@@ -209,11 +248,7 @@ function recomputeEmbeddings() {
                 }
             })
         }
-
-
-    })().catch((e) => {
-        console.error(e)
-    })
+    }
 }
 
 onMounted(() => {
@@ -247,9 +282,27 @@ onMounted(() => {
 
     }
     recomputeEmbeddings()
-    svg_ref.value?.addEventListener("resize", () => {
-        recomputeEmbeddings()
-    })
+    // redraw when shown (from no size) or resized; SVG elements fire no resize events
+    if (history_overview_box.value) {
+        let last_size = ''
+        resize_observer = new ResizeObserver(([entry]) => {
+            const size = `${Math.round(entry.contentRect.width)}x${Math.round(entry.contentRect.height)}`
+            if (size != last_size) {
+                last_size = size
+                draw()
+            }
+        })
+        resize_observer.observe(history_overview_box.value)
+    }
+})
+let resize_observer: ResizeObserver | null = null
+onBeforeUnmount(() => {
+    resize_observer?.disconnect()
+    if (retry_timer) {
+        clearTimeout(retry_timer)
+    }
+    // a late response draws nothing
+    request_id++
 })
 
 watch(() => history, (new_length) => {

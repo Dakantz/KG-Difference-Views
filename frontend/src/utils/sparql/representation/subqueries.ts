@@ -1,6 +1,7 @@
 
 
 import type { Api, Instance } from "@/api/client.ts/Api";
+import { parseDate, toXsdDate } from "../../dates";
 import { CONSTRAINT_HEIGHT, CONSTRAINT_WIDTH, toVar } from "../helpers";
 
 import { ReconstructableClass, registerClass } from "../../parsing";
@@ -461,31 +462,30 @@ export class DateConstraint extends SubQuery {
     type: NumberConstraintType;
     constructor(value: Date | string = new Date(), type: NumberConstraintType = NumberConstraintType.GREATER) {
         super();
-        if (typeof value == 'string') {
-            this.value = new Date(value as string)
-        } else {
-            this.value = value as Date;
-        }
+        this.value = DateConstraint.toDate(value) ?? new Date();
         this.type = type;
         this.constraint_type = SubQueryType.DATE
     }
+    /** A date of a constraint: a Date, an xsd lexical form or an ISO string (saved queries). */
+    static toDate(value: unknown): Date | null {
+        if (typeof value == 'string') {
+            const date = parseDate(value) ?? new Date(value)
+            return isNaN(date.getTime()) ? null : date
+        }
+        return parseDate(value)
+    }
     postConstruct() {
         super.postConstruct()
-        if (typeof this.value == 'string') {
-            this.value = new Date(this.value as unknown as string)
-        }
+        // saved queries hold the date as a string
+        this.value = DateConstraint.toDate(this.value) ?? new Date()
     }
+    /** The date as a literal of the property's type: xsd:date values only compare with xsd:date. */
     valueExpression(): string {
-        let date_str: string | Date = this.value
-        if (!(this.value instanceof String)) {
-            if (this.value.toISOString instanceof Function) {
-                date_str = this.value.toISOString()
-            } else {
-                console.log("Date value is not a string", this.value)
-            }
-
+        const date = DateConstraint.toDate(this.value) ?? new Date()
+        if (this.link?.to_proptype == 'xsd:date') {
+            return `"${toXsdDate(date)}"^^xsd:date`
         }
-        return `"${date_str}"^^xsd:dateTime`
+        return `"${date.toISOString()}"^^xsd:dateTime`
     }
     filterExpression(property: string): string {
         //TODO: test!!

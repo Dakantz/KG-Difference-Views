@@ -97,6 +97,11 @@ svg text {
   stroke-dasharray: 5, 5;
 }
 
+/* diff state of a property/constraint (Subquery.vue): after .subquery_box, which would override it */
+.subquery_box.node_added { fill: var(--c-node-added); stroke: #000; stroke-dasharray: 10, 2, 10, 2; }
+.subquery_box.node_removed { fill: var(--c-node-removed); stroke: #000; stroke-dasharray: 10, 4, 10, 4; }
+.subquery_box.node_changed { fill: var(--c-node-changed); stroke: #000; stroke-dasharray: 10, 1, 10, 1; }
+
 /* content is laid out at its intrinsic size and measured (see Subquery.vue) */
 .subquery {
   display: inline-flex;

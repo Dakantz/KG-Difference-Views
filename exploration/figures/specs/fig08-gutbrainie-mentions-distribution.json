@@ -1,0 +1,146 @@
+{
+  "paper": "Fig. 8: labels of 'Disease, Disorder or Finding' linked to a Microbiome and mentioned in papers after 2020, extended by a Drug that impacts the Microbiome (similar distributions: in the local GutBrainIE data 7086 vs. 5556 rows, cosine 0.99, 9 of the top 10 labels shared; mainly Parkinson Disease drops)",
+  "config": "gutbrainie",
+  "width": 1500,
+  "before": {
+    "subjects": [
+      {
+        "id": "microbiome",
+        "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/Microbiome>",
+        "label": "Microbiome",
+        "subqueries": []
+      },
+      {
+        "id": "ddf",
+        "uri": "<https://w3id.org/brainteaser/ontology/schema/DiseaseDisorderOrFinding>",
+        "label": "Disease, Disorder or Finding",
+        "subqueries": [
+          {
+            "id": "1",
+            "type": "query_prop",
+            "property_id": "rdfs:label",
+            "property_label": "Disease, Disorder or Finding"
+          }
+        ]
+      },
+      {
+        "id": "mention",
+        "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/Mention>",
+        "label": "Mention",
+        "subqueries": []
+      },
+      {
+        "id": "sentence",
+        "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/Sentence>",
+        "label": "Sentence",
+        "subqueries": []
+      },
+      {
+        "id": "abstract",
+        "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/PaperAbstract>",
+        "label": "Paper Abstract",
+        "subqueries": []
+      },
+      {
+        "id": "paper",
+        "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/Paper>",
+        "label": "Paper",
+        "subqueries": [
+          {
+            "id": "2",
+            "type": "number",
+            "property_id": "<https://w3id.org/hereditary/ontology/gutbrain/schema/paperYear>",
+            "property_label": "paperYear",
+            "property_type": "xsd:gYear",
+            "value": 2020,
+            "operator": "greater"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "id": "linked",
+        "from": "microbiome",
+        "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/isLinkedTo>",
+        "label": "isLinkedTo",
+        "to": "ddf"
+      },
+      {
+        "id": "contained",
+        "from": "ddf",
+        "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/containedIn>",
+        "label": "containedIn",
+        "to": "mention"
+      },
+      {
+        "id": "located",
+        "from": "mention",
+        "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/locatedIn>",
+        "label": "locatedIn",
+        "to": "sentence"
+      },
+      {
+        "id": "part",
+        "from": "sentence",
+        "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/partOf>",
+        "label": "partOf",
+        "to": "abstract"
+      },
+      {
+        "id": "has_abstract",
+        "from": "paper",
+        "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/hasAbstract>",
+        "label": "hasAbstract",
+        "to": "abstract"
+      }
+    ]
+  },
+  "change": {
+    "add": {
+      "subjects": [
+        {
+          "id": "drug",
+          "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/Drug>",
+          "label": "Drug",
+          "subqueries": []
+        }
+      ],
+      "links": [
+        {
+          "id": "impact",
+          "from": "drug",
+          "uri": "<https://w3id.org/hereditary/ontology/gutbrain/schema/impact>",
+          "label": "impact",
+          "to": "microbiome"
+        }
+      ]
+    }
+  },
+  "positions": {
+    "ddf": [
+      0,
+      0
+    ],
+    "mention": [
+      260,
+      0
+    ],
+    "sentence": [
+      400,
+      0
+    ],
+    "microbiome": [
+      -130,
+      90
+    ],
+    "paper": [
+      260,
+      90
+    ],
+    "abstract": [
+      400,
+      90
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "paper": "Fig. 10: length vs. commissioning date of ships with a homeport in the United States vs. Russia",
+  "config": "dbpedia",
+  "before": {
+    "subjects": [
+      {
+        "id": "ship",
+        "uri": "dbo:Ship",
+        "label": "ship",
+        "subqueries": [
+          {
+            "id": "1",
+            "type": "query_prop",
+            "property_id": "dbo:length",
+            "property_label": "length (μ)"
+          },
+          {
+            "id": "2",
+            "type": "query_prop",
+            "property_id": "dbo:commissioningDate",
+            "property_label": "commissioning date"
+          }
+        ]
+      },
+      {
+        "id": "place",
+        "uri": "dbo:Place",
+        "label": "place",
+        "subqueries": []
+      },
+      {
+        "id": "country",
+        "uri": "dbo:Country",
+        "label": "country",
+        "subqueries": [
+          {
+            "id": "3",
+            "type": "string",
+            "property_id": "rdfs:label",
+            "property_label": "label",
+            "value": "United",
+            "operator": "contains"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "id": "homeport",
+        "from": "ship",
+        "uri": "dbo:homeport",
+        "label": "homeport",
+        "to": "place"
+      },
+      {
+        "id": "in_country",
+        "from": "place",
+        "uri": "dbo:country",
+        "label": "country",
+        "to": "country"
+      }
+    ]
+  },
+  "change": {
+    "subqueries": {
+      "country": {
+        "remove": [
+          "3"
+        ],
+        "add": [
+          {
+            "id": "4",
+            "type": "string",
+            "property_id": "rdfs:label",
+            "property_label": "label",
+            "value": "Russia",
+            "operator": "contains"
+          }
+        ]
+      }
+    }
+  }
+}

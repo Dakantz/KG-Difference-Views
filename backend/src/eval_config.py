@@ -20,7 +20,8 @@ variant (defaults <- config <- variant, nested objects such as ``agent`` or
 ``progressive`` merged field by field) followed by the base configuration
 itself, so ``ALL_CONFIG_MAP[key][-1]`` is always the base configuration that
 the API serves. String values may reference environment variables as
-``${VAR}`` or ``${VAR:-fallback}``.
+``${VAR}`` or ``${VAR:-fallback}``; fallbacks may reference variables in turn
+(``${A:-${B:-x}:5434}``: A, else B with the port, else x with the port).
 """
 
 import json
@@ -284,7 +285,8 @@ class BuilderConfig(BaseModel):
 CONFIG_PATH_ENV = "ONSET_CONFIG"
 DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent.parent / "config.json"
 
-_ENV_PATTERN = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}")
+# innermost references first: a fallback holds no ${...} of its own (they are resolved before)
+_ENV_PATTERN = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^${}]*))?\}")
 
 
 def _interpolate_env(value: Any) -> Any:
@@ -299,7 +301,12 @@ def _interpolate_env(value: Any) -> Any:
                 )
             return resolved
 
-        return _ENV_PATTERN.sub(replace, value)
+        # until no reference is left, so nested fallbacks resolve from the inside out
+        while True:
+            resolved_value = _ENV_PATTERN.sub(replace, value)
+            if resolved_value == value:
+                return resolved_value
+            value = resolved_value
     if isinstance(value, list):
         return [_interpolate_env(v) for v in value]
     if isinstance(value, dict):

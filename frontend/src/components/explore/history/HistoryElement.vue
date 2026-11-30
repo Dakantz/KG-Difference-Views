@@ -6,7 +6,7 @@
             <OnsetBtn @click="emit('compare', entry)" size="small" :toggleable="false" icon="mdi-compare">Compare
             </OnsetBtn>
         </div>
-        <HistoryProvenance class="history_prov_corner" :provenance="entry.provenance"
+        <HistoryProvenance class="history_prov_corner" :provenance="entry.provenance" :labelled="labelled"
             @show-in-chat="emit('showInChat', $event)"></HistoryProvenance>
         <svg class="fill_svg" ref="svg_ref">
             <g :transform="`translate(${entry.offset.x},${entry.offset.y}) scale(${entry.scale})`">
@@ -25,10 +25,15 @@ import OnsetBtn from '@/components/ui/OnsetBtn.vue';
 import HistoryProvenance from './HistoryProvenance.vue';
 const svg_ref = ref('') as unknown as Ref<HTMLElement>
 
-const { entry } = defineProps({
+const { entry, labelled } = defineProps({
     entry: {
         type: Object as () => HistoryEntry,
         required: true
+    },
+    // name the edit's source (user, agent, ...) next to its icon (the time curve's popover)
+    labelled: {
+        type: Boolean,
+        default: false
     },
 })
 

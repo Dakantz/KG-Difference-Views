@@ -327,9 +327,24 @@ export function linkFor(link: GraphLink, from: SubjectNode, to: SubjectNode, det
     return editor_link
 }
 
-/** Positions new nodes next to the nodes they are linked to, unlinked ones below the graph. */
+/** Whether a node at ``y`` would overlap ``other`` (same columns, closer than a row apart). */
+function collides(node: SubjectNode, x: number, y: number, other: SubjectNode): boolean {
+    return x < other.x + other.width && other.x < x + node.width && Math.abs(y - other.y) < ROW_GAP * 0.8
+}
+
+/**
+ * Positions new nodes next to the nodes they are linked to, unlinked ones below the graph. A node
+ * that would land on a node already there (e.g. a second neighbour on the same side of a subject)
+ * moves down row by row, so neither the nodes nor their link labels overlap.
+ */
 export function placeNodes(placed: SubjectNode[], fresh: SubjectNode[], links: { from: string, to: string }[]) {
     const positioned = new Map(placed.map((n) => [n.internal_id, n]))
+    const free_y = (node: SubjectNode, x: number, y: number) => {
+        while ([...positioned.values()].some((other) => other !== node && collides(node, x, y, other))) {
+            y += ROW_GAP
+        }
+        return y
+    }
     const stacked = new Map<string, number>()
     // last node of the row of unlinked new nodes
     let row_end: SubjectNode | null = null
@@ -358,7 +373,7 @@ export function placeNodes(placed: SubjectNode[], fresh: SubjectNode[], links: {
             const row = stacked.get(slot) ?? 0
             stacked.set(slot, row + 1)
             node.x = outgoing ? anchor.x + anchor.width + LINK_GAP : anchor.x - node.width - LINK_GAP
-            node.y = anchor.y + row * ROW_GAP
+            node.y = free_y(node, node.x, anchor.y + row * ROW_GAP)
             positioned.set(node.internal_id, node)
         }
         if (remaining.length == pending.length) {

@@ -34,6 +34,14 @@ const routes = [
     name: 'explore',
     component: () => import('@/views/OntologyExplorative.vue')
   },
+  // hidden (not linked): editor/results/history of a query given by a script, for paper figures
+  // (exploration/figures/export_figures.py); bare: without the app header and page padding
+  {
+    path: '/:configId/figure',
+    name: 'figure',
+    component: () => import('@/views/FigureView.vue'),
+    meta: { bare: true }
+  },
   {
     path: '/:configId/circles',
     name: 'circles',

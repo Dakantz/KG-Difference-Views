@@ -1,0 +1,100 @@
+{
+  "paper": "Fig. 4 (a): a career station is added, connected and removed again (history view)",
+  "config": "dbpedia",
+  "width": 560,
+  "height": 900,
+  "panels": [
+    "history"
+  ],
+  "history_width": 540,
+  "steps": [
+    {
+      "subjects": [
+        {
+          "id": "person",
+          "uri": "dbo:Person",
+          "label": "person",
+          "subqueries": []
+        },
+        {
+          "id": "station",
+          "uri": "dbo:CareerStation",
+          "label": "career station",
+          "subqueries": []
+        },
+        {
+          "id": "team",
+          "uri": "dbo:SportsTeam",
+          "label": "sports team",
+          "subqueries": []
+        },
+        {
+          "id": "relative",
+          "uri": "dbo:Person",
+          "label": "person",
+          "subqueries": []
+        }
+      ],
+      "links": [
+        {
+          "id": "career",
+          "from": "person",
+          "uri": "dbo:careerStation",
+          "label": "career station",
+          "to": "station"
+        },
+        {
+          "id": "team_of",
+          "from": "station",
+          "uri": "dbo:team",
+          "label": "team",
+          "to": "team"
+        },
+        {
+          "id": "rel",
+          "from": "person",
+          "uri": "dbo:relative",
+          "label": "relative",
+          "to": "relative"
+        }
+      ]
+    },
+    {
+      "add": {
+        "subjects": [
+          {
+            "id": "station2",
+            "uri": "dbo:CareerStation",
+            "label": "career station",
+            "subqueries": []
+          }
+        ]
+      }
+    },
+    {
+      "add": {
+        "links": [
+          {
+            "id": "career2",
+            "from": "relative",
+            "uri": "dbo:careerStation",
+            "label": "career station",
+            "to": "station2"
+          },
+          {
+            "id": "team_of2",
+            "from": "station2",
+            "uri": "dbo:team",
+            "label": "team",
+            "to": "team"
+          }
+        ]
+      }
+    },
+    {
+      "remove": [
+        "station2"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "paper": "Fig. 11: works by Olympic gold medalists, restricted to games of the 2000s (instance results)",
+  "config": "dbpedia",
+  "before": {
+    "subjects": [
+      {
+        "id": "work",
+        "uri": "dbo:Work",
+        "label": "work",
+        "subqueries": []
+      },
+      {
+        "id": "person",
+        "uri": "dbo:Person",
+        "label": "person",
+        "subqueries": []
+      },
+      {
+        "id": "event",
+        "uri": "dbo:SportsEvent",
+        "label": "sports event",
+        "subqueries": [
+          {
+            "id": "1",
+            "type": "string",
+            "property_id": "rdfs:label",
+            "property_label": "label",
+            "value": "Olympic",
+            "operator": "contains"
+          }
+        ]
+      }
+    ],
+    "links": [
+      {
+        "id": "author",
+        "from": "work",
+        "uri": "dbo:author",
+        "label": "author",
+        "to": "person"
+      },
+      {
+        "id": "gold",
+        "from": "event",
+        "uri": "dbo:goldMedalist",
+        "label": "gold medalist",
+        "to": "person"
+      }
+    ]
+  },
+  "change": {
+    "subqueries": {
+      "event": {
+        "add": [
+          {
+            "id": "2",
+            "type": "string",
+            "property_id": "rdfs:label",
+            "property_label": "label",
+            "value": "200",
+            "operator": "contains"
+          }
+        ]
+      }
+    }
+  }
+}

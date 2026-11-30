@@ -31,6 +31,8 @@ const PARALLEL_BEND = 28
 export function linkGeometry(a: Box, b: Box, k: number = 0, self: boolean = false): LinkGeometry {
     const bend = k * PARALLEL_BEND
     let p0: Point, p3: Point, c1: Point, c2: Point
+    // a side-to-side link between two rows (its label goes on the source's half, see below)
+    let bent = false
     if (self) {
         p0 = { x: a.x + a.w, y: a.y + 8 }
         p3 = { x: a.x + a.w, y: a.y + a.h - 4 }
@@ -43,6 +45,7 @@ export function linkGeometry(a: Box, b: Box, k: number = 0, self: boolean = fals
         const dx = Math.max(40, Math.abs(p3.x - p0.x) / 2) * dir
         c1 = { x: p0.x + dx, y: p0.y + bend }
         c2 = { x: p3.x - dx, y: p3.y + bend }
+        bent = Math.abs(p3.y - p0.y) > BENT_MIN_DY
     } else {
         const dir = b.y > a.y ? 1 : -1
         p0 = { x: a.x + a.w / 2, y: dir > 0 ? a.y + a.h : a.y }
@@ -51,10 +54,24 @@ export function linkGeometry(a: Box, b: Box, k: number = 0, self: boolean = fals
         c1 = { x: p0.x + bend, y: p0.y + dy }
         c2 = { x: p3.x + bend, y: p3.y - dy }
     }
+    // the label sits in the middle of straight links; on links that bend between two rows on the
+    // source's half, so links crossing between the same columns (whose midpoints coincide) and a
+    // straight and a bent link of the same node keep their labels apart
     return {
         d: `M ${p0.x},${p0.y} C ${c1.x},${c1.y} ${c2.x},${c2.y} ${p3.x},${p3.y}`,
-        label: { x: (p0.x + 3 * c1.x + 3 * c2.x + p3.x) / 8, y: (p0.y + 3 * c1.y + 3 * c2.y + p3.y) / 8 },
+        label: bezierPoint(p0, c1, c2, p3, bent ? BENT_LABEL_T : 0.5),
     }
+}
+
+// vertical offset from which a horizontal link counts as bent, and where its label sits then
+const BENT_MIN_DY = 4
+const BENT_LABEL_T = 0.35
+
+/** The point at ``t`` of a cubic bezier. */
+function bezierPoint(p0: Point, c1: Point, c2: Point, p3: Point, t: number): Point {
+    const u = 1 - t
+    const [a, b, c, d] = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t]
+    return { x: a * p0.x + b * c1.x + c * c2.x + d * p3.x, y: a * p0.y + b * c1.y + c * c2.y + d * p3.y }
 }
 
 /**

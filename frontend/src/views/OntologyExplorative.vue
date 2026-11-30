@@ -47,7 +47,7 @@
                         <div v-if="ui_state.history_interactive.tooltip.visible" class="history_tooltip"
                             @mouseleave="ui_state.history_interactive.tooltip.visible = false"
                             :style="`top: ${ui_state.history_interactive.tooltip.position.y}px; left: ${ui_state.history_interactive.tooltip.position.x}px;`">
-                            <HistoryElement :entry='(ui_state.history_interactive.tooltip.entry as HistoryEntry)'
+                            <HistoryElement :entry='(ui_state.history_interactive.tooltip.entry as HistoryEntry)' labelled
                                 @compare="compareToCurrent" @revert="revertToEntry" @show-in-chat="showInChat">
                             </HistoryElement>
                         </div>

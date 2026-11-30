@@ -1,6 +1,7 @@
 <template>
     <!-- Who made a history entry: a source badge (robot for the agent) and the icons of its ops,
-         grouped by kind with a count. User edits only get a subtle user icon. -->
+         grouped by kind with a count. User edits only get a subtle user icon; ``labelled`` adds
+         the source's name (user, agent, ...) next to it. -->
     <div class="history_prov" :class="`history_prov_${prov.source}`" :title="summary">
         <button v-if="linkable" type="button" class="history_prov_badge history_prov_link"
             title="Show the agent's tool calls in the chat" @click.stop="emit('showInChat', prov.chat_entry_ids!)">
@@ -9,6 +10,7 @@
         <span v-else class="history_prov_badge">
             <OnsetIcon :icon="source.icon" />
         </span>
+        <span v-if="labelled" class="history_prov_label">{{ prov.source }}</span>
         <span v-for="group in groups" :key="group.kind" class="history_prov_op"
             :class="`history_prov_${group.style.direction}`"
             :title="group.ops.map((op) => `${group.style.label}${op.label ? `: ${op.label}` : ''}`).join('\n')">
@@ -24,7 +26,7 @@ import {
     groupedOps, provenanceSummary, SOURCE_STYLES, userProvenance, type EditProvenance,
 } from '@/utils/sparql/provenance'
 
-const props = defineProps<{ provenance?: EditProvenance | null }>()
+const props = defineProps<{ provenance?: EditProvenance | null, labelled?: boolean }>()
 const emit = defineEmits<{ showInChat: [string[]] }>()
 
 const prov = computed(() => props.provenance ?? userProvenance())
@@ -81,6 +83,16 @@ const linkable = computed(() => prov.value.source == 'agent' && !!prov.value.cha
 
 .history_prov_link:hover {
     outline: 2px solid var(--c-accent-soft);
+}
+
+.history_prov_label {
+    margin-right: 2px;
+    font-size: 0.85em;
+    color: var(--c-link-normal);
+}
+
+.history_prov_agent .history_prov_label {
+    color: var(--c-accent);
 }
 
 .history_prov_op {

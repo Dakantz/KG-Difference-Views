@@ -1,0 +1,11 @@
+{
+  "paper": "Fig. 5: time curve of a lengthy exploration session (needs the backend's history embeddings)",
+  "config": "dbpedia",
+  "width": 900,
+  "height": 600,
+  "panels": [
+    "timecurve"
+  ],
+  "history_width": 880,
+  "history_file": "../../../data/query-sessions/dbpedia/26bfeade-6168-4265-b553-3e5786d5bcf4.history.json"
+}

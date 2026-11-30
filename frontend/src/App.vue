@@ -7,9 +7,9 @@ const route = useRoute()
 
 <template>
   <div class="app_root">
-    <AppHeader />
+    <AppHeader v-if="!route.meta.bare" />
     <!-- Remount the page when the configuration changes, so no state leaks between configurations -->
-    <div class="page">
+    <div :class="{ page: !route.meta.bare }">
       <RouterView :key="(route.params.configId as string | undefined) ?? 'root'" />
     </div>
   </div>

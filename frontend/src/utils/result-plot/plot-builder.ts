@@ -7,6 +7,7 @@ import { buildEmbeddingPlotData as buildEmbeddingPlotTraces } from "./plot-embed
 import { BucketSpecifier, ChartMode, ContinuousBucketSpecifier, DiscreteBucketSpecifier, PropSpecificType, PropType, type AnalyzedProp } from "./plot-types";
 
 import * as Plotly from "plotly.js-dist";
+import { dateTime, isMissing, parseDate, parseNumber, toXsdDate } from "../dates";
 //https://stackoverflow.com/questions/12303989/cartesian-product-of-multiple-arrays-in-javascript
 function cartesianProduct<T>(arr: T[][]): T[][] {
     return arr.reduce(function (a, b) {
@@ -50,14 +51,11 @@ export function bucketizeData(props: AnalyzedProp[], n_buckets: number | null = 
         let prop = props[i]
         switch (prop.prop_type) {
             case PropType.CONTINOUS:
-                let continous_data = prop.prop_data as number[]
-                switch (prop.prop_specific_type) {
-                    case PropSpecificType.DATE:
-                        continous_data = prop.prop_data.map((val) => val.getTime())
-                        break
-                    default:
-                        break
-                }
+                // timestamps of dates; missing values are left out
+                let continous_data = (prop.prop_specific_type == PropSpecificType.DATE
+                    ? prop.prop_data.map((val) => dateTime(val))
+                    : prop.prop_data.map((val) => parseNumber(val) ?? NaN)
+                ).filter((val) => !isNaN(val)) as number[]
                 let min = getMin(continous_data)
                 let max = getMax(continous_data)
                 let n_continuous = max > min ? (n_buckets ?? scottBucketCount(continous_data)) : 1
@@ -133,39 +131,17 @@ export function analyzeProps(prop: QueryProp, result_set: Record<string, any>[],
         prop_type = PropType.VECTOR
         prop_specific_type = PropSpecificType.VECTOR
     } else if (prop_data.length > 0) {
-        let is_number = typeof prop_data[0] == 'number'
-        try {
-            // try to convert to number
-            let parsed = parseFloat(prop_data[0])
-            if (isNaN(parsed)) {
-                throw new Error('Not a number')
-            }
-            result_set.forEach((row) => {
-                let parsed = parseFloat(row[query_id])
-                if (isNaN(parsed)) {
-                    throw new Error('Not a number')
-                }
-            })
-            is_number = true
-        } catch (error) {
-            console.error('Error while converting prop to number', prop, error)
-        }
-        if (is_number) {
-            console.log('Prop', prop, 'is number')
+        // the type of the bound values (unbound OPTIONAL values are missing, kept as null so the
+        // rows stay aligned); dates first: "1879-03-14" must not be read as the number 1879
+        const present = prop_data.filter((val) => !isMissing(val))
+        if (present.length > 0 && present.every((val) => parseDate(val) != null)) {
+            prop_data = prop_data.map((val) => isMissing(val) ? null : parseDate(val))
+            prop_type = PropType.CONTINOUS
+            prop_specific_type = PropSpecificType.DATE
+        } else if (present.length > 0 && present.every((val) => parseNumber(val) != null)) {
+            prop_data = prop_data.map((val) => isMissing(val) ? null : parseNumber(val))
             prop_type = PropType.CONTINOUS
             prop_specific_type = PropSpecificType.NUMBER
-        } else {
-            try {
-                let date_data = prop_data.map((val) => new Date(val))
-                if (date_data.every((val) => !isNaN(val.getTime()))) {
-                    prop_data = date_data
-                    prop_type = PropType.CONTINOUS
-                    prop_specific_type = PropSpecificType.DATE
-                    console.log('Prop', prop, 'is date')
-                }
-            } catch (error) {
-                console.error('Error while analyzing prop', prop, error)
-            }
         }
     }
     return {
@@ -307,7 +283,7 @@ export function buildChartTraces(analyzed_props: AnalyzedProp[], result_set: Rec
                         let value = row[bucket_prop[0]]
                         let buckets = bucket_prop[1]
                         if (buckets[0].prop.prop_specific_type == PropSpecificType.DATE)
-                            value = new Date(value).getTime()
+                            value = dateTime(value)
                         let value_bucket = null as number | null
                         switch (buckets[0].prop.prop_type) {
                             case PropType.CONTINOUS:
@@ -421,7 +397,8 @@ export function downloadDataAsCSV(entry: PlotCacheEntry, old?: PlotCacheEntry) {
         let prop_data = props.map((prop) => {
             let value = row[prop.query_id]
             if (prop.prop_specific_type == PropSpecificType.DATE) {
-                value = new Date(value).toLocaleDateString()
+                const date = parseDate(value)
+                value = date ? toXsdDate(date) : ''
             } else if (prop.prop_specific_type == PropSpecificType.NUMBER) {
                 value = parseFloat(value).toLocaleString()
             } else if (prop.prop_specific_type == PropSpecificType.STRING) {

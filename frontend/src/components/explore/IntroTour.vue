@@ -309,12 +309,15 @@ const runAction = async (action: TourAction, run: () => Promise<string>) => {
     }
 }
 
+// outgoing links (properties or relations) of the node that have instances: an edit without any
+// would leave the example query without results
 const searchLinks = async (node: SubjectNode, relation_type: RELATION_TYPE) => {
     const response = await api.classes.searchClassesClassesSearchPost({
         q: '', from_id: node.subject_id, to_id: null, type: RETURN_TYPE.Link,
-        limit: 20, skip: 0, relation_type,
+        limit: 50, skip: 0, relation_type,
     })
-    return response.data.results.map((result) => new MixedResponse<SubjectNode>(result)).filter((option) => option.link)
+    return response.data.results.map((result) => new MixedResponse<SubjectNode>(result))
+        .filter((option) => option.link && (option.link.instance_count ?? 0) > 0)
 }
 // the first few nodes: the one the step points at, then those without properties yet
 const candidateNodes = (store: NodeLinkRepository) => [...store.nodes]
@@ -368,7 +371,7 @@ const addLinkedNode = async (): Promise<string> => {
         store.links.push(link)
         return `Linked ${node.label} to a new ${target.label} node via “${link.label}”.`
     }
-    throw new Error('no relations found for the nodes of this query')
+    throw new Error('no relations with instances found for the nodes of this query')
 }
 
 // --- agent

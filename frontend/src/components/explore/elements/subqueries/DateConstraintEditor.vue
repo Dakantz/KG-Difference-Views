@@ -9,6 +9,7 @@
 </template>
 <script setup lang="ts">
 import { DateConstraint, NumberConstraintType } from '@/utils/sparql/representation';
+import { parseDate, toXsdDate } from '@/utils/dates';
 import { ref, watch } from 'vue'
 
 const { constraint } = defineProps({
@@ -17,7 +18,9 @@ const { constraint } = defineProps({
         required: true
     }
 })
-const date_value = ref((constraint.value && constraint.value instanceof Date) ? constraint.value.toISOString().split('T')[0] : "")
+// the date input's value (YYYY-MM-DD, UTC like the parsed result values); empty for an invalid date
+const initial = DateConstraint.toDate(constraint.value)
+const date_value = ref(initial ? toXsdDate(initial) : '')
 
 const operator_options = [
     { value: NumberConstraintType.EQUALS, label: '=' },
@@ -28,8 +31,11 @@ const change_operator = (event: Event) => {
     const target = event.target as HTMLSelectElement
     constraint.type = target.value as NumberConstraintType
 }
-watch(() => date_value, () => {
-    // console.log('date_value changed!', date_value.value)
-    constraint.value = new Date(date_value.value)
-}, { deep: true })
+watch(date_value, (value) => {
+    // a cleared or partly typed date keeps the last valid one
+    const date = parseDate(value)
+    if (date) {
+        constraint.value = date
+    }
+})
 </script>

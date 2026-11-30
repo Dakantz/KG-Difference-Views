@@ -1,4 +1,5 @@
 import type { QueryProp } from "../sparql/representation"
+import { dateTime, formatDate, parseNumber } from "../dates"
 
 export enum PropType {
     CONTINOUS = 'continous',
@@ -31,7 +32,7 @@ export abstract class BucketSpecifier {
             return `${this.lower}`
         }
         if (this.prop.prop_specific_type == PropSpecificType.DATE) {
-            return `${new Date(this.lower).toLocaleDateString()} - ${new Date(this.upper).toLocaleDateString()}`
+            return `${formatDate(dateTime(this.lower))} - ${formatDate(dateTime(this.upper))}`
         }
         return `${this.lower} - ${this.upper} `
     }
@@ -62,13 +63,13 @@ export class ContinuousBucketSpecifier extends BucketSpecifier {
     }
     inside(value: number | string | Date) {
         // raw result values: dates are strings there, the bounds are timestamps
-        const val = this.prop.prop_specific_type == PropSpecificType.DATE ? new Date(value).getTime() : Number(value)
+        const val = this.prop.prop_specific_type == PropSpecificType.DATE ? dateTime(value) : (parseNumber(value) ?? NaN)
         return val >= this.lower && (val < this.upper || (this.closed && val <= this.upper))
     }
     display() {
         if (this.prop.prop_specific_type == PropSpecificType.DATE) {
             // bins narrower than a day would share a label (and thus a bar) without the time
-            const format = (val: number) => this.step < DAY_MS ? new Date(val).toLocaleString() : new Date(val).toLocaleDateString()
+            const format = (val: number) => formatDate(val, this.step < DAY_MS)
             return this.lower == this.upper ? format(this.lower) : `${format(this.lower)} - ${format(this.upper)}`
         }
         // round to the bin width, so neighbouring bins still get distinct labels

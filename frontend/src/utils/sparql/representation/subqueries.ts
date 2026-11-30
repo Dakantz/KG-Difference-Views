@@ -183,7 +183,16 @@ export class SubQuery implements Diffable, ReconstructableClass, Aggregatable {
         this._height = CONSTRAINT_HEIGHT / 2
         this.id = SubQuery.id_counter++
     }
+    /** Moves the id counter past a restored id (sessions, history entries, diffs), so a new
+     *  subquery never gets the id of an existing one: the diff matches subqueries by id. */
+    static reserveId(id: string | number | null | undefined) {
+        const numeric = Number(id)
+        if (id != null && id !== '' && Number.isInteger(numeric)) {
+            SubQuery.id_counter = Math.max(SubQuery.id_counter, numeric + 1)
+        }
+    }
     postConstruct(): void {
+        SubQuery.reserveId(this.id)
     }
     get height(): number {
         return this._fit_height ?? this._height
@@ -461,7 +470,7 @@ export class DateConstraint extends SubQuery {
         this.constraint_type = SubQueryType.DATE
     }
     postConstruct() {
-        console.log("Postconstruct date constraint", this.value)
+        super.postConstruct()
         if (typeof this.value == 'string') {
             this.value = new Date(this.value as unknown as string)
         }

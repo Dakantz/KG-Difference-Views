@@ -194,7 +194,8 @@ export class SubjectNode implements Subject, Diffable, ReconstructableClass, Agg
     }
 
     postConstruct(): void {
-
+        // a restored node: new nodes (and links) must not reuse its id, the diff matches nodes by id
+        reserveInternalIds([this.internal_id])
     }
 }
 @registerClass
@@ -347,7 +348,10 @@ export class Link<N extends Subject = Subject> implements SubjectLink, Diffable,
     }
 
     postConstruct(): void {
-
+        // a restored link: new links (and nodes) must not reuse its id, the diff matches links by id
+        if (Number.isInteger(this.link_id)) {
+            internal_id_counter = Math.max(internal_id_counter, this.link_id + 1)
+        }
     }
 }
 export type FuzzyQueryRequest = Parameters<typeof Api.prototype.classes.searchClassesClassesSearchPost>[0]
@@ -433,7 +437,7 @@ export class InstanceNode extends SubjectNode {
         }
     }
     postConstruct(): void {
-        console.log("Post construct for instance node", this)
+        super.postConstruct()
         this.instance_query_props = this.subqueries?.filter(sq => sq.constraint_type == SubQueryType.QUERY_PROP).map(sq => {
             let prop = new InstanceQueryProp()
             prop.fillFromQueryProp(sq as QueryProp)

@@ -4,9 +4,9 @@
 \begin{tabular}{lllrrr}
 \toprule
  &  &  & $F_{1,node}$ & $F_{1,rel.}$ & $GED_{s}$ \\
-Version \& Size & System & Statistic &  &  &  \\
+\gls{lm} & System & Statistic &  &  &  \\
 \midrule
-\multirow[t]{8}{*}{LFM3 1.7B} & \multirow[t]{4}{*}{raw} & Q1 & 0.00 & 0.00 & 0.00 \\
+\multirow[t]{12}{*}{LFM3 1.7B} & \multirow[t]{4}{*}{raw} & Q1 & 0.00 & 0.00 & 0.00 \\
  &  & median & 0.00 & 0.00 & 0.00 \\
  &  & Q3 & 0.00 & 0.00 & 0.00 \\
  &  & mean & 0.03 & 0.17 & 0.06 \\
@@ -15,6 +15,11 @@ Version \& Size & System & Statistic &  &  &  \\
  &  & median & 0.37 & 1.00 & 0.33 \\
  &  & Q3 & 0.67 & 1.00 & 0.60 \\
  &  & mean & 0.37 & 0.77 & 0.42 \\
+\cline{2-6}
+ & \multirow[t]{4}{*}{agent} & Q1 & 0.75 & 0.00 & 0.41 \\
+ &  & median & 1.00 & 0.00 & 0.60 \\
+ &  & Q3 & 1.00 & 1.00 & 1.00 \\
+ &  & mean & 0.80 & 0.40 & 0.62 \\
 \cline{1-6} \cline{2-6}
 \multirow[t]{12}{*}{Qwen3.8 27B} & \multirow[t]{4}{*}{raw} & Q1 & 0.00 & 0.00 & 0.00 \\
  &  & median & 0.00 & 0.00 & 0.00 \\
@@ -30,6 +35,11 @@ Version \& Size & System & Statistic &  &  &  \\
  &  & median & 1.00 & 1.00 & 1.00 \\
  &  & Q3 & 1.00 & 1.00 & 1.00 \\
  &  & mean & 0.97 & 0.97 & 0.96 \\
+\cline{1-6} \cline{2-6}
+\multirow[t]{4}{*}{Qwen3.8 Flash Next} & \multirow[t]{4}{*}{agent} & Q1 & 1.00 & 1.00 & 1.00 \\
+ &  & median & 1.00 & 1.00 & 1.00 \\
+ &  & Q3 & 1.00 & 1.00 & 1.00 \\
+ &  & mean & 0.98 & 0.97 & 0.97 \\
 \cline{1-6} \cline{2-6}
 \bottomrule
 \end{tabular}

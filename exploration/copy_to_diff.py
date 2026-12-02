@@ -1,0 +1,39 @@
+#!/bin/python
+
+import os
+import shutil
+import sys
+import argparse
+from pathlib import Path
+
+
+def main():
+    argparser = argparse.ArgumentParser(
+        description="Copy figures and tables to target directory."
+    )
+    argparser.add_argument(
+        "--target_dir",
+        type=str,
+        default=os.path.expanduser("~/tugraz/cgv/papers/2027/swj-diffviews/generated"),
+        help="Target directory to copy figures and tables to.",
+    )
+    argparser.add_argument(
+        "--in-dirs",
+        nargs="+",
+        default=["querying/figures", "querying/tables", "figures/out"],
+        help="Input directories to copy from.",
+    )
+    args = argparser.parse_args()
+    target_dir = Path(args.target_dir)
+    for in_dir in args.in_dirs:
+        if not os.path.exists(in_dir):
+            print(f"Input directory {in_dir} does not exist. Exiting.")
+            sys.exit(1)
+        t = Path(target_dir).joinpath(*Path(in_dir).parts[-2:])
+        t.mkdir(parents=True, exist_ok=True)
+        print(f"Copying from {in_dir} to {t}")
+        shutil.copytree(in_dir, t, dirs_exist_ok=True)
+
+
+if __name__ == "__main__":
+    main()

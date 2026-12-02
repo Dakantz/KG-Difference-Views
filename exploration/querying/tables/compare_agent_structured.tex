@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Mean\,$\pm$\,standard deviation of our agent and the constrained LM pipeline~\cite{Kantz2025graph} per model over DBpedia, UniProt, and BTO on the text-to-graph-query benchmark for graph recunstruction\cite{Kantz2025graph}. $\uparrow$: higher is better; per dataset, the best mean is \textbf{bold}, the runner-up \underline{underlined}.}
+\label{tab:compare_agent_structured}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccccccc@{}}
+\toprule
+ &  & \multicolumn{3}{c}{DBpedia} & \multicolumn{3}{c}{UniProt} & \multicolumn{3}{c}{BTO} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8} \cmidrule(lr){9-11}
+\gls{lm} & System & $F_{1,node}$ $\uparrow$ & $F_{1,rel.}$ $\uparrow$ & $GED_{s}$ $\uparrow$ & $F_{1,node}$ $\uparrow$ & $F_{1,rel.}$ $\uparrow$ & $GED_{s}$ $\uparrow$ & $F_{1,node}$ $\uparrow$ & $F_{1,rel.}$ $\uparrow$ & $GED_{s}$ $\uparrow$ \\
+\midrule
+\multirow{2}{*}{LFM3 1.7B} & Constrained LM~\cite{Kantz2025graph} & 0.50\,{\scriptsize$\pm$0.33} & 0.67\,{\scriptsize$\pm$0.35} & 0.40\,{\scriptsize$\pm$0.30} & 0.54\,{\scriptsize$\pm$0.33} & 0.79\,{\scriptsize$\pm$0.30} & 0.46\,{\scriptsize$\pm$0.30} & 0.37\,{\scriptsize$\pm$0.37} & 0.77\,{\scriptsize$\pm$0.34} & 0.42\,{\scriptsize$\pm$0.28} \\
+ & Agent (ours) & 0.64\,{\scriptsize$\pm$0.40} & 0.36\,{\scriptsize$\pm$0.45} & 0.47\,{\scriptsize$\pm$0.37} & 0.64\,{\scriptsize$\pm$0.42} & 0.36\,{\scriptsize$\pm$0.46} & 0.47\,{\scriptsize$\pm$0.37} & 0.80\,{\scriptsize$\pm$0.31} & 0.40\,{\scriptsize$\pm$0.47} & 0.62\,{\scriptsize$\pm$0.32} \\
+\cmidrule(l){2-11}
+\multirow{2}{*}{Qwen3.8 27B} & Constrained LM~\cite{Kantz2025graph} & 0.70\,{\scriptsize$\pm$0.34} & 0.70\,{\scriptsize$\pm$0.36} & 0.55\,{\scriptsize$\pm$0.33} & 0.58\,{\scriptsize$\pm$0.38} & 0.87\,{\scriptsize$\pm$0.26} & 0.61\,{\scriptsize$\pm$0.32} & 0.55\,{\scriptsize$\pm$0.37} & 0.78\,{\scriptsize$\pm$0.37} & 0.55\,{\scriptsize$\pm$0.32} \\
+ & Agent (ours) & \textbf{0.96}\,{\scriptsize$\pm$0.11} & \underline{0.85}\,{\scriptsize$\pm$0.26} & \underline{0.82}\,{\scriptsize$\pm$0.24} & \underline{0.94}\,{\scriptsize$\pm$0.19} & \underline{0.92}\,{\scriptsize$\pm$0.24} & \underline{0.88}\,{\scriptsize$\pm$0.24} & \underline{0.97}\,{\scriptsize$\pm$0.12} & \textbf{0.97}\,{\scriptsize$\pm$0.10} & \underline{0.96}\,{\scriptsize$\pm$0.12} \\
+\cmidrule(l){2-11}
+\multirow{1}{*}{Qwen3.8 Flash Next} & Agent (ours) & \underline{0.94}\,{\scriptsize$\pm$0.19} & \textbf{0.86}\,{\scriptsize$\pm$0.28} & \textbf{0.82}\,{\scriptsize$\pm$0.27} & \textbf{0.96}\,{\scriptsize$\pm$0.15} & \textbf{0.95}\,{\scriptsize$\pm$0.18} & \textbf{0.89}\,{\scriptsize$\pm$0.21} & \textbf{0.98}\,{\scriptsize$\pm$0.07} & \underline{0.97}\,{\scriptsize$\pm$0.11} & \textbf{0.97}\,{\scriptsize$\pm$0.10} \\
+\bottomrule
+\end{tabular}}
+\end{table*}

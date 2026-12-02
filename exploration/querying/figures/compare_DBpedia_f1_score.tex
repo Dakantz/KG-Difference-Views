@@ -16,10 +16,10 @@ tick align=outside,
 tick pos=left,
 width=\linewidth,
 x grid style={darkgrey176},
-xmin=-0.3282, xmax=1.4582,
+xmin=-0.5017, xmax=2.2417,
 xtick style={color=black},
-xtick={0,1},
-xticklabels={LFM3 1.7B,Qwen3.8 27B},
+xtick={0,1,2},
+xticklabels={LFM3 1.7B,Qwen3.8 27B,Qwen3.8 Flash Next},
 y grid style={gainsboro221},
 ybar legend,
 ylabel={Mean \(\displaystyle F_{1,node}\)},
@@ -27,43 +27,57 @@ ymajorgrids,
 ymin=0, ymax=1,
 ytick style={color=black}
 ]
-\draw[draw=none,fill=silver187] (axis cs:-0.247,0) rectangle (axis cs:-0.013,0.427259868663804);
+\draw[draw=none,fill=silver187] (axis cs:-0.377,0) rectangle (axis cs:-0.143,0.427259868663804);
 \addlegendimage{ybar,ybar legend,draw=none,fill=silver187}
 \addlegendentry{raw}
 
-\draw[draw=none,fill=steelblue68119170] (axis cs:0.013,0) rectangle (axis cs:0.247,0.500726637353806);
+\draw[draw=none,fill=steelblue68119170] (axis cs:-0.117,0) rectangle (axis cs:0.117,0.500726637353806);
 \addlegendimage{ybar,ybar legend,draw=none,fill=steelblue68119170}
 \addlegendentry{aligned}
+
+\draw[draw=none,fill=lightcoral238102119] (axis cs:0.143,0) rectangle (axis cs:0.377,0.641178995794949);
+\addlegendimage{ybar,ybar legend,draw=none,fill=lightcoral238102119}
+\addlegendentry{agent}
 
 \draw[draw=none,fill=silver187] (axis cs:0.623,0) rectangle (axis cs:0.857,0.692237724188634);
 \draw[draw=none,fill=steelblue68119170] (axis cs:0.883,0) rectangle (axis cs:1.117,0.698291117978993);
 \draw[draw=none,fill=lightcoral238102119] (axis cs:1.143,0) rectangle (axis cs:1.377,0.961375296769087);
-\addlegendimage{ybar,ybar legend,draw=none,fill=lightcoral238102119}
-\addlegendentry{agent}
-
+\draw[draw=none,fill=lightcoral238102119] (axis cs:1.883,0) rectangle (axis cs:2.117,0.942271524169547);
 \path [draw=darkslategrey51, semithick]
-(axis cs:-0.13,0.404457874720022)
---(axis cs:-0.13,0.450061862607587);
+(axis cs:-0.26,0.404457874720022)
+--(axis cs:-0.26,0.450061862607587);
 
 \addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
--0.13 0.404457874720022
+-0.26 0.404457874720022
 };
 \addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
--0.13 0.450061862607587
+-0.26 0.450061862607587
 };
 \path [draw=darkslategrey51, semithick]
-(axis cs:0.13,0.4785675981876)
---(axis cs:0.13,0.522885676520013);
+(axis cs:0,0.4785675981876)
+--(axis cs:0,0.522885676520013);
 
 \addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
-0.13 0.4785675981876
+0 0.4785675981876
 };
 \addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
-0.13 0.522885676520013
+0 0.522885676520013
+};
+\path [draw=darkslategrey51, semithick]
+(axis cs:0.26,0.610742243318443)
+--(axis cs:0.26,0.671615748271454);
+
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+0.26 0.610742243318443
+};
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+0.26 0.671615748271454
 };
 \path [draw=darkslategrey51, semithick]
 (axis cs:0.74,0.668700210110222)
@@ -100,6 +114,18 @@ table {%
 \addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
 1.26 0.968650374450684
+};
+\path [draw=darkslategrey51, semithick]
+(axis cs:2,0.929088071452273)
+--(axis cs:2,0.95545497688682);
+
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+2 0.929088071452273
+};
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+2 0.95545497688682
 };
 \end{axis}
 

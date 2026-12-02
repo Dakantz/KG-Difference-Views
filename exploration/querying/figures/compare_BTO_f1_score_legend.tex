@@ -19,10 +19,10 @@ tick align=outside,
 tick pos=left,
 width=\linewidth,
 x grid style={darkgrey176},
-xmin=-0.3282, xmax=1.4582,
+xmin=-0.5017, xmax=2.2417,
 xtick style={color=black},
-xtick={0,1},
-xticklabels={LFM3 1.7B,Qwen3.8 27B},
+xtick={0,1,2},
+xticklabels={LFM3 1.7B,Qwen3.8 27B,Qwen3.8 Flash Next},
 y grid style={gainsboro221},
 ybar legend,
 ylabel={Mean \(\displaystyle F_{1,node}\)},
@@ -30,46 +30,62 @@ ymajorgrids,
 ymin=0, ymax=1,
 ytick style={color=black}
 ]
-\draw[draw=none,fill=silver187] (axis cs:-0.247,0) rectangle (axis cs:-0.013,0.0274906439540586);
+\draw[draw=none,fill=silver187] (axis cs:-0.377,0) rectangle (axis cs:-0.143,0.0274906439540586);
 \addlegendimage{ybar,ybar legend,draw=none,fill=silver187}
 \addlegendentry{raw}
 
-\draw[draw=none,fill=steelblue68119170] (axis cs:0.013,0) rectangle (axis cs:0.247,0.372959538203441);
+\draw[draw=none,fill=steelblue68119170] (axis cs:-0.117,0) rectangle (axis cs:0.117,0.372959538203441);
 \addlegendimage{ybar,ybar legend,draw=none,fill=steelblue68119170}
 \addlegendentry{aligned}
+
+\draw[draw=none,fill=lightcoral238102119] (axis cs:0.143,0) rectangle (axis cs:0.377,0.802067422189373);
+\addlegendimage{ybar,ybar legend,draw=none,fill=lightcoral238102119}
+\addlegendentry{agent}
 
 \draw[draw=none,fill=silver187] (axis cs:0.623,0) rectangle (axis cs:0.857,0.20622521110326);
 \draw[draw=none,fill=steelblue68119170] (axis cs:0.883,0) rectangle (axis cs:1.117,0.545192928119757);
 \draw[draw=none,fill=lightcoral238102119] (axis cs:1.143,0) rectangle (axis cs:1.377,0.965587348514178);
-\addlegendimage{ybar,ybar legend,draw=none,fill=lightcoral238102119}
-\addlegendentry{agent}
-
+\draw[draw=none,fill=lightcoral238102119] (axis cs:1.883,0) rectangle (axis cs:2.117,0.981684440221026);
 \path [draw=darkslategrey51, semithick]
-(axis cs:-0.13,0.00954630139370725)
---(axis cs:-0.13,0.0454349865144099);
+(axis cs:-0.26,0.00954630139370725)
+--(axis cs:-0.26,0.0454349865144099);
 
 \addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
--0.13 0.00954630139370725
+-0.26 0.00954630139370725
 };
 \addlegendentry{agent}
 \addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
--0.13 0.0454349865144099
+-0.26 0.0454349865144099
 };
 \addlegendentry{agent}
 \path [draw=darkslategrey51, semithick]
-(axis cs:0.13,0.327305576764374)
---(axis cs:0.13,0.418613499642507);
+(axis cs:0,0.327305576764374)
+--(axis cs:0,0.418613499642507);
 
 \addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
-0.13 0.327305576764374
+0 0.327305576764374
 };
 \addlegendentry{agent}
 \addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
-0.13 0.418613499642507
+0 0.418613499642507
+};
+\addlegendentry{agent}
+\path [draw=darkslategrey51, semithick]
+(axis cs:0.26,0.763527479564325)
+--(axis cs:0.26,0.840607364814422);
+
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+0.26 0.763527479564325
+};
+\addlegendentry{agent}
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+0.26 0.840607364814422
 };
 \addlegendentry{agent}
 \path [draw=darkslategrey51, semithick]
@@ -112,6 +128,20 @@ table {%
 \addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
 table {%
 1.26 0.980276053700808
+};
+\addlegendentry{agent}
+\path [draw=darkslategrey51, semithick]
+(axis cs:2,0.972358156353941)
+--(axis cs:2,0.99101072408811);
+
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+2 0.972358156353941
+};
+\addlegendentry{agent}
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+2 0.99101072408811
 };
 \addlegendentry{agent}
 \end{axis}

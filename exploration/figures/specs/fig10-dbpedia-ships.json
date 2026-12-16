@@ -1,6 +1,7 @@
 {
   "paper": "Fig. 10: length vs. commissioning date of ships with a homeport in the United States vs. Russia",
   "config": "dbpedia",
+  "zoom": "fit",
   "before": {
     "subjects": [
       {

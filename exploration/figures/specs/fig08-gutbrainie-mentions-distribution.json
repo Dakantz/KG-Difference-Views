@@ -1,6 +1,7 @@
 {
   "paper": "Fig. 8: labels of 'Disease, Disorder or Finding' linked to a Microbiome and mentioned in papers after 2020, extended by a Drug that impacts the Microbiome (similar distributions: in the local GutBrainIE data 7086 vs. 5556 rows, cosine 0.99, 9 of the top 10 labels shared; mainly Parkinson Disease drops)",
   "config": "gutbrainie",
+  "zoom": "fit",
   "width": 1500,
   "before": {
     "subjects": [

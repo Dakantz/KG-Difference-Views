@@ -1,6 +1,7 @@
 {
   "paper": "Fig. 6: runtime of opening themes of TV shows vs. musical works recorded in places labelled 'York'",
   "config": "dbpedia",
+  "zoom": "fit",
   "before": {
     "subjects": [
       {

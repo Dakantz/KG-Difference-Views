@@ -1,6 +1,7 @@
 {
   "paper": "Fig. 11: works by Olympic gold medalists, restricted to games of the 2000s (instance results)",
   "config": "dbpedia",
+  "zoom": "fit",
   "before": {
     "subjects": [
       {

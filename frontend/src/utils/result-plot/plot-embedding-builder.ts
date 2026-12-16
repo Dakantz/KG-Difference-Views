@@ -2,7 +2,8 @@ import { type Subject } from "@/api/client.ts/Api";
 import { colormaps_d3 } from "../colormaps";
 import type { BuildTrace } from "./plot-builder";
 import type { PlotCacheEntry } from "./plot-cache";
-import { ChartMode, PropType, type AnalyzedProp } from "./plot-types";
+import { ChartMode, PropSpecificType, PropType, type AnalyzedProp } from "./plot-types";
+import { dateTime } from "../dates";
 import * as d3 from "d3";
 import type { Link, SubjectNode } from "../sparql/representation";
 import type { NodeLinkRepository } from "../sparql/store";
@@ -10,22 +11,37 @@ import { api } from "@/utils/api"
 import type { ScatterData } from "plotly.js-dist";
 import * as Plotly from "plotly.js-dist";
 const hasCoordinates = (row: Record<string, any>) => Array.isArray(row["dim_reduced"])
-const hoverText = (row: Record<string, any>, props: AnalyzedProp[]) =>
+export const hoverText = (row: Record<string, any>, props: AnalyzedProp[]) =>
     props.map(p => `${p.prop.link.label}: ${row[p.query_id]}\n`).join("<br>")
 
-export function buildEmbeddingPlotData(analyzed_props: AnalyzedProp[], result_set: Record<string, any>[], query_limitless: string, store: NodeLinkRepository<SubjectNode, Link<Subject>>): BuildTrace {
+/**
+ * Scatter plot of the 2D coordinates (`dim_reduced`) of the rows, coloured by a discrete or
+ * continuous property: by default the first one, `color_id` (a query_id, '' for none) picks it.
+ * `attributes`: the coordinates are a projection of the (non-tensor) properties themselves,
+ * `method` the reduction's name for the title.
+ */
+export function buildEmbeddingPlotData(analyzed_props: AnalyzedProp[], result_set: Record<string, any>[], query_limitless: string, store: NodeLinkRepository<SubjectNode, Link<Subject>>,
+    options: { attributes?: boolean, method?: string, color_id?: string | null } = {}): BuildTrace {
     let vector_props = analyzed_props.filter(p => p.prop_type == PropType.VECTOR)
-    if (vector_props.length == 0) {
+    if (vector_props.length == 0 && !options.attributes) {
         throw new Error("No vector properties found for embedding plot")
     }
     let non_vector_props = analyzed_props.filter(p => p.prop_type != PropType.VECTOR)
 
-    let description = vector_props.map(p => p.prop.link.label).join(" and ")
+    let description = options.attributes
+        ? `${non_vector_props.length} attributes`
+        : vector_props.map(p => p.prop.link.label).join(" and ")
+    if (options.method) {
+        description += ` (${options.method.toUpperCase()})`
+    }
     let cmap = colormaps_d3["Roma"]
 
     // rows without all their tensors have no coordinates
     result_set = result_set.filter(hasCoordinates)
-    let color_prop = analyzed_props.find(p => p.prop_type == PropType.DISCRETE || p.prop_type == PropType.CONTINOUS)
+    const colorable = analyzed_props.filter(p => p.prop_type == PropType.DISCRETE || p.prop_type == PropType.CONTINOUS)
+    let color_prop = options.color_id === undefined || options.color_id === null
+        ? colorable[0]
+        : colorable.find(p => p.query_id == options.color_id)
     let colors: string[] = null
     if (color_prop) {
         let color_values = result_set.map(r => r[color_prop.query_id])
@@ -34,7 +50,8 @@ export function buildEmbeddingPlotData(analyzed_props: AnalyzedProp[], result_se
             let scale = d3.scalePoint<string>(unique_values, [0, 1])
             colors = color_values.map(v => cmap(scale(v)))
         } else if (color_prop.prop_type == PropType.CONTINOUS) {
-            color_values = color_values.map(v => parseFloat(v))
+            // dates by their timestamps ("1900-01-01" is no number)
+            color_values = color_values.map(v => color_prop.prop_specific_type == PropSpecificType.DATE ? dateTime(v) : parseFloat(v))
             const filtered_values = color_values.filter(v => !isNaN(v));
             let min = Math.min(...filtered_values)
             let max = Math.max(...filtered_values)

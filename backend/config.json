@@ -212,6 +212,13 @@
           "<https://w3id.org/hereditary/ontology/genomics/schema/caseLevelEmbedding>"
         ]
       }
+    },
+    "ppmi": {
+      "name": "PPMI",
+      "description": "The Parkinson's Progression Markers Initiative (PPMI) dataset.",
+      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-${ONSET_DB_HOST:-localhost}:5434}/onset-ppmi",
+      "sparql_endpoint": "http://${PPMI_SPARQL_ENDPOINT:-localhost}:9103",
+      "selection_distribution": "uniform"
     }
   },
   "builders": {

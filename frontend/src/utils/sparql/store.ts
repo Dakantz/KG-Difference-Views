@@ -395,6 +395,8 @@ export class NodeLinkRepository<N extends SubjectNode = SubjectNode, L extends L
                 if (constraint.instance) {
                     query += `\nFILTER(${from.outputId()}=${constraint.instance.id})`
                 }
+            } else if (constraint instanceof QueryProp && constraint.optional) {
+                query += `\nOPTIONAL {${from.outputId()} ${constraint.link.property_id} ${constrained_id}.}`
             } else if (constraint instanceof QueryProp || !expression || expression.length === 0) {
                 query += `\n${from.outputId()} ${constraint.link.property_id} ${constrained_id}.`
             } else {

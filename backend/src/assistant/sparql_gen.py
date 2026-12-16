@@ -562,6 +562,8 @@ class SparqlGenerator:
         output = SparqlOutput(var=prop_var, kind=kind, subject_id=subject.id, element_id=key, property_id=subquery.property_id)
         if subquery.type in PROP_TYPES:
             outputs.append(output)
+            if getattr(subquery, "optional", None):
+                return [f"OPTIONAL {{ {triple} }}"]
             return [triple]
         if self.aggregating and is_aggregated(subquery):
             # a grouped/aggregated filter's values are an output as well

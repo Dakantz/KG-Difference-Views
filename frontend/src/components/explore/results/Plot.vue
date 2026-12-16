@@ -1,18 +1,52 @@
 <template>
-    <div class="result_plot_wrapper" ref="plot_container">
+    <div class="result_plot_wrapper" :class="{ result_plot_figure: figure_mode }" ref="plot_container">
+        <div v-if="!figure_mode && (attribute_toggle || dr_active)" class="toolbar result_plot_toolbar">
+            <OnsetBtn v-if="attribute_toggle" size="small" icon="mdi-scatter-plot" :model-value="use_attribute_dr"
+                :active="!attribute_forced"
+                :title="attribute_forced
+                    ? 'Three or more attributes are shown as a 2D projection of all of them'
+                    : 'Show the instances as a 2D projection of all selected attributes'"
+                @update:model-value="(on: boolean) => dr.attributes = on">Project attributes</OnsetBtn>
+            <label v-if="dr_active" class="result_plot_field" title="Dimensionality reduction to 2D">
+                Projection
+                <select v-model="dr.method" class="text_input">
+                    <option v-for="m in DR_METHODS" :key="m.value" :value="m.value">{{ m.label }}</option>
+                </select>
+            </label>
+            <label v-if="dr_active && color_options.length" class="result_plot_field" title="Colour of the points">
+                Colour
+                <select v-model="dr.color_id" class="text_input">
+                    <option :value="null">{{ color_options[0].label }} (default)</option>
+                    <option value="">none</option>
+                    <option v-for="o in color_options" :key="o.id" :value="o.id">{{ o.label }}</option>
+                </select>
+            </label>
+            <span class="toolbar_spacer"></span>
+            <OnsetBtn v-if="apply_change && ui_data.chart_mode == ChartMode.DIM_REDUCED && cluster.points.length >= 3 && !ui_data.loading"
+                size="small" :toggleable="false" icon="mdi-chart-bubble"
+                title="Cluster the points (suggested, then corrected by hand) and search the knowledge graph for attributes that recreate the clusters"
+                @click="openClusters">Clusters</OnsetBtn>
+        </div>
         <div v-if="!ui_data.loading" class="result_plot_container" >
-            <VuePlotly :data="chart_data" :layout="chart_options" :config="{
+            <VuePlotly :data="chart_data" :layout="shown_layout" :config="{
                 displayModeBar: false,
             }"></VuePlotly>
-            <OnsetBtn @click="initDownloadData" :toggleable="false" size="small" icon="mdi-download">Download Data
+            <OnsetBtn v-if="!figure_mode" @click="initDownloadData" :toggleable="false" size="small" icon="mdi-download">Download Data
             </OnsetBtn>
         </div>
-        <div v-if="ui_data.message" class="message">{{ ui_data.message }}</div>
+        <div v-if="ui_data.message" class="message" ref="message_ref">{{ ui_data.message }}</div>
         <Loading v-if="ui_data.loading"></Loading>
+        <Teleport to="body">
+            <ClusterDialog v-if="cluster.open && cluster.subject && cluster.graph" :points="cluster.points"
+                :graph="cluster.graph" :subject_id="cluster.subject.internal_id" :subject_label="cluster.subject.label"
+                :initial="cluster_memory.get(cluster.key) ?? null" @close="cluster.open = false"
+                @assignment="(a) => cluster_memory.set(cluster.key, a)" @apply="applyClusterRule"></ClusterDialog>
+        </Teleport>
     </div>
 </template>
 <script setup lang="ts">
-import { ref, onMounted, defineProps, watch, computed, reactive } from 'vue'
+import { ref, onMounted, onBeforeUnmount, defineProps, watch, computed, reactive, inject } from 'vue'
+import { FIGURE_MODE } from '@/utils/figure'
 import { Bar } from 'vue-chartjs'
 import type { NodeLinkRepository } from '@/utils/sparql/store';
 import { QueryProp, SubQueryType } from '@/utils/sparql/representation';
@@ -28,6 +62,14 @@ import { PlotCache, PlotCacheEntry } from '@/utils/result-plot/plot-cache';
 import { jsonClone } from '@/utils/parsing';
 import OnsetBtn from '@/components/ui/OnsetBtn.vue';
 import { api } from '@/utils/api'
+import ClusterDialog, { type ClusterAssignment, type ClusterPoint } from './ClusterDialog.vue'
+import { APPLY_CLUSTER_CHANGE } from '@/utils/clustering/apply'
+import type { GraphChange, GraphDetails } from '@/utils/agent/protocol'
+import { toQueryGraph, type EditorQueryGraph } from '@/utils/sparql/querygraph'
+import { GeoProp, type SubjectNode } from '@/utils/sparql/representation'
+import { readableName } from '@/utils/sparql/querymapper'
+import { buildEmbeddingPlotData, hoverText } from '@/utils/result-plot/plot-embedding-builder'
+import { PropType as AnalyzedPropType, type AnalyzedProp } from '@/utils/result-plot/plot-types'
 
 const { store, query_string, diff, refresh } = defineProps({
     store: {
@@ -48,6 +90,42 @@ const { store, query_string, diff, refresh } = defineProps({
     }
 })
 const plot_container = ref<HTMLDivElement | null>(null)
+const message_ref = ref<HTMLDivElement | null>(null)
+// paper figures (FigureView): the plot fills the panel (also when it is resized), tight margins
+const figure_mode = inject(FIGURE_MODE, false)
+const container_size = reactive({ width: 0, height: 0, message: 0 })
+const FIGURE_MARGIN = { l: 8, r: 8, b: 8, pad: 2 }
+const shown_layout = computed(() => {
+    const options = chart_options.value
+    if (!figure_mode || !(container_size.width > 0)) {
+        return options
+    }
+    const legend = chart_data.value.length > 1
+    const title = !!options.title?.text
+    return {
+        ...options,
+        autosize: false,
+        width: container_size.width,
+        height: Math.max(100, container_size.height - container_size.message),
+        // the axis titles and tick labels get their room by automargin
+        margin: { ...FIGURE_MARGIN, t: (title ? 36 : 8) + (legend ? 24 : 0) },
+        title: title ? { ...(options.title as object), y: 1, yanchor: 'top', yref: 'container', pad: { t: 8 } } : options.title,
+        legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: 1, yanchor: 'bottom' },
+        xaxis: { ...options.xaxis, automargin: true },
+        yaxis: { ...options.yaxis, automargin: true },
+    } as Plotly.Layout
+})
+const measureContainer = () => {
+    const rect = plot_container.value?.getBoundingClientRect()
+    if (rect) {
+        container_size.width = Math.floor(rect.width)
+        container_size.height = Math.floor(rect.height)
+    }
+    container_size.message = message_ref.value?.getBoundingClientRect().height ?? 0
+}
+const resize_observer = figure_mode && typeof ResizeObserver != 'undefined' ? new ResizeObserver(measureContainer) : null
+watch(message_ref, () => measureContainer(), { flush: 'post' })
+onBeforeUnmount(() => resize_observer?.disconnect())
 const chart_mode = ref(ChartMode.BAR)
 const result_set = ref([] as Record<string, any>[])
 const chart_data = ref<TraceData[]>([] as TraceData[])
@@ -80,6 +158,169 @@ const ui_data = reactive({
     message: null as string | null,
     buckets: 20
 })
+
+// --- 2D projections: of tensors, or of all selected attributes (dim-reduce/attributes) ---
+const DR_METHODS = [
+    { value: 'umap', label: 'UMAP' },
+    { value: 'tsne', label: 't-SNE' },
+    { value: 'pca', label: 'PCA' },
+    { value: 'mds', label: 'MDS' },
+    { value: 'isomap', label: 'Isomap' },
+]
+const dr = reactive({
+    method: 'umap',
+    /** project two attributes as well (three or more always are) */
+    attributes: false,
+    /** query_id of the colour, null for the default (the first), '' for none */
+    color_id: null as string | null,
+})
+/** the attributes of the query: its non-tensor query props (not geometries) */
+const attributeProps = (repository: NodeLinkRepository): QueryProp[] => {
+    const tensors = new Set(tensorProps(repository).map((p) => p.id))
+    return repository.nodes
+        .flatMap((node) => node.subqueries || [])
+        .filter((sq) => sq?.constraint_type == SubQueryType.QUERY_PROP && !tensors.has(sq.id) && !(sq instanceof GeoProp)) as QueryProp[]
+}
+const query_props = computed(() => ({ tensors: tensorProps(store), attributes: attributeProps(store) }))
+const attribute_toggle = computed(() => query_props.value.tensors.length == 0 && query_props.value.attributes.length >= 2 && !store.hasAggregation())
+const attribute_forced = computed(() => attribute_toggle.value && query_props.value.attributes.length >= 3)
+const use_attribute_dr = computed(() => attribute_toggle.value && (attribute_forced.value || dr.attributes))
+const dr_active = computed(() => query_props.value.tensors.length > 0 || use_attribute_dr.value)
+const color_options = computed(() => query_props.value.attributes.map((p) => ({ id: propColumn(p), label: p.link?.label ?? propColumn(p) })))
+/** the node owning the most of the props (the first node of a tie or without props) */
+const pointSubject = (props: QueryProp[]): SubjectNode | null => {
+    let best: SubjectNode | null = null
+    let most = -1
+    for (const node of store.nodes) {
+        const owned = (node.subqueries || []).filter((sq) => props.includes(sq as QueryProp)).length
+        if (owned > most) {
+            best = node
+            most = owned
+        }
+    }
+    return best
+}
+
+// --- clusters of the projection (ClusterDialog) ---
+const apply_change = inject(APPLY_CLUSTER_CHANGE, null)
+// the clusters drawn per query and projection, restored when the dialog is opened again
+const cluster_memory = reactive(new Map<string, ClusterAssignment>())
+const cluster = reactive({
+    open: false,
+    points: [] as ClusterPoint[],
+    subject: null as SubjectNode | null,
+    graph: null as EditorQueryGraph | null,
+    key: '',
+})
+/** one point per instance of the subject (its first row with coordinates) */
+const setClusterPoints = (rows: Record<string, any>[], subject: SubjectNode | null, analyzed: AnalyzedProp[], key: string) => {
+    cluster.subject = subject
+    cluster.key = key
+    cluster.points = []
+    if (!subject) {
+        return
+    }
+    const column = subject.outputId().replace('?', '')
+    const hover_props = analyzed.filter((p) => p.prop_type != AnalyzedPropType.VECTOR)
+    const seen = new Set<string>()
+    for (const row of rows) {
+        const instance = row[column]
+        if (!Array.isArray(row.dim_reduced) || instance == null || seen.has(String(instance))) {
+            continue
+        }
+        seen.add(String(instance))
+        cluster.points.push({
+            key: String(instance), x: row.dim_reduced[0], y: row.dim_reduced[1],
+            text: `<b>${readableName(String(instance))}</b><br>${hoverText(row, hover_props)}`,
+        })
+    }
+}
+const openClusters = () => {
+    cluster.graph = toQueryGraph(store, { payloads: false })
+    cluster.open = true
+}
+const applyClusterRule = (change: GraphChange, details: GraphDetails) => {
+    apply_change?.(change, details)
+    // the query changes: the points of the dialog are outdated
+    cluster.open = false
+}
+
+/** the last projection's inputs, so a new colour does not recompute it */
+let last_projection: { analyzed: AnalyzedProp[], rows: Record<string, any>[], query: string, attributes: boolean } | null = null
+const sizeOptions = (options: Plotly.Layout) => {
+    const rect = plot_container.value?.getBoundingClientRect()
+    if (rect) {
+        options.width = rect.width - 20
+        options.height = rect.height - 128
+    } else {
+        options.width = 800
+        options.height = 600
+    }
+}
+/** the projection of the selected attributes, one point per instance of their subject */
+const loadAttributePlot = async (query_limitless: string, attrs: QueryProp[]) => {
+    const subject = pointSubject(attrs)
+    if (!subject) {
+        throw new Error('No subject of the attributes')
+    }
+    const subject_column = subject.outputId().replace('?', '')
+    const compare = diff ? [{ graph: toQueryGraph(diff.left as NodeLinkRepository, { payloads: false }), subject_id: subject.internal_id }] : []
+    const response = await api.search.dimReduceAttributesSearchDimReduceAttributesPost({
+        graph: toQueryGraph(store, { payloads: false }),
+        subject_id: subject.internal_id,
+        features: attrs.map((p) => String(p.id)),
+        algorithm: dr.method,
+        compare,
+    })
+    const rows = response.data.points.map((point) => {
+        const row: Record<string, any> = { [subject_column]: point.instance, dim_reduced: point.dim_reduced, query_index: point.query_index }
+        for (const p of attrs) {
+            row[propColumn(p)] = point.values[String(p.id)] ?? null
+        }
+        return row
+    })
+    const current = rows.filter((r) => r.query_index == 0)
+    const previous = rows.filter((r) => r.query_index == 1)
+    result_set.value = current
+    const analyzed = attrs.map((p) => analyzeProps(p, current))
+    last_projection = { analyzed, rows: current, query: query_limitless, attributes: true }
+    const { trace, chart_options: options } = buildEmbeddingPlotData(analyzed, current, query_limitless, store,
+        { attributes: true, method: dr.method, color_id: dr.color_id })
+    sizeOptions(options)
+    ui_data.chart_mode = ChartMode.DIM_REDUCED
+    chart_options.value = options
+    chart_data.value = [trace]
+    diff_options.plot_cache.set(query_limitless, {
+        results: current, chart_mode: ChartMode.DIM_REDUCED, chart_options: options, traces: [trace],
+        store: jsonClone(store), analyzed_props: analyzed,
+    })
+    const unused = response.data.features.filter((f) => !f.used).map((f) => f.label)
+    ui_data.message = current.length == 0
+        ? 'No instance has values of the attributes'
+        : unused.length ? `Left out (no values or no variation): ${unused.join(', ')}` : ''
+    if (diff) {
+        if (previous.length) {
+            const combined = buildEmbeddingDiffTraces(analyzed, previous, current, options)
+            chart_data.value = combined.traces
+            chart_options.value = combined.chart_options
+        } else {
+            ui_data.message = "The previous query has no comparable attributes, no diff added..."
+        }
+    }
+    setClusterPoints(current, subject, analyzed, `${query_limitless}|attributes|${dr.method}`)
+}
+/** a new colour: the last projection's traces again (the difference view keeps its colours) */
+const recolor = () => {
+    if (!last_projection || diff || ui_data.chart_mode != ChartMode.DIM_REDUCED) {
+        return
+    }
+    const { analyzed, rows, query, attributes } = last_projection
+    const { trace, chart_options: options } = buildEmbeddingPlotData(analyzed, rows, query, store,
+        { attributes, method: dr.method, color_id: dr.color_id })
+    sizeOptions(options)
+    chart_options.value = options
+    chart_data.value = [trace]
+}
 /**
  * Rows of the current query and, in a difference view, of the previous one. With tensor
  * properties both queries are reduced to 2D in one fit (dim-reduce with `compare`), so the
@@ -91,7 +332,7 @@ const fetchRows = async (query_limitless: string) => {
         const data = await api.sparql.sparqlQuerySparqlPost({ query: query_limitless })
         return { current: data.data as Record<string, any>[], previous: null as Record<string, any>[] | null }
     }
-    const request = { query: query_limitless, target_properties: vector_props.map(propColumn) }
+    const request = { query: query_limitless, target_properties: vector_props.map(propColumn), algorithm: dr.method }
     const previous_props = diff ? tensorProps(diff.left) : []
     if (diff && previous_props.length > 0) {
         try {
@@ -115,10 +356,30 @@ const fetchRows = async (query_limitless: string) => {
     const data = await api.search.dimReduceSearchDimReducePost(request)
     return { current: data.data as Record<string, any>[], previous: null as Record<string, any>[] | null }
 }
+/** the traces of the rows: a projection of tensors (with the chosen method and colour) or a chart */
+const mode_of_tensors = (analyzed_props: AnalyzedProp[], query_limitless: string) => {
+    if (analyzed_props.some((p) => p.prop_type == AnalyzedPropType.VECTOR)) {
+        return buildEmbeddingPlotData(analyzed_props, result_set.value, query_limitless, store,
+            { method: dr.method, color_id: dr.color_id })
+    }
+    return buildChartTraces(analyzed_props, result_set.value, query_limitless, store)
+}
 const loadData = async () => {
     ui_data.loading = true
     let query_limitless = store.generateQuery(null, null, false);
     ui_data.message = "Loading data..."
+    last_projection = null
+    cluster.points = []
+    if (use_attribute_dr.value) {
+        try {
+            await loadAttributePlot(query_limitless, query_props.value.attributes)
+        } catch (error: any) {
+            console.error('Attribute projection failed', error)
+            ui_data.message = error?.response?.data?.detail ?? error?.message ?? String(error)
+        }
+        ui_data.loading = false
+        return
+    }
     const rows = await fetchRows(query_limitless)
     const tensor_ids = new Set(tensorProps(store).map((p) => p.id))
     result_set.value = rows.current
@@ -133,17 +394,12 @@ const loadData = async () => {
             chart_mode: mode,
             chart_options: options,
             trace
-        } = buildChartTraces(analyzed_props, result_set.value, query_limitless, store)
-        console.log('Chart mode', mode, 'Chart options', options, 'Trace', trace)
-
-        const rect = plot_container.value?.getBoundingClientRect()
-        if (rect) {
-            options.width = rect.width - 20
-            options.height = rect.height - 128
-            console.log('Plot container rect', rect, 'Setting chart options width and height to', options.width, options.height)
-        } else {
-            options.width = 800
-            options.height = 600
+        } = mode_of_tensors(analyzed_props, query_limitless)
+        sizeOptions(options)
+        if (mode == ChartMode.DIM_REDUCED) {
+            last_projection = { analyzed: analyzed_props, rows: rows.current, query: query_limitless, attributes: false }
+            const tensors = tensorProps(store)
+            setClusterPoints(rows.current, pointSubject(tensors.slice(0, 1)), analyzed_props, `${query_limitless}|tensors|${dr.method}`)
         }
         ui_data.chart_mode = mode
         chart_options.value = options as Plotly.Layout
@@ -219,6 +475,10 @@ const initDownloadData = () => {
 }
 
 onMounted(() => {
+    if (plot_container.value) {
+        resize_observer?.observe(plot_container.value)
+        measureContainer()
+    }
     loadData().catch((e) => {
         console.error(e)
         ui_data.message = "Error loading data: " + e.message
@@ -232,6 +492,16 @@ watch(() => [query_string, refresh], () => {
         ui_data.loading = false
     })
 })
+watch(() => [dr.method, use_attribute_dr.value], () => {
+    if (dr_active.value || last_projection) {
+        loadData().catch((e) => {
+            console.error(e)
+            ui_data.message = "Error loading data: " + e.message
+            ui_data.loading = false
+        })
+    }
+})
+watch(() => dr.color_id, () => recolor())
 watch(() => diff, () => {
     if (!diff && ui_data.chart_mode == ChartMode.DIM_REDUCED && chart_data.value.length > 1) {
         // back to the current query's trace, coloured by its property again
@@ -262,6 +532,20 @@ watch(() => diff, () => {
     justify-content: center;
     height: 100%;
     width: 100%;
+}
+
+.result_plot_toolbar {
+    flex: 0 0 auto;
+    align-self: stretch;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    font-size: var(--fs-sm);
+}
+
+.result_plot_field {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
 }
 
 .result_plot_container {

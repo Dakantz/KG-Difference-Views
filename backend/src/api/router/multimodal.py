@@ -6,6 +6,7 @@ import requests
 from fastapi import (
     APIRouter,
     Body,
+    HTTPException,
 )
 
 from api.config import ManManDep
@@ -16,7 +17,12 @@ import re
 from fastapi.responses import Response
 from pydantic import BaseModel
 
+from explorative.attribute_features import attribute_features, first_value
 from explorative.dim_reduction import DimensionalityReducer
+from assistant.assistant_model import AssistantSubQueryType, QueryGraph
+from assistant.progressive.attributes import AttributeSpec, context_graph, fetch_attribute
+from assistant.progressive.concurrency import JobPool
+from rdflib import URIRef
 
 
 multimodal_router = APIRouter(prefix="/search")
@@ -72,6 +78,119 @@ def dim_reduce(
             for prop in queries[record["query_index"]][1]:
                 record.pop(prop, None)
     return result
+
+
+class AttributeReduceGraph(BaseModel):
+    graph: QueryGraph
+    # the subject whose instances are the points (graph id), None for the first
+    subject_id: str | None = None
+
+
+class AttributeReduceRequest(AttributeReduceGraph):
+    # the attributes: ids of the graph's query prop subqueries (of any subject)
+    features: list[str]
+    algorithm: str = "umap"
+    # earlier graphs (difference view) reduced in the same fit, with the same attributes
+    compare: list[AttributeReduceGraph] = []
+
+
+class AttributePoint(BaseModel):
+    # 0 for the request's graph, i + 1 for compare[i]
+    query_index: int
+    # the instance (n3, as the query results give it)
+    instance: str
+    dim_reduced: list[float]
+    # a value of each attribute (feature id), for hover texts and colours
+    values: dict[str, str | float | None]
+
+
+class AttributeFeature(BaseModel):
+    id: str
+    label: str
+    # used: the attribute had values (and some variation); ordered: numbers/dates
+    used: bool
+    ordered: bool = False
+    categories: list[str] = []
+
+
+class AttributeReduction(BaseModel):
+    points: list[AttributePoint]
+    features: list[AttributeFeature]
+
+
+@multimodal_router.post("/dim-reduce/attributes")
+def dim_reduce_attributes(manman: ManManDep, request: AttributeReduceRequest = Body(...)) -> AttributeReduction:
+    """2D projection of the instances of a subject by attributes selected in the graph
+    (explorative/attribute_features.py). Each attribute's values are fetched per instance
+    in the context of the graph (assistant/progressive/attributes.py), so instances lacking
+    some attributes are kept (their values imputed) and multi-valued attributes do not
+    multiply the points. Instances without any attribute value are left out."""
+    sampler = manman.progressive.metered()
+    graphs = [AttributeReduceGraph(graph=request.graph, subject_id=request.subject_id), *request.compare]
+    specs: list[tuple[str, AttributeSpec, str]] = []
+    for feature in request.features:
+        found = [
+            (subject, sq) for subject in request.graph.subjects for sq in subject.subqueries
+            if sq.id == feature and sq.type in (AssistantSubQueryType.QUERY_PROP, AssistantSubQueryType.IMAGE_PROP)
+        ]
+        if not found:
+            raise HTTPException(status_code=422, detail=f"No query prop {feature} in the graph")
+        subject, subquery = found[0]
+        label = subquery.property_label or subquery.property_id
+        specs.append((feature, AttributeSpec(key=f"{subject.id}|{subquery.property_id}", value_kind="attribute",
+                                              subject_id=subject.id, prop=subquery.property_id), label))
+    jobs, keys = [], []
+    for index, entry in enumerate(graphs):
+        graph = entry.graph
+        subject_id = entry.subject_id or (graph.subjects[0].id if graph.subjects else None)
+        if subject_id is None or not graph.has_subject(subject_id):
+            if index == 0:
+                raise HTTPException(status_code=422, detail=f"The subject {subject_id} is not in the graph")
+            continue
+        context = context_graph(graph)
+        for feature, spec, _ in specs:
+            if not graph.has_subject(spec.subject_id):
+                continue
+            jobs.append(lambda c=context, s=subject_id, sp=spec: fetch_attribute(sampler, c, s, sp, 3 * sampler.config.timeout))
+            keys.append((index, feature))
+    pool = JobPool(sampler.config.parallelism, name="attributes")
+    try:
+        fetched = pool.run_all(jobs, 6 * sampler.config.timeout)
+    finally:
+        pool.close()
+    attributes: dict[str, dict[str, list]] = {feature: {} for feature, _, _ in specs}
+    instances: dict[str, None] = {}
+    for (index, feature), values in zip(keys, fetched):
+        if values is None:
+            raise HTTPException(status_code=504, detail=f"The values of {feature} could not be fetched")
+        for instance, terms in values.items():
+            row = f"{index}\x00{instance}"
+            attributes[feature][row] = terms
+            instances[row] = None
+    rows = list(instances)
+    X, columns = attribute_features(rows, attributes)
+    used = {c.key: c for c in columns}
+    features = [
+        AttributeFeature(id=feature, label=label, used=feature in used, ordered=used[feature].ordered if feature in used else False,
+                         categories=used[feature].categories if feature in used else [])
+        for feature, _, label in specs
+    ]
+    if X.shape[1] == 0 or len(rows) == 0:
+        return AttributeReduction(points=[], features=features)
+    try:
+        coords = DimensionalityReducer(oman=manman.ontology_manager, method=request.algorithm).fit_transform(X)
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    points = []
+    for row, xy in zip(rows, coords.tolist()):
+        index, instance = row.split("\x00", 1)
+        points.append(AttributePoint(
+            query_index=int(index),
+            instance=manman.ontology_manager.to_readable(URIRef(instance)),
+            dim_reduced=[float(xy[0]), float(xy[1])],
+            values={feature: first_value(attributes[feature].get(row)) for feature, _, _ in specs},
+        ))
+    return AttributeReduction(points=points, features=features)
 
 
 @dataclass

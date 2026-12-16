@@ -14,8 +14,8 @@
 // - subquery: one per SubQuery of a node, `type` <-> constraint_type, `id` <-> SubQuery.id;
 //             its link (the property of the node it constrains) is flattened into
 //             property_id/property_label/property_type <-> Link.property_id/label/to_proptype.
-//             QueryProp is always sent as query_prop (also for image ranges); image_prop is
-//             accepted and restored as a QueryProp.
+//             QueryProp is always sent as query_prop (also for image ranges), optional only when set;
+//             image_prop is accepted and restored as a QueryProp.
 // - group_by/aggregate of subjects and subqueries <-> SubjectNode/SubQuery.group_by/aggregate,
 //             left out (None) when not grouped/aggregated
 import type {
@@ -93,7 +93,10 @@ function toGraphSubQueryFields(subquery: SubQuery, options: QueryGraphOptions = 
     }
     switch (subquery.constraint_type) {
         case SubQueryType.QUERY_PROP:
-            return base.property_id ? { ...base, type: 'query_prop', property_id: base.property_id } : null
+            return base.property_id ? {
+                ...base, type: 'query_prop', property_id: base.property_id,
+                ...((subquery as QueryProp).optional ? { optional: true } : {}),
+            } : null
         case SubQueryType.INSTANCE_PROP: {
             const prop = subquery as InstanceQueryProp
             return base.property_id ? { ...base, type: 'instance_prop', property_id: base.property_id, value: prop.value ?? null } : null
@@ -222,6 +225,7 @@ export function fromGraphSubQuery(subquery: GraphSubQuery, node: SubjectNode): S
         case 'image_prop': {
             const prop = new QueryProp()
             prop.property_id = subquery.property_id
+            prop.optional = !!(subquery as { optional?: boolean | null }).optional
             converted = prop
             break
         }

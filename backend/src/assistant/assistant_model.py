@@ -85,6 +85,9 @@ class QueryPropSubQuery(AssistantSubQuery):
 
     type: Literal[AssistantSubQueryType.QUERY_PROP] = AssistantSubQueryType.QUERY_PROP
     property_id: str
+    # OPTIONAL: subjects without a value are kept (the value unbound); None: required.
+    # Left out of dumps while None, like group_by/aggregate.
+    optional: bool | None = Field(None, exclude_if=_is_none)
 
 
 class ImagePropSubQuery(QueryPropSubQuery):

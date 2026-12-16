@@ -271,9 +271,14 @@ export { ALLOWED_IMAGE_PROP_TYPES }
 @registerSubquery(ALLOWED_IMAGE_PROP_TYPES, [])
 export class QueryProp extends SubQuery {
     property_id: string
+    /** OPTIONAL: subjects without a value are kept (e.g. the props of "add all attributes") */
+    optional: boolean = false
     constructor() {
         super();
         this.constraint_type = SubQueryType.QUERY_PROP
+    }
+    changed(other: Diffable): boolean {
+        return super.changed(other) || !!this.optional != !!(other as QueryProp).optional
     }
     get height(): number {
         return this._fit_height ?? CONSTRAINT_HEIGHT / 2

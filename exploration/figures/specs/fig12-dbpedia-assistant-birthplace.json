@@ -1,6 +1,7 @@
 {
   "paper": "Fig. 12: the assistant's turn for 'add the birthplace and the date of birth of the person': its tool calls (chat) and the change set (editor, instance results)",
   "config": "dbpedia",
+  "zoom": "fit",
   "width": 1860,
   "height": 600,
   "panels": [

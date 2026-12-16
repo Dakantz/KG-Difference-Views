@@ -2,7 +2,7 @@
 #SBATCH --job-name=onset_eval_small
 #SBATCH -c 2
 #SBATCH --mem 4000M
-#SBATCH -a 0-2
+#SBATCH -a 0
 #SBATCH --account=bkantz
 #SBATCH --output=logs/eval_%A_%a.out
 #SBATCH --error=logs/eval_%A_%a.err

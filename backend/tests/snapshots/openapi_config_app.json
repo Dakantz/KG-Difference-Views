@@ -301,6 +301,11 @@
       "title": "Ordered",
       "type": "boolean"
      },
+     "truncated": {
+      "default": false,
+      "title": "Truncated",
+      "type": "boolean"
+     },
      "used": {
       "title": "Used",
       "type": "boolean"
@@ -1035,6 +1040,14 @@
        "$ref": "#/components/schemas/ClusterRule"
       },
       "title": "Rules",
+      "type": "array"
+     },
+     "truncated": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Truncated",
       "type": "array"
      },
      "universe": {
@@ -3898,6 +3911,88 @@
     "title": "SubjectSubQuery",
     "type": "object"
    },
+   "TableReduceRequest": {
+    "properties": {
+     "algorithm": {
+      "default": "umap",
+      "title": "Algorithm",
+      "type": "string"
+     },
+     "values": {
+      "items": {
+       "items": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "integer"
+         },
+         {
+          "type": "boolean"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "type": "array"
+      },
+      "title": "Values",
+      "type": "array"
+     }
+    },
+    "required": [
+     "values"
+    ],
+    "title": "TableReduceRequest",
+    "type": "object"
+   },
+   "TableReduction": {
+    "properties": {
+     "coords": {
+      "items": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "number"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Coords",
+      "type": "array"
+     },
+     "ordered": {
+      "items": {
+       "type": "boolean"
+      },
+      "title": "Ordered",
+      "type": "array"
+     },
+     "used": {
+      "items": {
+       "type": "boolean"
+      },
+      "title": "Used",
+      "type": "array"
+     }
+    },
+    "required": [
+     "coords",
+     "used",
+     "ordered"
+    ],
+    "title": "TableReduction",
+    "type": "object"
+   },
    "Topic": {
     "properties": {
      "count": {
@@ -5561,6 +5656,45 @@
      }
     },
     "summary": "Dim Reduce Attributes"
+   }
+  },
+  "/search/dim-reduce/table": {
+   "post": {
+    "description": "2D projection of result rows by their attribute values (one value per cell), with the\nfeatures of the attribute projection (explorative/attribute_features.py). For results whose\nrows are not instances of one subject, e.g. the groups of an aggregate query.",
+    "operationId": "dim_reduce_table_search_dim_reduce_table_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TableReduceRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TableReduction"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Dim Reduce Table"
    }
   },
   "/search/encode/image": {

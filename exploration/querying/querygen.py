@@ -46,10 +46,11 @@ db_setups = [
     get_config(key)
     for key in [
         "dbpedia",
+        "hero-phenoclinical",
         "uniprot",
         "bto",
-        # "dnb",
-        "yago",
+        # # "dnb",
+        # "yago",
     ]
 ]
 # db_setups = [get_config("bto", 0)]
@@ -152,7 +153,7 @@ if __name__ == "__main__":
     for n_node in n_nodes:
         for i in range(n_examples):
             try:
-                erl = choose_graph(seed=i, max_nodes=n_node, topic_man=topic_man)
+                erl = choose_graph(seed=i, max_nodes=n_node, guidance_man=topic_man)
                 correct_n_nodes = len(erl.entities)
                 reduced_erl = reduce_erl(erl)
                 response = llama_model.create_chat_completion(

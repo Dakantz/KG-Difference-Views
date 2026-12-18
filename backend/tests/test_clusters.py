@@ -11,6 +11,7 @@ from assistant.assistant_model import (
     Operation,
     QueryGraph,
     QueryPropSubQuery,
+    SubjectSubQuery,
 )
 from assistant.progressive import CancelToken, SamplingCancelled
 from assistant.progressive.clusters import (
@@ -45,6 +46,8 @@ FLEET_TTL = (
     + """
 dbo:launched a owl:DatatypeProperty ; rdfs:label "launched"@en ; rdfs:domain dbo:Ship ; rdfs:range xsd:date .
 dbr:France a dbo:Country ; rdfs:label "France"@en .
+dbo:leader a owl:ObjectProperty ; rdfs:label "leader"@en ; rdfs:domain dbo:Country ; rdfs:range dbo:Person .
+dbr:England dbo:leader dbr:Bligh .
 """
     + "\n".join(
         f'dbr:{name} a dbo:Ship ; rdfs:label "{name}"@en ; dbo:length "{length}"^^xsd:double ; '
@@ -217,6 +220,30 @@ def test_search_link_rules_apply(fleet):
     assert link.details.subjects and link.details.links
 
 
+def test_search_links_of_other_subjects(fleet):
+    """Links not yet in the graph are searched from every subject, not only the clustered one."""
+    from assistant.assistant_model import AssistantLink
+
+    ontology, sampler = fleet
+    graph = ship_graph()
+    graph.subjects.append(AssistantSubject(id="port", uri=dbo("Country"), label="country"))
+    graph.links.append(
+        AssistantLink(id="l", uri=dbo("homeport"), label="homeport", from_subject_id="ship", to_subject_id="port")
+    )
+    request = ClusterSearchRequest(graph=graph, subject_id="ship", assignments=assignments(LONG), max_conditions=1)
+    result = search_clusters(sampler, request)
+    leader = next(r for r in result.rules if r.label == "country's leader = William Bligh")
+    assert leader.f1 == 1.0 and leader.operations[0].data.uri == dbo("Person")
+    assert kept(ontology, graph, leader.operations) & {n for n, *_ in FLEET} == set(LONG)
+    # the homeport is in the graph already: no link rule of it, but the country's instance
+    assert not any(c.attribute_key.startswith("link|ship|") and "homeport" in c.attribute_key
+                   for r in result.rules for c in r.conditions)
+    # a subject fixed to an instance has no link attributes
+    graph.subjects[1].subqueries.append(SubjectSubQuery(id="i", instance_id=f"<{RES}England>", property_type="owl:Thing"))
+    request = ClusterSearchRequest(graph=graph, subject_id="ship", assignments=assignments(LONG), max_conditions=1)
+    assert not any("leader" in r.label for r in search_clusters(sampler, request).rules)
+
+
 def test_search_combines_conditions(fleet):
     _, sampler = fleet
     # the mid ship with the short ones: length < 120 is perfect alone; launched and
@@ -262,3 +289,51 @@ def test_search_endpoint_and_ws(client, fake_manman):
             if event["type"] in ("done", "error"):
                 break
     assert types[0] == "start" and types[-1] == "done" and "rules" in types and "progress" in types
+
+
+def test_search_of_grouped_subject(fleet):
+    """A group-by query (ships per homeport): the groups are the countries, the grouped
+    subject; its aggregates are dropped from the context of the search."""
+    from assistant.assistant_model import AssistantLink
+
+    _, sampler = fleet
+    graph = QueryGraph(
+        subjects=[
+            AssistantSubject(id="ship", uri=dbo("Ship"), label="ship", aggregate="count_distinct"),
+            AssistantSubject(id="port", uri=dbo("Country"), label="country", group_by=True),
+        ],
+        links=[AssistantLink(id="l", uri=dbo("homeport"), label="homeport", from_subject_id="ship", to_subject_id="port")],
+    )
+    request = ClusterSearchRequest(
+        graph=graph, subject_id="port", max_conditions=1, min_f1=0.0,
+        assignments={f"<{RES}England>": 0, f"<{RES}France>": 1},
+    )
+    result = search_clusters(sampler, request)
+    assert result.found == 2
+    # the countries' ships separate them: English ships are the long ones
+    best = {r.label for r in result.rules if r.f1 == 1.0 and r.cluster == 0}
+    assert "ship's length > 80" in best
+
+
+def test_truncated_attribute_values(fleet):
+    from assistant.progressive.attributes import AttributeSpec, context_graph, fetch_attribute
+
+    _, sampler = fleet
+    spec = AttributeSpec(key="ship|length", value_kind="number", subject_id="ship", prop=dbo("length"))
+    full = fetch_attribute(sampler.metered(), context_graph(ship_graph()), "ship", spec, 10)
+    cut = fetch_attribute(sampler.metered(), context_graph(ship_graph()), "ship", spec, 10, limit=3)
+    assert not full.truncated and len(full) == len(FLEET) + 1
+    assert cut.truncated and len(cut) == 3
+
+
+def test_table_projection_endpoint(client, monkeypatch):
+    """Rows of an aggregate query (groups): numbers, dates and categories per cell."""
+    monkeypatch.setattr(DimensionalityReducer, "fit_transform", lambda self, X: np.asarray(X)[:, :2])
+    values = [[120.0, "1900-01-01", "<x:E>"], [20, "1700-01-01", "<x:F>"], [80.5, None, "<x:F>"], [None, None, None]]
+    resp = client.post("/dbpedia/search/dim-reduce/table", json={"values": values, "algorithm": "pca"})
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["used"] == [True, True, True] and body["ordered"] == [True, True, False]
+    # the row without values has no coordinates; the others are ordered by length
+    assert body["coords"][3] is None
+    assert body["coords"][1][0] < body["coords"][2][0] < body["coords"][0][0]

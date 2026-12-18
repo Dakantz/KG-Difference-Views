@@ -10,7 +10,7 @@
 cd ..
 source ../../backend/.venv/bin/activate
 
-datasets=("dbpedia" "bto" "uniprot")
+datasets=("dbpedia" "hero-phenoclinical" "uniprot")
 
 dataset_id=$(($SLURM_ARRAY_TASK_ID % 3))
 zeroshot=$(($SLURM_ARRAY_TASK_ID / 3))

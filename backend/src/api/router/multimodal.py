@@ -22,6 +22,7 @@ from explorative.dim_reduction import DimensionalityReducer
 from assistant.assistant_model import AssistantSubQueryType, QueryGraph
 from assistant.progressive.attributes import AttributeSpec, context_graph, fetch_attribute
 from assistant.progressive.concurrency import JobPool
+from assistant.progressive.runners import Term
 from rdflib import URIRef
 
 
@@ -111,6 +112,8 @@ class AttributeFeature(BaseModel):
     used: bool
     ordered: bool = False
     categories: list[str] = []
+    # the values reached the row cap: some instances may lack them
+    truncated: bool = False
 
 
 class AttributeReduction(BaseModel):
@@ -160,9 +163,12 @@ def dim_reduce_attributes(manman: ManManDep, request: AttributeReduceRequest = B
         pool.close()
     attributes: dict[str, dict[str, list]] = {feature: {} for feature, _, _ in specs}
     instances: dict[str, None] = {}
+    truncated: set[str] = set()
     for (index, feature), values in zip(keys, fetched):
         if values is None:
             raise HTTPException(status_code=504, detail=f"The values of {feature} could not be fetched")
+        if getattr(values, "truncated", False):
+            truncated.add(feature)
         for instance, terms in values.items():
             row = f"{index}\x00{instance}"
             attributes[feature][row] = terms
@@ -172,7 +178,7 @@ def dim_reduce_attributes(manman: ManManDep, request: AttributeReduceRequest = B
     used = {c.key: c for c in columns}
     features = [
         AttributeFeature(id=feature, label=label, used=feature in used, ordered=used[feature].ordered if feature in used else False,
-                         categories=used[feature].categories if feature in used else [])
+                         categories=used[feature].categories if feature in used else [], truncated=feature in truncated)
         for feature, _, label in specs
     ]
     if X.shape[1] == 0 or len(rows) == 0:
@@ -191,6 +197,57 @@ def dim_reduce_attributes(manman: ManManDep, request: AttributeReduceRequest = B
             values={feature: first_value(attributes[feature].get(row)) for feature, _, _ in specs},
         ))
     return AttributeReduction(points=points, features=features)
+
+
+class TableReduceRequest(BaseModel):
+    # rows x attributes of query results (None: unbound), e.g. the groups of an aggregate query
+    values: list[list[str | float | int | bool | None]]
+    algorithm: str = "umap"
+
+
+class TableReduction(BaseModel):
+    # 2D coordinates per row, None for rows without any attribute value
+    coords: list[list[float] | None]
+    # per attribute: used (it had values and some variation), ordered (numbers/dates)
+    used: list[bool]
+    ordered: list[bool]
+
+
+@multimodal_router.post("/dim-reduce/table")
+def dim_reduce_table(manman: ManManDep, request: TableReduceRequest = Body(...)) -> TableReduction:
+    """2D projection of result rows by their attribute values (one value per cell), with the
+    features of the attribute projection (explorative/attribute_features.py). For results whose
+    rows are not instances of one subject, e.g. the groups of an aggregate query."""
+    width = max((len(row) for row in request.values), default=0)
+    rows = [str(i) for i in range(len(request.values))]
+    attributes: dict[str, dict[str, list[Term]]] = {str(j): {} for j in range(width)}
+    for i, row in enumerate(request.values):
+        for j, value in enumerate(row):
+            if value is None or (isinstance(value, str) and value == ""):
+                continue
+            if isinstance(value, bool):
+                term = Term(str(value).lower())
+            elif isinstance(value, (int, float)):
+                term = Term(repr(float(value)), datatype="http://www.w3.org/2001/XMLSchema#double")
+            else:
+                term = Term(value, iri=value.startswith("<") or value.startswith("http"))
+            attributes[str(j)][str(i)] = [term]
+    present = [r for r in rows if any(r in values for values in attributes.values())]
+    X, columns = attribute_features(present, attributes)
+    used = {c.key: c for c in columns}
+    coords: list[list[float] | None] = [None] * len(rows)
+    if X.shape[1] > 0 and present:
+        try:
+            reduced = DimensionalityReducer(oman=manman.ontology_manager, method=request.algorithm).fit_transform(X)
+        except ValueError as e:
+            raise HTTPException(status_code=422, detail=str(e))
+        for row, xy in zip(present, reduced.tolist()):
+            coords[int(row)] = [float(xy[0]), float(xy[1])]
+    return TableReduction(
+        coords=coords,
+        used=[str(j) in used for j in range(width)],
+        ordered=[str(j) in used and used[str(j)].ordered for j in range(width)],
+    )
 
 
 @dataclass

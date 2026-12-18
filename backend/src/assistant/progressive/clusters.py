@@ -7,9 +7,11 @@ every rule is scored by the instances it keeps among them, against each cluster.
 
 Attributes (assistant/progressive/attributes.py): every literal property of the graph's
 typed subjects, the instance of every other subject and (``links``) every outgoing object
-link of the clustered subject, enumerated like the progressive sampler's constraint and
-link candidates, but without leaving out the properties the graph selects (query props:
-those are often what the projection, and so the clusters, came from). Each attribute's
+link not yet in the graph of every typed subject (the clustered one's first; subjects
+fixed to an instance are left out, their links are the same for every instance),
+enumerated like the progressive sampler's constraint and link candidates, but without
+leaving out the properties the graph selects (query props: those are often what the
+projection, and so the clusters, came from). Each attribute's
 values are fetched in one query on the sampler's bounded pool (counts as in progressive
 discovery: one endpoint query per attribute), and its rules are streamed as soon as they
 are scored:
@@ -103,7 +105,7 @@ class ClusterSearchRequest(BaseModel):
     cluster_labels: dict[int, str] = Field({})
     # conditions of a rule at most (1: single attributes only)
     max_conditions: int = Field(2, ge=1, le=3)
-    # also the instances linked from the clustered subject
+    # also the instances linked from the graph's subjects (by links not in the graph)
     links: bool = True
     # combinations streamed per cluster and size
     rules_per_cluster: int = Field(10, ge=1, le=100)
@@ -159,6 +161,8 @@ class ClusterSearchSummary(BaseModel):
     # attributes scored, and the keys of those whose values could not be fetched
     attribute_count: int = 0
     failed: list[str] = Field([])
+    # keys of the attributes whose values reached the row cap (rules may miss instances)
+    truncated: list[str] = Field([])
     # instances of the universe found with values of any attribute
     found: int = 0
     query_count: int | None = None
@@ -295,6 +299,7 @@ class ClusterSearch:
         self.found = np.zeros(self.n, dtype=bool)
         self.rules: list[ClusterRule] = []
         self.failed: list[str] = []
+        self.truncated: list[str] = []
 
     # --- attributes ---
 
@@ -308,12 +313,23 @@ class ClusterSearch:
             for c in self.sampler.constraint_candidates(candidates_graph, self.subject_id)
         ]
         if self.request.links:
-            specs += [
-                AttributeSpec.of_link(c)
-                for c in self.sampler.candidates(candidates_graph, [self.subject_id])
-                if c.from_id is not None
-            ]
+            # the clustered subject's links first (they are fetched first)
+            links = sorted(
+                (c for c in self.sampler.candidates(candidates_graph, self.link_sources()) if c.from_id is not None),
+                key=lambda c: c.from_id != self.subject_id,
+            )
+            specs += [AttributeSpec.of_link(c) for c in links]
         return specs
+
+    def link_sources(self) -> list[str]:
+        """Subjects whose links not in the graph are attributes: the clustered one and every
+        other subject not fixed to an instance (its links would be the same for all)."""
+        return [
+            s.id
+            for s in self.context.subjects
+            if s.id == self.subject_id
+            or not any(isinstance(sq, SubjectSubQuery) and sq.instance_id for sq in s.subqueries)
+        ]
 
     def cluster_label(self, cluster: int) -> str:
         return self.request.cluster_labels.get(cluster) or f"Cluster {cluster + 1}"
@@ -323,6 +339,9 @@ class ClusterSearch:
     def values(self, spec: AttributeSpec) -> dict[int, list[Term]]:
         timeout = FETCH_TIMEOUT_FACTOR * self.sampler.config.timeout
         fetched = fetch_attribute(self.sampler, self.context, self.subject_id, spec, timeout)
+        if fetched.truncated:
+            with self.lock:
+                self.truncated.append(spec.key)
         return {i: terms for instance, terms in fetched.items() if (i := self.index.get(instance)) is not None}
 
     def ordered_rules(self, spec: AttributeSpec, values: dict[int, list[Term]]) -> dict[int, dict[str, list[_Scored]]]:
@@ -653,6 +672,7 @@ class ClusterSearch:
         summary = ClusterSearchSummary(
             attribute_count=len(specs),
             failed=sorted(self.failed),
+            truncated=sorted(self.truncated),
             found=int(self.found.sum()),
             query_count=self.sampler.queries.count,
         )

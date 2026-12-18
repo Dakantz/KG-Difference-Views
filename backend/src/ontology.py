@@ -137,6 +137,10 @@ class OntologyManager:
                 print(f"Error parsing ontology additions: {bse}")
                 raise bse
         self.__label_cache: dict[str, str] = {}
+        # the schema of an endpoint does not change while it is served, so the class
+        # parents and instance counts (asked per search/added subject) are cached
+        self.__parents_cache: dict[str, list[str]] = {}
+        self.__instance_count_cache: dict[str, int] = {}
 
     @lru_cache
     def namespaces(self) -> dict[str, str]:
@@ -590,9 +594,11 @@ OPTIONAL {{?obj rdfs:label ?obj_lbl.}}
 
     def instance_count(self, cls: str):
         cls = self.wrap_iri(cls)
-        return self.q_to_df(
-            f"SELECT DISTINCT (COUNT(?s) as ?count) WHERE {{?s a {cls}}}"
-        )[0][0]
+        if cls not in self.__instance_count_cache:
+            self.__instance_count_cache[cls] = self.q_to_df(
+                f"SELECT DISTINCT (COUNT(?s) as ?count) WHERE {{?s a {cls}}}"
+            )[0][0]
+        return self.__instance_count_cache[cls]
 
     def property_count(self, cls: str, domain: str | None = None):
         cls = self.wrap_iri(cls)
@@ -615,12 +621,16 @@ OPTIONAL {{?obj rdfs:label ?obj_lbl.}}
 
     def get_parents(self, cls: str) -> list[str]:
         cls = self.wrap_iri(cls)
-        parents = self.q_to_df_values(
-            f"""SELECT DISTINCT ?p WHERE {{ {cls} rdfs:subClassOf* ?p. }}"""
-        )
-        if "p" not in parents.columns:
-            return []
-        return [to_prefix(p, self.namespaces()) for p in parents["p"].to_list()]
+        if cls not in self.__parents_cache:
+            parents = self.q_to_df_values(
+                f"""SELECT DISTINCT ?p WHERE {{ {cls} rdfs:subClassOf* ?p. }}"""
+            )
+            self.__parents_cache[cls] = (
+                [to_prefix(p, self.namespaces()) for p in parents["p"].to_list()]
+                if "p" in parents.columns
+                else []
+            )
+        return list(self.__parents_cache[cls])
 
     def get_most_generic_classes(self, q: GeneralizationQuery):
         """

@@ -122,6 +122,12 @@ def attribute_query(
     return pairs_query(sampler, graph, subject_id, ATTRIBUTE_VALUE_ID, limit)
 
 
+class AttributeValues(dict):
+    """Values per instance; ``truncated`` if the pairs reached the limit (instances may lack values)."""
+
+    truncated: bool = False
+
+
 def fetch_attribute(
     sampler: "ProgressiveSampler",
     context: QueryGraph,
@@ -129,10 +135,12 @@ def fetch_attribute(
     spec: AttributeSpec,
     timeout: float,
     limit: int = DEFAULT_PAIR_LIMIT,
-) -> dict[str, list[Term]]:
-    """Values of an attribute per instance (full IRI without <>) of ``subject_id``."""
+) -> AttributeValues:
+    """Values of an attribute per instance (full IRI without <>) of ``subject_id``, at most
+    ``limit`` (instance, value) pairs (then ``truncated``)."""
     rows = sampler.run_select(attribute_query(sampler, context, subject_id, spec, limit), timeout)
-    values: dict[str, list[Term]] = {}
+    values = AttributeValues()
+    values.truncated = len(rows) >= limit
     for instance, value in rows:
         if instance is None or value is None or not instance.iri:
             continue

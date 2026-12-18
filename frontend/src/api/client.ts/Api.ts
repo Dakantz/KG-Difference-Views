@@ -245,6 +245,11 @@ export interface AttributeFeature {
    * @default []
    */
   categories?: string[];
+  /**
+   * Truncated
+   * @default false
+   */
+  truncated?: boolean;
 }
 
 /** AttributePoint */
@@ -533,6 +538,11 @@ export interface ClusterSearchResult {
    * @default []
    */
   failed?: string[];
+  /**
+   * Truncated
+   * @default []
+   */
+  truncated?: string[];
   /**
    * Found
    * @default 0
@@ -1620,6 +1630,27 @@ export interface SubjectSubQuery {
   instance_label?: string | null;
 }
 
+/** TableReduceRequest */
+export interface TableReduceRequest {
+  /** Values */
+  values: (string | number | boolean | null)[][];
+  /**
+   * Algorithm
+   * @default "umap"
+   */
+  algorithm?: string;
+}
+
+/** TableReduction */
+export interface TableReduction {
+  /** Coords */
+  coords: (number[] | null)[];
+  /** Used */
+  used: boolean[];
+  /** Ordered */
+  ordered: boolean[];
+}
+
 /** Topic */
 export interface Topic {
   /** Topic Id */
@@ -2484,6 +2515,26 @@ export class Api<
     ) =>
       this.request<AttributeReduction, HTTPValidationError>({
         path: `/search/dim-reduce/attributes`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 2D projection of result rows by their attribute values (one value per cell), with the features of the attribute projection (explorative/attribute_features.py). For results whose rows are not instances of one subject, e.g. the groups of an aggregate query.
+     *
+     * @name DimReduceTableSearchDimReduceTablePost
+     * @summary Dim Reduce Table
+     * @request POST:/search/dim-reduce/table
+     */
+    dimReduceTableSearchDimReduceTablePost: (
+      data: TableReduceRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<TableReduction, HTTPValidationError>({
+        path: `/search/dim-reduce/table`,
         method: "POST",
         body: data,
         type: ContentType.Json,

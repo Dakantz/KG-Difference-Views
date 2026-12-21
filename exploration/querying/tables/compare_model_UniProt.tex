@@ -3,7 +3,7 @@
 \label{tab:compare_model_UniProt}
 \begin{tabular}{lllrrr}
 \toprule
- &  &  & $F_{1,node}$ & $F_{1,rel.}$ & $GED_{s}$ \\
+ &  &  & $F_{1,node}$ & $F_{1,rel.}$ & \GED \\
 \gls{lm} & System & Statistic &  &  &  \\
 \midrule
 \multirow[t]{12}{*}{LFM3 1.7B} & \multirow[t]{4}{*}{raw} & Q1 & 0.00 & 0.00 & 0.00 \\
@@ -17,9 +17,9 @@
  &  & mean & 0.54 & 0.79 & 0.46 \\
 \cline{2-6}
  & \multirow[t]{4}{*}{agent} & Q1 & 0.00 & 0.00 & 0.00 \\
- &  & median & 0.80 & 0.00 & 0.50 \\
- &  & Q3 & 1.00 & 1.00 & 0.75 \\
- &  & mean & 0.64 & 0.36 & 0.47 \\
+ &  & median & 0.50 & 0.00 & 0.20 \\
+ &  & Q3 & 1.00 & 0.00 & 0.60 \\
+ &  & mean & 0.45 & 0.22 & 0.32 \\
 \cline{1-6} \cline{2-6}
 \multirow[t]{12}{*}{Qwen3.8 27B} & \multirow[t]{4}{*}{raw} & Q1 & 0.00 & 0.00 & 0.00 \\
  &  & median & 0.00 & 0.00 & 0.00 \\
@@ -31,15 +31,15 @@
  &  & Q3 & 1.00 & 1.00 & 1.00 \\
  &  & mean & 0.59 & 0.85 & 0.57 \\
 \cline{2-6}
- & \multirow[t]{4}{*}{agent} & Q1 & 1.00 & 1.00 & 0.86 \\
+ & \multirow[t]{4}{*}{agent} & Q1 & 1.00 & 1.00 & 0.69 \\
  &  & median & 1.00 & 1.00 & 1.00 \\
  &  & Q3 & 1.00 & 1.00 & 1.00 \\
- &  & mean & 0.94 & 0.92 & 0.88 \\
+ &  & mean & 0.94 & 0.89 & 0.85 \\
 \cline{1-6} \cline{2-6}
-\multirow[t]{4}{*}{Qwen3.8 Flash Next} & \multirow[t]{4}{*}{agent} & Q1 & 1.00 & 1.00 & 0.86 \\
+\multirow[t]{4}{*}{Qwen3.8 Flash Next} & \multirow[t]{4}{*}{agent} & Q1 & 1.00 & 1.00 & 0.78 \\
  &  & median & 1.00 & 1.00 & 1.00 \\
  &  & Q3 & 1.00 & 1.00 & 1.00 \\
- &  & mean & 0.96 & 0.95 & 0.89 \\
+ &  & mean & 0.94 & 0.89 & 0.86 \\
 \cline{1-6} \cline{2-6}
 \bottomrule
 \end{tabular}

@@ -1,0 +1,26 @@
+\begin{table}
+\caption{Comparison of models for HERO Phenoclinical}
+\label{tab:compare_model_HERO Phenoclinical}
+\begin{tabular}{lllrrr}
+\toprule
+ &  &  & $F_{1,node}$ & $F_{1,rel.}$ & \GED \\
+\gls{lm} & System & Statistic &  &  &  \\
+\midrule
+\multirow[t]{4}{*}{LFM3 1.7B} & \multirow[t]{4}{*}{agent} & Q1 & 0.00 & 0.00 & 0.00 \\
+ &  & median & 0.80 & 0.00 & 0.45 \\
+ &  & Q3 & 1.00 & 1.00 & 0.67 \\
+ &  & mean & 0.63 & 0.32 & 0.45 \\
+\cline{1-6} \cline{2-6}
+\multirow[t]{4}{*}{Qwen3.8 27B} & \multirow[t]{4}{*}{agent} & Q1 & 1.00 & 1.00 & 1.00 \\
+ &  & median & 1.00 & 1.00 & 1.00 \\
+ &  & Q3 & 1.00 & 1.00 & 1.00 \\
+ &  & mean & 0.91 & 0.91 & 0.89 \\
+\cline{1-6} \cline{2-6}
+\multirow[t]{4}{*}{Qwen3.8 Flash Next} & \multirow[t]{4}{*}{agent} & Q1 & 1.00 & 1.00 & 1.00 \\
+ &  & median & 1.00 & 1.00 & 1.00 \\
+ &  & Q3 & 1.00 & 1.00 & 1.00 \\
+ &  & mean & 0.95 & 0.96 & 0.93 \\
+\cline{1-6} \cline{2-6}
+\bottomrule
+\end{tabular}
+\end{table}

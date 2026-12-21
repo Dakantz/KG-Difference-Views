@@ -36,7 +36,9 @@ MODEL_MAP = {
     "LFM3 1.7B": "LFM3 1.7B",
 }
 MODELS = ["LFM3 1.7B", "Qwen3.8 27B", "Qwen3.8 Flash Next"]  # plot/table order
-DATASETS = ["DBpedia", "UniProt", "HERO Phenoclinical"]
+# cfg_name -> name shown in the tables
+DATASET_MAP = {"HERO Phenoclinical": "HERO Phenoc."}
+DATASETS = ["DBpedia", "UniProt", "HERO Phenoc."]
 SYSTEMS = ["raw", "aligned", "agent"]
 # Paul Tol "bright": colour-blind safe, distinct in greyscale too.
 SYSTEM_COLORS = {"raw": "#BBBBBB", "aligned": "#4477AA", "agent": "#EE6677"}
@@ -51,6 +53,11 @@ LABELS = {
     "stat": "Statistic",
     "generator": "Query Origin",
 }
+
+
+def slug(name: str) -> str:
+    """File-name-safe dataset name, e.g. 'HERO Phenoc.' -> 'HERO_Phenoc'."""
+    return re.sub(r"\W+", "_", name).strip("_")
 
 
 def model_of(f: str) -> str:
@@ -73,7 +80,7 @@ def load() -> pd.DataFrame:
         except Exception as e:
             print(f"Error reading {f}: {e}")
     df = pd.concat(dfs, ignore_index=True)
-    df["dataset"] = df["cfg_name"].str.strip()
+    df["dataset"] = df["cfg_name"].str.strip().replace(DATASET_MAP)
     df = df.rename(columns={"stage": "system"})
     df = df[
         df["model"].isin(MODELS)
@@ -331,7 +338,7 @@ def load_tool_errors() -> pd.DataFrame:
                     continue
                 if error:
                     reasons[error_reason(str(error))] += 1
-            rows.append({"dataset": cfg.strip(), "model": model_of(f), **reasons})
+            rows.append({"dataset": DATASET_MAP.get(cfg.strip(), cfg.strip()), "model": model_of(f), **reasons})
     cols = [*ERROR_REASONS, "other"]
     return pd.DataFrame(rows).reindex(columns=["dataset", "model", *cols]).fillna({c: 0 for c in cols})
 
@@ -381,7 +388,7 @@ def tables(df: pd.DataFrame):
     for dataset in DATASETS:
         write_tex(
             summary.xs(dataset),
-            f"tables/compare_model_{dataset.replace(' ', '_')}.tex",
+            f"tables/compare_model_{slug(dataset)}.tex",
             f"Comparison of models for {dataset}",
             f"tab:compare_model_{dataset}",
         )
@@ -464,7 +471,7 @@ def figures(df: pd.DataFrame):
 
             def save(suffix: str):
                 tikzplotlib.save(
-                    f"figures/compare_{dataset.replace(' ', '_')}_{metric}{suffix}.tex",
+                    f"figures/compare_{slug(dataset)}_{metric}{suffix}.tex",
                     axis_width="\\linewidth",
                     axis_height="0.55\\linewidth",
                     extra_axis_parameters=[

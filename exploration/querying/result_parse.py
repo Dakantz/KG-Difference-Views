@@ -289,19 +289,30 @@ def agent_structured_table(df: pd.DataFrame) -> str:
     return "\n".join(lines)
 
 
-# Tool error message -> reason (first match wins), with the caption's explanation.
+# Tool error message -> reason (first match wins).
 ERROR_REASONS = {
-    "Filter": (r"needs either a class_uri", r"\texttt{search\_links} without a class or subject to filter by"),
-    "Args": (r"Unknown arguments|required positional argument", "missing or unknown tool arguments"),
-    "Internal": (r"^Tool \S+ raised", "exception inside the tool"),
-    r"Subj.\ ID": (r"is not in the query graph", "subject or link id not in the query graph"),
-    "Class": (r"^Class .* does not exist", "class not in the ontology"),
-    "Prop.": (r"^Property .* does not exist", "property not in the ontology"),
+    "filter": r"needs either a class_uri",
+    "args": r"Unknown arguments|required positional argument",
+    "internal": r"^Tool \S+ raised",
+    "id": r"is not in the query graph",
+    "class": r"^Class .* does not exist",
+    "property": r"^Property .* does not exist",
+}
+# Table column -> (reasons summed, caption explanation). Internal errors are bugs in our tools,
+# not agent mistakes, so the table leaves them out.
+ERROR_COLUMNS = {
+    "Invalid calls": (
+        ["filter", "args", "id"],
+        "tool calls with missing or unknown arguments, \\texttt{search\\_links} without a class or"
+        " subject to filter by, or ids not in the query graph",
+    ),
+    "Class": (["class"], "class invalid w.r.t.\\ the ontology"),
+    "Prop.": (["property"], "property invalid w.r.t.\\ the ontology"),
 }
 
 
 def error_reason(error: str) -> str:
-    return next((r for r, (pat, _) in ERROR_REASONS.items() if re.search(pat, error)), "Other")
+    return next((r for r, pat in ERROR_REASONS.items() if re.search(pat, error)), "other")
 
 
 def load_tool_errors() -> pd.DataFrame:
@@ -321,15 +332,14 @@ def load_tool_errors() -> pd.DataFrame:
                 if error:
                     reasons[error_reason(str(error))] += 1
             rows.append({"dataset": cfg.strip(), "model": model_of(f), **reasons})
-    cols = [*ERROR_REASONS, "Other"]
+    cols = [*ERROR_REASONS, "other"]
     return pd.DataFrame(rows).reindex(columns=["dataset", "model", *cols]).fillna({c: 0 for c in cols})
 
 
 def tool_error_table(errors: pd.DataFrame) -> str:
     """Single-column table: mean failed tool calls per query by reason, rows dataset/model."""
-    mean = errors.groupby(["dataset", "model"]).mean()
-    reasons = [r for r in mean.columns if r != "Other" or mean[r].any()]
-    expl = "; ".join(f"{r}: {ERROR_REASONS[r][1]}" for r in reasons if r in ERROR_REASONS)
+    mean = errors.groupby(["dataset", "model"]).mean(numeric_only=True)
+    expl = "; ".join(f"{c}: {e}" for c, (_, e) in ERROR_COLUMNS.items())
     lines = [
         r"\begin{table}[t]",
         r"\centering",
@@ -339,9 +349,9 @@ def tool_error_table(errors: pd.DataFrame) -> str:
         r"\label{tab:tool_errors}",
         r"\setlength{\tabcolsep}{3pt}",
         r"\resizebox{\columnwidth}{!}{%",
-        r"\begin{tabular}{@{}ll" + "c" * (len(reasons) + 1) + "@{}}",
+        r"\begin{tabular}{@{}ll" + "c" * len(ERROR_COLUMNS) + "@{}}",
         r"\toprule",
-        " & ".join([LABELS["dataset"], LABELS["model"], *reasons, "Total"]) + r" \\",
+        " & ".join([LABELS["dataset"], LABELS["model"], *ERROR_COLUMNS]) + r" \\",
     ]
     for d in DATASETS:
         rows = [mo for mo in MODELS if (d, mo) in mean.index]
@@ -351,7 +361,7 @@ def tool_error_table(errors: pd.DataFrame) -> str:
         for i, mo in enumerate(rows):
             v = mean.loc[(d, mo)]
             cells = [rf"\multirow{{{len(rows)}}}{{*}}{{{d}}}" if i == 0 else "", mo]
-            cells += [f"{v[r]:.2f}" for r in reasons] + [f"{v.sum():.2f}"]
+            cells += [f"{v[rs].sum():.2f}" for rs, _ in ERROR_COLUMNS.values()]
             lines.append(" & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}}", r"\end{table}", ""]
     return "\n".join(lines)

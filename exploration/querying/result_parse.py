@@ -43,7 +43,7 @@ METRICS = ["f1_score", "f1_score_rel", "normed_ged"]
 LABELS = {
     "f1_score": "$F_{1,node}$",
     "f1_score_rel": "$F_{1,rel.}$",
-    "normed_ged": r"\GED",  # macro defined in the paper
+    "normed_ged": r"$\GED$",  # math-mode macro defined in the paper
     "dataset": "Dataset",
     "model": "\\gls{lm}",
     "system": "System",
@@ -147,7 +147,7 @@ K_CAPTION = (
     r" reconstruction~\cite{Kantz2025graph}."
     r" $F_{1,node}$/$F_{1,rel.}$: $F_1$ score of the predicted nodes (classes)/links (relations)"
     r" against the expected query graph;"
-    r" \GED: graph edit distance similarity, $1 - \mathrm{GED}/(\max|N| + \max|E|)$ over both graphs;"
+    r" $\GED$: graph edit distance similarity, $1 - \mathrm{GED}/(\max|N| + \max|E|)$ over both graphs;"
     r" exp.\ $|N|$/$|E|$: mean number of nodes/links of the expected query graph;"
     r" ins.\ $|N|$/$|E|$: mean number of nodes/links the agent inserted;"
     r" Tokens: mean input and output tokens summed over all LLM calls of a query;"

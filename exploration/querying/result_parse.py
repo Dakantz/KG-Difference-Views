@@ -8,6 +8,7 @@ import glob
 import json
 import os
 import re
+from collections import Counter
 from pathlib import Path
 
 import matplotlib
@@ -52,19 +53,22 @@ LABELS = {
 }
 
 
+def model_of(f: str) -> str:
+    """Display model name from a results/history file name."""
+    name = (
+        re.findall(r"eval_(?:results|history)_[\w ]+_(.+)\.csv", f)[0]
+        .replace("_", " ")
+        .replace("-", " ")
+    )
+    return next((v for k, v in MODEL_MAP.items() if name.startswith(k)), name)
+
+
 def load() -> pd.DataFrame:
     dfs = []
     for f in glob.glob("results_agents/eval_results_*.csv"):
         try:
             df = pd.read_csv(f, index_col=0)
-            name = (
-                re.findall(r"eval_results_[\w ]+_(.+)\.csv", f)[0]
-                .replace("_", " ")
-                .replace("-", " ")
-            )
-            df["model"] = next(
-                (v for k, v in MODEL_MAP.items() if name.startswith(k)), name
-            )
+            df["model"] = model_of(f)
             dfs.append(df)
         except Exception as e:
             print(f"Error reading {f}: {e}")
@@ -285,10 +289,85 @@ def agent_structured_table(df: pd.DataFrame) -> str:
     return "\n".join(lines)
 
 
+# Tool error message -> reason (first match wins), with the caption's explanation.
+ERROR_REASONS = {
+    "Filter": (r"needs either a class_uri", r"\texttt{search\_links} without a class or subject to filter by"),
+    "Args": (r"Unknown arguments|required positional argument", "missing or unknown tool arguments"),
+    "Internal": (r"^Tool \S+ raised", "exception inside the tool"),
+    r"Subj.\ ID": (r"is not in the query graph", "subject or link id not in the query graph"),
+    "Class": (r"^Class .* does not exist", "class not in the ontology"),
+    "Prop.": (r"^Property .* does not exist", "property not in the ontology"),
+}
+
+
+def error_reason(error: str) -> str:
+    return next((r for r, (pat, _) in ERROR_REASONS.items() if re.search(pat, error)), "Other")
+
+
+def load_tool_errors() -> pd.DataFrame:
+    """Failed tool calls per query and reason, from the agent chat histories."""
+    rows = []
+    for f in glob.glob("results_agents/eval_history_*.csv"):
+        h = pd.read_csv(f, usecols=["cfg_name", "history"])
+        for cfg, history in zip(h["cfg_name"], h["history"]):
+            reasons = Counter()
+            for item in json.loads(history):
+                if item.get("type") != "function_call_output":
+                    continue
+                try:
+                    error = json.loads(item["output"]).get("error")
+                except (ValueError, AttributeError):
+                    continue
+                if error:
+                    reasons[error_reason(str(error))] += 1
+            rows.append({"dataset": cfg.strip(), "model": model_of(f), **reasons})
+    cols = [*ERROR_REASONS, "Other"]
+    return pd.DataFrame(rows).reindex(columns=["dataset", "model", *cols]).fillna({c: 0 for c in cols})
+
+
+def tool_error_table(errors: pd.DataFrame) -> str:
+    """Single-column table: mean failed tool calls per query by reason, rows dataset/model."""
+    mean = errors.groupby(["dataset", "model"]).mean()
+    reasons = [r for r in mean.columns if r != "Other" or mean[r].any()]
+    expl = "; ".join(f"{r}: {ERROR_REASONS[r][1]}" for r in reasons if r in ERROR_REASONS)
+    lines = [
+        r"\begin{table}[t]",
+        r"\centering",
+        r"\footnotesize",
+        r"\caption{Mean number of failed tool calls per query of our agent by reason, per dataset and"
+        rf" model. {expl}.}}",
+        r"\label{tab:tool_errors}",
+        r"\setlength{\tabcolsep}{3pt}",
+        r"\resizebox{\columnwidth}{!}{%",
+        r"\begin{tabular}{@{}ll" + "c" * (len(reasons) + 1) + "@{}}",
+        r"\toprule",
+        " & ".join([LABELS["dataset"], LABELS["model"], *reasons, "Total"]) + r" \\",
+    ]
+    for d in DATASETS:
+        rows = [mo for mo in MODELS if (d, mo) in mean.index]
+        if not rows:
+            continue
+        lines.append(r"\midrule")
+        for i, mo in enumerate(rows):
+            v = mean.loc[(d, mo)]
+            cells = [rf"\multirow{{{len(rows)}}}{{*}}{{{d}}}" if i == 0 else "", mo]
+            cells += [f"{v[r]:.2f}" for r in reasons] + [f"{v.sum():.2f}"]
+            lines.append(" & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}}", r"\end{table}", ""]
+    return "\n".join(lines)
+
+
 def tables(df: pd.DataFrame):
     summary = summarize(df)
     Path("tables/compare_agent_structured.tex").write_text(agent_structured_table(df))
     Path("tables/compare_agent_k.tex").write_text(agent_k_table(df))
+    errors = load_tool_errors()
+    # the histories must count the same failures as n_tool_errors in the results
+    keys = ["dataset", "model"]
+    from_results = df[df["system"].eq("agent")].groupby(keys)["n_tool_errors"].mean()
+    from_history = errors.groupby(keys).mean(numeric_only=True).sum(axis=1)
+    assert np.allclose(from_results, from_history.reindex(from_results.index)), "tool error counts differ"
+    Path("tables/tool_errors.tex").write_text(tool_error_table(errors))
     for dataset in DATASETS:
         write_tex(
             summary.xs(dataset),

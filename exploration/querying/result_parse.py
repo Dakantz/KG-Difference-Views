@@ -125,14 +125,25 @@ AGENT_TABLE_SYSTEMS = {
 }
 
 
-# Plain means (no ranking) in the per-k table.
-COUNTS = {
-    "exp_nodes": r"exp.\ $|N|$",
-    "exp_links": r"exp.\ $|E|$",
-    "ins_nodes": r"ins.\ $|N|$",
-    "ins_links": r"ins.\ $|E|$",
-    "n_total_tokens": "Tokens",
-    "n_tool_errors": "Tool errors",
+def fmt_num(v: float) -> str:
+    return "--" if pd.isna(v) else f"{v:.2f}"
+
+
+def fmt_tokens(v: float) -> str:
+    """18000 -> 18k, 1.2e6 -> 1.2M."""
+    if pd.isna(v):
+        return "--"
+    return f"{v / 1e6:.1f}M" if v >= 1e6 else f"{v / 1e3:.0f}k" if v >= 1e3 else f"{v:.0f}"
+
+
+# Plain means (no ranking) in the per-k table: header -> cell from the row of means.
+# No expected |N| column, it equals k.
+COUNTS = ["ins_nodes", "ins_links", "exp_links", "n_total_tokens", "n_tool_errors"]
+COUNT_COLS = {
+    r"ins.\ $|N|$": lambda r: fmt_num(r["ins_nodes"]),
+    r"ins./exp.\ $|E|$": lambda r: rf"{fmt_num(r['ins_links'])}\,/\,{fmt_num(r['exp_links'])}",
+    "Tokens": lambda r: fmt_tokens(r["n_total_tokens"]),
+    "Tool errors": lambda r: fmt_num(r["n_tool_errors"]),
 }
 K_TABLE_KS = [2, 3, 5, 7]
 CAPTION = (
@@ -145,11 +156,8 @@ K_CAPTION = (
     r"Mean\,$\pm$\,standard deviation of our agent per model and number of query nodes $k$ over DBpedia,"
     r" UniProt, and HERO Phenoclinical on the text-to-graph-query benchmark for graph"
     r" reconstruction~\cite{Kantz2025graph}."
-    r" $F_{1,node}$/$F_{1,rel.}$: $F_1$ score of the predicted nodes (classes)/links (relations)"
-    r" against the expected query graph;"
-    r" $\GED$: graph edit distance similarity, $1 - \mathrm{GED}/(\max|N| + \max|E|)$ over both graphs;"
-    r" exp.\ $|N|$/$|E|$: mean number of nodes/links of the expected query graph;"
-    r" ins.\ $|N|$/$|E|$: mean number of nodes/links the agent inserted;"
+    r" ins.\ $|N|$: mean number of nodes the agent inserted (expected: $k$);"
+    r" ins./exp.\ $|E|$: mean number of links the agent inserted / of the expected query graph;"
     r" Tokens: mean input and output tokens summed over all LLM calls of a query;"
     r" Tool errors: mean number of tool calls per query that returned an error."
     r" $\uparrow$: higher is better; per $k$ and dataset, the best"
@@ -187,7 +195,7 @@ def agent_k_table(df: pd.DataFrame) -> str:
     index, cell = metric_cells(df, keys, [0, 1])
     # reindex: token counts are missing in runs from before they were recorded
     counts = df.reindex(columns=keys + list(COUNTS)).groupby(keys).mean()
-    ncol = 3 + len(METRICS) + len(COUNTS)
+    ncol = 3 + len(METRICS) + len(COUNT_COLS)
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
@@ -196,12 +204,12 @@ def agent_k_table(df: pd.DataFrame) -> str:
         r"\label{tab:compare_agent_k}",
         r"\setlength{\tabcolsep}{4pt}",
         r"\resizebox{\textwidth}{!}{%",
-        r"\begin{tabular}{@{}lll" + "c" * (len(METRICS) + len(COUNTS)) + "@{}}",
+        r"\begin{tabular}{@{}lll" + "c" * (len(METRICS) + len(COUNT_COLS)) + "@{}}",
         r"\toprule",
         " & ".join(
             ["$k$", LABELS["dataset"], LABELS["model"]]
             + [f"{LABELS[m]} {ARROW[m]}" for m in METRICS]
-            + list(COUNTS.values())
+            + list(COUNT_COLS)
         )
         + r" \\",
     ]
@@ -221,7 +229,7 @@ def agent_k_table(df: pd.DataFrame) -> str:
                 key[2],
             ]
             cells += [cell(key, m) for m in METRICS]
-            cells += ["--" if pd.isna(v := counts.loc[key, c]) else f"{v:.2f}" for c in COUNTS]
+            cells += [f(counts.loc[key]) for f in COUNT_COLS.values()]
             lines.append(" & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}}", r"\end{table*}", ""]
     return "\n".join(lines)

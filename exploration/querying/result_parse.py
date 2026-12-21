@@ -120,7 +120,7 @@ HIGHER_BETTER = {
 }  # 1 - GED/size, a similarity
 # Systems compared in the agent-vs-structured table, with their display names.
 AGENT_TABLE_SYSTEMS = {
-    "aligned": r"Constrained LM~\cite{Kantz2025graph}",
+    "aligned": r"Constrained \gls{lm}~\cite{Kantz2025graph}",
     "agent": "Agent (ours)",
 }
 
@@ -147,9 +147,9 @@ COUNT_COLS = {
 }
 K_TABLE_KS = [2, 3, 5, 7]
 CAPTION = (
-    r"Mean\,$\pm$\,standard deviation of our agent and the constrained LM pipeline~\cite{Kantz2025graph}"
+    r"Mean\,$\pm$\,standard deviation of our agent and the constrained \gls{lm} pipeline"
     r" per model over DBpedia, UniProt, and HERO Phenoclinical on the text-to-graph-query benchmark"
-    r" for graph reconstruction~\cite{Kantz2025graph}. $\uparrow$: higher is better; per dataset,"
+    r" for graph reconstruction (pipeline and benchmark from~\cite{Kantz2025graph}). $\uparrow$: higher is better; per dataset,"
     r" the best mean is \textbf{bold}, the runner-up \underline{underlined}."
 )
 K_CAPTION = (
@@ -158,7 +158,7 @@ K_CAPTION = (
     r" reconstruction~\cite{Kantz2025graph}."
     r" ins.\ $|N|$: mean number of nodes the agent inserted (expected: $k$);"
     r" ins./exp.\ $|E|$: mean number of links the agent inserted / of the expected query graph;"
-    r" Tokens: mean input and output tokens summed over all LLM calls of a query;"
+    r" Tokens: mean input and output tokens summed over all \gls{lm} calls of a query;"
     r" Tool errors: mean number of tool calls per query that returned an error."
     r" $\uparrow$: higher is better; per $k$ and dataset, the best"
     r" mean is \textbf{bold}, the runner-up \underline{underlined}."

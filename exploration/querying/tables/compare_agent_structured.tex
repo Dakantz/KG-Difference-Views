@@ -1,7 +1,7 @@
 \begin{table*}[t]
 \centering
 \footnotesize
-\caption{Mean\,$\pm$\,standard deviation of our agent and the constrained LM pipeline~\cite{Kantz2025graph} per model over DBpedia, UniProt, and HERO Phenoclinical on the text-to-graph-query benchmark for graph reconstruction~\cite{Kantz2025graph}. $\uparrow$: higher is better; per dataset, the best mean is \textbf{bold}, the runner-up \underline{underlined}.}
+\caption{Mean\,$\pm$\,standard deviation of our agent and the constrained \gls{lm} pipeline per model over DBpedia, UniProt, and HERO Phenoclinical on the text-to-graph-query benchmark for graph reconstruction (pipeline and benchmark from~\cite{Kantz2025graph}). $\uparrow$: higher is better; per dataset, the best mean is \textbf{bold}, the runner-up \underline{underlined}.}
 \label{tab:compare_agent_structured}
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
@@ -11,10 +11,10 @@
 \cmidrule(lr){3-5} \cmidrule(lr){6-8} \cmidrule(lr){9-11}
 \gls{lm} & System & $F_{1,node}$ $\uparrow$ & $F_{1,rel.}$ $\uparrow$ & $\GED$ $\uparrow$ & $F_{1,node}$ $\uparrow$ & $F_{1,rel.}$ $\uparrow$ & $\GED$ $\uparrow$ & $F_{1,node}$ $\uparrow$ & $F_{1,rel.}$ $\uparrow$ & $\GED$ $\uparrow$ \\
 \midrule
-\multirow{2}{*}{LFM3 1.7B} & Constrained LM~\cite{Kantz2025graph} & 0.50\,{\scriptsize$\pm$0.33} & 0.67\,{\scriptsize$\pm$0.35} & 0.40\,{\scriptsize$\pm$0.30} & 0.54\,{\scriptsize$\pm$0.33} & 0.79\,{\scriptsize$\pm$0.30} & 0.46\,{\scriptsize$\pm$0.30} & -- & -- & -- \\
+\multirow{2}{*}{LFM3 1.7B} & Constrained \gls{lm}~\cite{Kantz2025graph} & 0.50\,{\scriptsize$\pm$0.33} & 0.67\,{\scriptsize$\pm$0.35} & 0.40\,{\scriptsize$\pm$0.30} & 0.54\,{\scriptsize$\pm$0.33} & 0.79\,{\scriptsize$\pm$0.30} & 0.46\,{\scriptsize$\pm$0.30} & -- & -- & -- \\
  & Agent (ours) & 0.55\,{\scriptsize$\pm$0.43} & 0.20\,{\scriptsize$\pm$0.37} & 0.37\,{\scriptsize$\pm$0.34} & 0.45\,{\scriptsize$\pm$0.45} & 0.22\,{\scriptsize$\pm$0.40} & 0.32\,{\scriptsize$\pm$0.37} & 0.63\,{\scriptsize$\pm$0.41} & 0.32\,{\scriptsize$\pm$0.45} & 0.45\,{\scriptsize$\pm$0.35} \\
 \cmidrule(l){2-11}
-\multirow{2}{*}{Qwen3.8 27B} & Constrained LM~\cite{Kantz2025graph} & 0.70\,{\scriptsize$\pm$0.34} & 0.70\,{\scriptsize$\pm$0.36} & 0.55\,{\scriptsize$\pm$0.33} & 0.59\,{\scriptsize$\pm$0.36} & 0.85\,{\scriptsize$\pm$0.25} & 0.57\,{\scriptsize$\pm$0.33} & -- & -- & -- \\
+\multirow{2}{*}{Qwen3.8 27B} & Constrained \gls{lm}~\cite{Kantz2025graph} & 0.70\,{\scriptsize$\pm$0.34} & 0.70\,{\scriptsize$\pm$0.36} & 0.55\,{\scriptsize$\pm$0.33} & 0.59\,{\scriptsize$\pm$0.36} & 0.85\,{\scriptsize$\pm$0.25} & 0.57\,{\scriptsize$\pm$0.33} & -- & -- & -- \\
  & Agent (ours) & \underline{0.93}\,{\scriptsize$\pm$0.14} & \underline{0.78}\,{\scriptsize$\pm$0.33} & \underline{0.77}\,{\scriptsize$\pm$0.27} & \textbf{0.94}\,{\scriptsize$\pm$0.17} & \underline{0.89}\,{\scriptsize$\pm$0.24} & \underline{0.85}\,{\scriptsize$\pm$0.25} & \underline{0.91}\,{\scriptsize$\pm$0.24} & \underline{0.91}\,{\scriptsize$\pm$0.27} & \underline{0.89}\,{\scriptsize$\pm$0.26} \\
 \cmidrule(l){2-11}
 \multirow{1}{*}{Qwen3.8 Flash Next} & Agent (ours) & \textbf{0.94}\,{\scriptsize$\pm$0.14} & \textbf{0.87}\,{\scriptsize$\pm$0.27} & \textbf{0.82}\,{\scriptsize$\pm$0.25} & \underline{0.94}\,{\scriptsize$\pm$0.19} & \textbf{0.89}\,{\scriptsize$\pm$0.26} & \textbf{0.86}\,{\scriptsize$\pm$0.26} & \textbf{0.95}\,{\scriptsize$\pm$0.16} & \textbf{0.96}\,{\scriptsize$\pm$0.17} & \textbf{0.93}\,{\scriptsize$\pm$0.19} \\

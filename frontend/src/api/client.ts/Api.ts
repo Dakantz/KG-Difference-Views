@@ -98,6 +98,23 @@ export enum ConstraintKind {
   Category = "category",
 }
 
+/** ConditionKind */
+export enum ConditionKind {
+  Threshold = "threshold",
+  Category = "category",
+  Link = "link",
+}
+
+/** ClusterMethod */
+export enum ClusterMethod {
+  Kmeans = "kmeans",
+  Agglomerative = "agglomerative",
+  Dbscan = "dbscan",
+  Hdbscan = "hdbscan",
+  Gmm = "gmm",
+  Spectral = "spectral",
+}
+
 /** AssistantStringConstraintType */
 export enum AssistantStringConstraintType {
   Equals = "equals",
@@ -207,8 +224,78 @@ export interface AssistantSubject {
   )[];
   /** Group By */
   group_by?: boolean | null;
-  /** Aggregate (see AggregateFunction) */
   aggregate?: AggregateFunction | null;
+}
+
+/** AttributeFeature */
+export interface AttributeFeature {
+  /** Id */
+  id: string;
+  /** Label */
+  label: string;
+  /** Used */
+  used: boolean;
+  /**
+   * Ordered
+   * @default false
+   */
+  ordered?: boolean;
+  /**
+   * Categories
+   * @default []
+   */
+  categories?: string[];
+  /**
+   * Truncated
+   * @default false
+   */
+  truncated?: boolean;
+}
+
+/** AttributePoint */
+export interface AttributePoint {
+  /** Query Index */
+  query_index: number;
+  /** Instance */
+  instance: string;
+  /** Dim Reduced */
+  dim_reduced: number[];
+  /** Values */
+  values: Record<string, string | number | null>;
+}
+
+/** AttributeReduceGraph */
+export interface AttributeReduceGraph {
+  graph: QueryGraph;
+  /** Subject Id */
+  subject_id?: string | null;
+}
+
+/** AttributeReduceRequest */
+export interface AttributeReduceRequest {
+  graph: QueryGraph;
+  /** Subject Id */
+  subject_id?: string | null;
+  /** Features */
+  features: string[];
+  /**
+   * Algorithm
+   * @default "umap"
+   */
+  algorithm?: string;
+  /**
+   * Compare
+   * @default []
+   */
+  compare?: AttributeReduceGraph[];
+}
+
+/** AttributeReduction */
+export interface AttributeReduction {
+  /** Points */
+  points: AttributePoint[];
+  /** Features */
+  features: AttributeFeature[];
 }
 
 /** Body_dim_reduce_search_dim_reduce_post */
@@ -257,7 +344,6 @@ export interface BooleanSubQuery {
   property_type?: string | null;
   /** Group By */
   group_by?: boolean | null;
-  /** Aggregate (see AggregateFunction) */
   aggregate?: AggregateFunction | null;
   /**
    * Value
@@ -337,6 +423,188 @@ export interface ClosestResponse {
   distance: number;
 }
 
+/**
+ * ClusterCondition
+ * One condition of a rule (a constraint of the query).
+ */
+export interface ClusterCondition {
+  /** Id */
+  id: string;
+  /** Attribute Key */
+  attribute_key: string;
+  /** Attribute Label */
+  attribute_label: string;
+  kind: ConditionKind;
+  /** Operator */
+  operator: string;
+  /** Value */
+  value?: string | null;
+  /** Label */
+  label: string;
+}
+
+/** ClusterInfo */
+export interface ClusterInfo {
+  /** Cluster */
+  cluster: number;
+  /** Label */
+  label: string;
+  /** Size */
+  size: number;
+}
+
+/** ClusterRule */
+export interface ClusterRule {
+  /** Id */
+  id: string;
+  /** Cluster */
+  cluster: number;
+  /** Conditions */
+  conditions: ClusterCondition[];
+  /** Label */
+  label: string;
+  /**
+   * Operations
+   * @default []
+   */
+  operations?: Operation[];
+  details?: GraphDetails | null;
+  /** Precision */
+  precision: number;
+  /** Recall */
+  recall: number;
+  /** F1 */
+  f1: number;
+  /** Support */
+  support: number;
+  /** Hits */
+  hits: number;
+  /**
+   * Matched
+   * @default []
+   */
+  matched?: number[];
+}
+
+/** ClusterSearchRequest */
+export interface ClusterSearchRequest {
+  graph: QueryGraph;
+  /** Subject Id */
+  subject_id?: string | null;
+  /** Assignments */
+  assignments: Record<string, number>;
+  /**
+   * Cluster Labels
+   * @default {}
+   */
+  cluster_labels?: Record<string, string>;
+  /**
+   * Max Conditions
+   * @min 1
+   * @max 3
+   * @default 2
+   */
+  max_conditions?: number;
+  /**
+   * Links
+   * @default true
+   */
+  links?: boolean;
+  /**
+   * Rules Per Cluster
+   * @min 1
+   * @max 100
+   * @default 10
+   */
+  rules_per_cluster?: number;
+  /**
+   * Min F1
+   * @min 0
+   * @max 1
+   * @default 0.2
+   */
+  min_f1?: number;
+}
+
+/** ClusterSearchResult */
+export interface ClusterSearchResult {
+  /**
+   * Attribute Count
+   * @default 0
+   */
+  attribute_count?: number;
+  /**
+   * Failed
+   * @default []
+   */
+  failed?: string[];
+  /**
+   * Truncated
+   * @default []
+   */
+  truncated?: string[];
+  /**
+   * Found
+   * @default 0
+   */
+  found?: number;
+  /** Query Count */
+  query_count?: number | null;
+  /**
+   * Universe
+   * @default []
+   */
+  universe?: string[];
+  /**
+   * Clusters
+   * @default []
+   */
+  clusters?: ClusterInfo[];
+  /**
+   * Rules
+   * @default []
+   */
+  rules?: ClusterRule[];
+}
+
+/** ClusterSuggestRequest */
+export interface ClusterSuggestRequest {
+  /** Points */
+  points: number[][];
+  /** @default "kmeans" */
+  method?: ClusterMethod;
+  /** N Clusters */
+  n_clusters?: number | null;
+  /** Eps */
+  eps?: number | null;
+  /** Min Samples */
+  min_samples?: number | null;
+  /**
+   * Linkage
+   * @default "ward"
+   */
+  linkage?: string;
+  /**
+   * Seed
+   * @default 0
+   */
+  seed?: number;
+}
+
+/** ClusterSuggestion */
+export interface ClusterSuggestion {
+  /** Labels */
+  labels: number[];
+  /** N Clusters */
+  n_clusters: number;
+  method: ClusterMethod;
+  /**
+   * Params
+   * @default {}
+   */
+  params?: Record<string, number | string | null>;
+}
+
 /** ConfigCollection */
 export interface ConfigCollection {
   /** Id */
@@ -387,7 +655,6 @@ export interface DateSubQuery {
   property_type?: string | null;
   /** Group By */
   group_by?: boolean | null;
-  /** Aggregate (see AggregateFunction) */
   aggregate?: AggregateFunction | null;
   /** Value */
   value: string;
@@ -512,7 +779,7 @@ export interface FuzzyQuery {
   order?: FUZZY_QUERY_ORDER;
   /**
    * Include Thing
-   * @default false
+   * @default true
    */
   include_thing?: boolean;
   /**
@@ -652,8 +919,9 @@ export interface ImagePropSubQuery {
   property_type?: string | null;
   /** Group By */
   group_by?: boolean | null;
-  /** Aggregate (see AggregateFunction) */
   aggregate?: AggregateFunction | null;
+  /** Optional */
+  optional?: boolean | null;
 }
 
 /** Instance */
@@ -690,8 +958,9 @@ export interface InstancePropSubQuery {
   property_type?: string | null;
   /** Group By */
   group_by?: boolean | null;
-  /** Aggregate (see AggregateFunction) */
   aggregate?: AggregateFunction | null;
+  /** Optional */
+  optional?: boolean | null;
   /** Value */
   value?: string | null;
 }
@@ -770,7 +1039,7 @@ export interface MultimodalConfig {
   image_properties?: string[];
   /**
    * Image Types
-   * @default ["<http://dbpedia.org/ontology/Image>"]
+   * @default ["dbo:Image"]
    */
   image_types?: string[];
 }
@@ -792,7 +1061,6 @@ export interface NumberSubQuery {
   property_type?: string | null;
   /** Group By */
   group_by?: boolean | null;
-  /** Aggregate (see AggregateFunction) */
   aggregate?: AggregateFunction | null;
   /**
    * Value
@@ -959,11 +1227,6 @@ export interface ProgressiveRequest {
 export interface ProgressiveResult {
   /** Base Count */
   base_count?: number | null;
-  /**
-   * Modifications
-   * @default []
-   */
-  modifications?: ProgressiveModification[];
   /** Candidate Count */
   candidate_count?: number | null;
   /** Count Limit */
@@ -1003,6 +1266,11 @@ export interface ProgressiveResult {
    * @default false
    */
   budget_exhausted?: boolean;
+  /**
+   * Modifications
+   * @default []
+   */
+  modifications?: ProgressiveModification[];
 }
 
 /**
@@ -1133,8 +1401,9 @@ export interface QueryPropSubQuery {
   property_type?: string | null;
   /** Group By */
   group_by?: boolean | null;
-  /** Aggregate (see AggregateFunction) */
   aggregate?: AggregateFunction | null;
+  /** Optional */
+  optional?: boolean | null;
 }
 
 /** QuerySessionState */
@@ -1259,7 +1528,6 @@ export interface StringSubQuery {
   property_type?: string | null;
   /** Group By */
   group_by?: boolean | null;
-  /** Aggregate (see AggregateFunction) */
   aggregate?: AggregateFunction | null;
   /**
    * Value
@@ -1355,12 +1623,32 @@ export interface SubjectSubQuery {
   property_type?: string | null;
   /** Group By */
   group_by?: boolean | null;
-  /** Aggregate (see AggregateFunction) */
   aggregate?: AggregateFunction | null;
   /** Instance Id */
   instance_id?: string | null;
   /** Instance Label */
   instance_label?: string | null;
+}
+
+/** TableReduceRequest */
+export interface TableReduceRequest {
+  /** Values */
+  values: (string | number | boolean | null)[][];
+  /**
+   * Algorithm
+   * @default "umap"
+   */
+  algorithm?: string;
+}
+
+/** TableReduction */
+export interface TableReduction {
+  /** Coords */
+  coords: (number[] | null)[];
+  /** Used */
+  used: boolean[];
+  /** Ordered */
+  ordered: boolean[];
 }
 
 /** Topic */
@@ -1420,7 +1708,6 @@ export interface VectorSortSubQuery {
   property_type?: string | null;
   /** Group By */
   group_by?: boolean | null;
-  /** Aggregate (see AggregateFunction) */
   aggregate?: AggregateFunction | null;
   /** @default "image" */
   modality?: VectorSortModality;
@@ -2216,6 +2503,46 @@ export class Api<
       }),
 
     /**
+     * @description 2D projection of the instances of a subject by attributes selected in the graph (explorative/attribute_features.py). Each attribute's values are fetched per instance in the context of the graph (assistant/progressive/attributes.py), so instances lacking some attributes are kept (their values imputed) and multi-valued attributes do not multiply the points. Instances without any attribute value are left out.
+     *
+     * @name DimReduceAttributesSearchDimReduceAttributesPost
+     * @summary Dim Reduce Attributes
+     * @request POST:/search/dim-reduce/attributes
+     */
+    dimReduceAttributesSearchDimReduceAttributesPost: (
+      data: AttributeReduceRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<AttributeReduction, HTTPValidationError>({
+        path: `/search/dim-reduce/attributes`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description 2D projection of result rows by their attribute values (one value per cell), with the features of the attribute projection (explorative/attribute_features.py). For results whose rows are not instances of one subject, e.g. the groups of an aggregate query.
+     *
+     * @name DimReduceTableSearchDimReduceTablePost
+     * @summary Dim Reduce Table
+     * @request POST:/search/dim-reduce/table
+     */
+    dimReduceTableSearchDimReduceTablePost: (
+      data: TableReduceRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<TableReduction, HTTPValidationError>({
+        path: `/search/dim-reduce/table`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
      * No description
      *
      * @name WikimediaProxySearchWikimediaProxyGet
@@ -2251,6 +2578,47 @@ export class Api<
     ) =>
       this.request<ProgressiveResult, HTTPValidationError>({
         path: `/progressive/sample`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+  };
+  clusters = {
+    /**
+     * No description
+     *
+     * @name SuggestClustersSuggestPost
+     * @summary Suggest
+     * @request POST:/clusters/suggest
+     */
+    suggestClustersSuggestPost: (
+      data: ClusterSuggestRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<ClusterSuggestion, HTTPValidationError>({
+        path: `/clusters/suggest`,
+        method: "POST",
+        body: data,
+        type: ContentType.Json,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * No description
+     *
+     * @name SearchClustersSearchPost
+     * @summary Search
+     * @request POST:/clusters/search
+     */
+    searchClustersSearchPost: (
+      data: ClusterSearchRequest,
+      params: RequestParams = {},
+    ) =>
+      this.request<ClusterSearchResult, HTTPValidationError>({
+        path: `/clusters/search`,
         method: "POST",
         body: data,
         type: ContentType.Json,

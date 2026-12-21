@@ -212,6 +212,25 @@
           "<https://w3id.org/hereditary/ontology/genomics/schema/caseLevelEmbedding>"
         ]
       }
+    },
+    "ppmi": {
+      "name": "PPMI",
+      "description": "The Parkinson's Progression Markers Initiative (PPMI) dataset.",
+      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-${ONSET_DB_HOST:-localhost}:5434}/onset-ppmi",
+      "sparql_endpoint": "http://${PPMI_SPARQL_ENDPOINT:-localhost}:9103",
+      "selection_distribution": "uniform",
+      "multimodal_config": {
+        "image_vector_properties": [
+          "<https://w3id.org/hereditary/ppmi/pred/MRIEmbedding>"
+        ]
+      }
+    },
+    "hero-phenoclinical": {
+      "name": "HERO Phenoclinical",
+      "description": "The HERO phenoclinical dataset.",
+      "conn_str": "postgresql+psycopg://postgres:postgres@${ONSET_DB_ENDPOINT:-${ONSET_DB_HOST:-localhost}:5434}/onset-hero",
+      "sparql_endpoint": "http://${HERO_PHENOCLINICAL_SPARQL_ENDPOINT:-localhost}:9102",
+      "selection_distribution": "uniform"
     }
   },
   "builders": {

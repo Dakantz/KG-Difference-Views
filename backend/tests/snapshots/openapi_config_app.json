@@ -278,6 +278,182 @@
     "title": "AssistantSubject",
     "type": "object"
    },
+   "AttributeFeature": {
+    "properties": {
+     "categories": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Categories",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "ordered": {
+      "default": false,
+      "title": "Ordered",
+      "type": "boolean"
+     },
+     "truncated": {
+      "default": false,
+      "title": "Truncated",
+      "type": "boolean"
+     },
+     "used": {
+      "title": "Used",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "label",
+     "used"
+    ],
+    "title": "AttributeFeature",
+    "type": "object"
+   },
+   "AttributePoint": {
+    "properties": {
+     "dim_reduced": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Dim Reduced",
+      "type": "array"
+     },
+     "instance": {
+      "title": "Instance",
+      "type": "string"
+     },
+     "query_index": {
+      "title": "Query Index",
+      "type": "integer"
+     },
+     "values": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Values",
+      "type": "object"
+     }
+    },
+    "required": [
+     "query_index",
+     "instance",
+     "dim_reduced",
+     "values"
+    ],
+    "title": "AttributePoint",
+    "type": "object"
+   },
+   "AttributeReduceGraph": {
+    "properties": {
+     "graph": {
+      "$ref": "#/components/schemas/QueryGraph"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     }
+    },
+    "required": [
+     "graph"
+    ],
+    "title": "AttributeReduceGraph",
+    "type": "object"
+   },
+   "AttributeReduceRequest": {
+    "properties": {
+     "algorithm": {
+      "default": "umap",
+      "title": "Algorithm",
+      "type": "string"
+     },
+     "compare": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/AttributeReduceGraph"
+      },
+      "title": "Compare",
+      "type": "array"
+     },
+     "features": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Features",
+      "type": "array"
+     },
+     "graph": {
+      "$ref": "#/components/schemas/QueryGraph"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     }
+    },
+    "required": [
+     "graph",
+     "features"
+    ],
+    "title": "AttributeReduceRequest",
+    "type": "object"
+   },
+   "AttributeReduction": {
+    "properties": {
+     "features": {
+      "items": {
+       "$ref": "#/components/schemas/AttributeFeature"
+      },
+      "title": "Features",
+      "type": "array"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/AttributePoint"
+      },
+      "title": "Points",
+      "type": "array"
+     }
+    },
+    "required": [
+     "points",
+     "features"
+    ],
+    "title": "AttributeReduction",
+    "type": "object"
+   },
    "Body_dim_reduce_search_dim_reduce_post": {
     "properties": {
      "algorithm": {
@@ -587,6 +763,429 @@
     ],
     "title": "ClosestResponse",
     "type": "object"
+   },
+   "ClusterCondition": {
+    "description": "One condition of a rule (a constraint of the query).",
+    "properties": {
+     "attribute_key": {
+      "title": "Attribute Key",
+      "type": "string"
+     },
+     "attribute_label": {
+      "title": "Attribute Label",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/ConditionKind"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "operator": {
+      "title": "Operator",
+      "type": "string"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     }
+    },
+    "required": [
+     "id",
+     "attribute_key",
+     "attribute_label",
+     "kind",
+     "operator",
+     "label"
+    ],
+    "title": "ClusterCondition",
+    "type": "object"
+   },
+   "ClusterInfo": {
+    "properties": {
+     "cluster": {
+      "title": "Cluster",
+      "type": "integer"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "size": {
+      "title": "Size",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "cluster",
+     "label",
+     "size"
+    ],
+    "title": "ClusterInfo",
+    "type": "object"
+   },
+   "ClusterMethod": {
+    "enum": [
+     "kmeans",
+     "agglomerative",
+     "dbscan",
+     "hdbscan",
+     "gmm",
+     "spectral"
+    ],
+    "title": "ClusterMethod",
+    "type": "string"
+   },
+   "ClusterRule": {
+    "properties": {
+     "cluster": {
+      "title": "Cluster",
+      "type": "integer"
+     },
+     "conditions": {
+      "items": {
+       "$ref": "#/components/schemas/ClusterCondition"
+      },
+      "title": "Conditions",
+      "type": "array"
+     },
+     "details": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GraphDetails"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "f1": {
+      "title": "F1",
+      "type": "number"
+     },
+     "hits": {
+      "title": "Hits",
+      "type": "integer"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "matched": {
+      "default": [],
+      "items": {
+       "type": "integer"
+      },
+      "title": "Matched",
+      "type": "array"
+     },
+     "operations": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/Operation"
+      },
+      "title": "Operations",
+      "type": "array"
+     },
+     "precision": {
+      "title": "Precision",
+      "type": "number"
+     },
+     "recall": {
+      "title": "Recall",
+      "type": "number"
+     },
+     "support": {
+      "title": "Support",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "cluster",
+     "conditions",
+     "label",
+     "precision",
+     "recall",
+     "f1",
+     "support",
+     "hits"
+    ],
+    "title": "ClusterRule",
+    "type": "object"
+   },
+   "ClusterSearchRequest": {
+    "properties": {
+     "assignments": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Assignments",
+      "type": "object"
+     },
+     "cluster_labels": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "default": {},
+      "title": "Cluster Labels",
+      "type": "object"
+     },
+     "graph": {
+      "$ref": "#/components/schemas/QueryGraph"
+     },
+     "links": {
+      "default": true,
+      "title": "Links",
+      "type": "boolean"
+     },
+     "max_conditions": {
+      "default": 2,
+      "maximum": 3.0,
+      "minimum": 1.0,
+      "title": "Max Conditions",
+      "type": "integer"
+     },
+     "min_f1": {
+      "default": 0.2,
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Min F1",
+      "type": "number"
+     },
+     "rules_per_cluster": {
+      "default": 10,
+      "maximum": 100.0,
+      "minimum": 1.0,
+      "title": "Rules Per Cluster",
+      "type": "integer"
+     },
+     "subject_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject Id"
+     }
+    },
+    "required": [
+     "graph",
+     "assignments"
+    ],
+    "title": "ClusterSearchRequest",
+    "type": "object"
+   },
+   "ClusterSearchResult": {
+    "properties": {
+     "attribute_count": {
+      "default": 0,
+      "title": "Attribute Count",
+      "type": "integer"
+     },
+     "clusters": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/ClusterInfo"
+      },
+      "title": "Clusters",
+      "type": "array"
+     },
+     "failed": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Failed",
+      "type": "array"
+     },
+     "found": {
+      "default": 0,
+      "title": "Found",
+      "type": "integer"
+     },
+     "query_count": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Query Count"
+     },
+     "rules": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/ClusterRule"
+      },
+      "title": "Rules",
+      "type": "array"
+     },
+     "truncated": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Truncated",
+      "type": "array"
+     },
+     "universe": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Universe",
+      "type": "array"
+     }
+    },
+    "title": "ClusterSearchResult",
+    "type": "object"
+   },
+   "ClusterSuggestRequest": {
+    "properties": {
+     "eps": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Eps"
+     },
+     "linkage": {
+      "default": "ward",
+      "title": "Linkage",
+      "type": "string"
+     },
+     "method": {
+      "$ref": "#/components/schemas/ClusterMethod",
+      "default": "kmeans"
+     },
+     "min_samples": {
+      "anyOf": [
+       {
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Min Samples"
+     },
+     "n_clusters": {
+      "anyOf": [
+       {
+        "maximum": 100.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "N Clusters"
+     },
+     "points": {
+      "items": {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "seed": {
+      "default": 0,
+      "title": "Seed",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "points"
+    ],
+    "title": "ClusterSuggestRequest",
+    "type": "object"
+   },
+   "ClusterSuggestion": {
+    "properties": {
+     "labels": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Labels",
+      "type": "array"
+     },
+     "method": {
+      "$ref": "#/components/schemas/ClusterMethod"
+     },
+     "n_clusters": {
+      "title": "N Clusters",
+      "type": "integer"
+     },
+     "params": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "integer"
+        },
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "default": {},
+      "title": "Params",
+      "type": "object"
+     }
+    },
+    "required": [
+     "labels",
+     "n_clusters",
+     "method"
+    ],
+    "title": "ClusterSuggestion",
+    "type": "object"
+   },
+   "ConditionKind": {
+    "enum": [
+     "threshold",
+     "category",
+     "link"
+    ],
+    "title": "ConditionKind",
+    "type": "string"
    },
    "ConfigCollection": {
     "properties": {
@@ -1342,6 +1941,17 @@
       ],
       "title": "Id"
      },
+     "optional": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Optional"
+     },
      "property_id": {
       "title": "Property Id",
       "type": "string"
@@ -1431,6 +2041,17 @@
        }
       ],
       "title": "Id"
+     },
+     "optional": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Optional"
      },
      "property_id": {
       "title": "Property Id",
@@ -2634,6 +3255,17 @@
       ],
       "title": "Id"
      },
+     "optional": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Optional"
+     },
      "property_id": {
       "title": "Property Id",
       "type": "string"
@@ -3277,6 +3909,88 @@
      }
     },
     "title": "SubjectSubQuery",
+    "type": "object"
+   },
+   "TableReduceRequest": {
+    "properties": {
+     "algorithm": {
+      "default": "umap",
+      "title": "Algorithm",
+      "type": "string"
+     },
+     "values": {
+      "items": {
+       "items": {
+        "anyOf": [
+         {
+          "type": "string"
+         },
+         {
+          "type": "number"
+         },
+         {
+          "type": "integer"
+         },
+         {
+          "type": "boolean"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "type": "array"
+      },
+      "title": "Values",
+      "type": "array"
+     }
+    },
+    "required": [
+     "values"
+    ],
+    "title": "TableReduceRequest",
+    "type": "object"
+   },
+   "TableReduction": {
+    "properties": {
+     "coords": {
+      "items": {
+       "anyOf": [
+        {
+         "items": {
+          "type": "number"
+         },
+         "type": "array"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Coords",
+      "type": "array"
+     },
+     "ordered": {
+      "items": {
+       "type": "boolean"
+      },
+      "title": "Ordered",
+      "type": "array"
+     },
+     "used": {
+      "items": {
+       "type": "boolean"
+      },
+      "title": "Used",
+      "type": "array"
+     }
+    },
+    "required": [
+     "coords",
+     "used",
+     "ordered"
+    ],
+    "title": "TableReduction",
     "type": "object"
    },
    "Topic": {
@@ -4307,6 +5021,82 @@
     "summary": "Get Subject"
    }
   },
+  "/clusters/search": {
+   "post": {
+    "operationId": "search_clusters_search_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClusterSearchRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClusterSearchResult"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Search"
+   }
+  },
+  "/clusters/suggest": {
+   "post": {
+    "operationId": "suggest_clusters_suggest_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ClusterSuggestRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClusterSuggestion"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Suggest"
+   }
+  },
   "/management/ontology": {
    "post": {
     "operationId": "load_ontology_management_ontology_post",
@@ -4827,6 +5617,84 @@
      }
     },
     "summary": "Dim Reduce"
+   }
+  },
+  "/search/dim-reduce/attributes": {
+   "post": {
+    "description": "2D projection of the instances of a subject by attributes selected in the graph\n(explorative/attribute_features.py). Each attribute's values are fetched per instance\nin the context of the graph (assistant/progressive/attributes.py), so instances lacking\nsome attributes are kept (their values imputed) and multi-valued attributes do not\nmultiply the points. Instances without any attribute value are left out.",
+    "operationId": "dim_reduce_attributes_search_dim_reduce_attributes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AttributeReduceRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AttributeReduction"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Dim Reduce Attributes"
+   }
+  },
+  "/search/dim-reduce/table": {
+   "post": {
+    "description": "2D projection of result rows by their attribute values (one value per cell), with the\nfeatures of the attribute projection (explorative/attribute_features.py). For results whose\nrows are not instances of one subject, e.g. the groups of an aggregate query.",
+    "operationId": "dim_reduce_table_search_dim_reduce_table_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TableReduceRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TableReduction"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Dim Reduce Table"
    }
   },
   "/search/encode/image": {

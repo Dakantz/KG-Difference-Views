@@ -9,7 +9,14 @@
                         <OnsetBtn size="small" :toggleable="false" icon="mdi-tag" @click="addLabelProp()">Label</OnsetBtn>
                         <OnsetBtn size="small" :toggleable="false" @click="addInstanceConstraint()">Select Instance
                         </OnsetBtn>
+                        <OnsetBtn size="small" :toggleable="false" icon="mdi-tag-multiple"
+                            :title="`Show the ${MAX_ADD_ALL} most used attributes (text, numbers, dates, booleans) of the class as optional properties`"
+                            @click="addAllProps(false)">All attributes</OnsetBtn>
+                        <OnsetBtn size="small" :toggleable="false" icon="mdi-numeric"
+                            :title="`Show the ${MAX_ADD_ALL} most used numeric attributes of the class as optional properties`"
+                            @click="addAllProps(true)">All numeric</OnsetBtn>
                     </div>
+                    <div v-if="editor_data.add_all_message" class="message">{{ editor_data.add_all_message }}</div>
                     <div class="selection_defaults" v-if="selection_event.side == OpenEventType.LINK">
                         <OnsetBtn size="small" :toggleable="false" @click="toggleGeneric()">{{
                             selection_event.link.allow_arbitrary ? "Disable" : "Allow" }} Any</OnsetBtn>
@@ -51,8 +58,8 @@
 <script setup lang="ts">
 import { isGeoProperty } from '@/utils/geo'
 import { ref, watch, reactive, computed } from 'vue'
-import { SubQuery, Link, SubjectNode, SubjectConstraint, QueryProp } from '@/utils/sparql/representation';
-import { RELATION_TYPE, RETURN_TYPE } from '@/api/client.ts/Api';
+import { SubQuery, Link, SubjectNode, SubjectConstraint, QueryProp, NumberConstraint, SubQueryType } from '@/utils/sparql/representation';
+import { FUZZY_QUERY_ORDER, RELATION_TYPE, RETURN_TYPE } from '@/api/client.ts/Api';
 import { DisplayMode, EDITPOINT_R, fitNode, LINK_WIDTH, LinkEditEvent, linkWidth, NODE_HEIGHT, OpenEventType, PANEL_WIDTH, SelectorOpenEvent } from '@/utils/sparql/helpers';
 import Loading from '@/components/ui/Loading.vue';
 import OnsetBtn from '@/components/ui/OnsetBtn.vue';
@@ -92,6 +99,7 @@ const editor_data = reactive({
     offset: 0,
     reached_end: false,
     hover_add: null as MixedResponse<SubjectNode> | null,
+    add_all_message: null as string | null,
 })
 const display = defineModel<boolean>()
 const selection_options = ref([] as MixedResponse<SubjectNode>[])
@@ -303,6 +311,64 @@ const addLabelProp = () => {
     }
     selection_event.node.subqueries.push(constraint)
     display.value = false
+}
+// attributes added at most by "All attributes"/"All numeric" (most used first), and the
+// properties looked at for them
+const MAX_ADD_ALL = 30
+const ADD_ALL_SCAN = 600
+const ADD_ALL_PAGE = 100
+/**
+ * Adds the most used (by instance count) datatype properties of the node's class as
+ * optional query props: attributes are properties a filter exists for (text, numbers,
+ * dates, booleans; not images, geometries or tensors), numeric ones those of a number
+ * filter. Optional, so instances lacking some are kept; properties already shown are skipped.
+ */
+const addAllProps = async (numeric: boolean) => {
+    const node = selection_event.node
+    editor_data.loading = true
+    editor_data.add_all_message = null
+    try {
+        const shown = new Set((node.subqueries || [])
+            .filter((sq) => sq?.constraint_type == SubQueryType.QUERY_PROP)
+            .map((sq) => sq.link?.property_id))
+        const found: Link[] = []
+        for (let skip = 0; skip < ADD_ALL_SCAN && found.length < MAX_ADD_ALL; skip += ADD_ALL_PAGE) {
+            const response = await api.classes.searchClassesClassesSearchPost({
+                q: '', from_id: node.subject_id, type: RETURN_TYPE.Link, relation_type: RELATION_TYPE.Property,
+                order: FUZZY_QUERY_ORDER.Instances, limit: ADD_ALL_PAGE, skip,
+            })
+            const links = response.data.results.map((result) => result.link).filter((link) => link != null)
+            for (const link of links) {
+                const type = link.to_proptype ?? ''
+                const attribute = numeric ? NumberConstraint.validFilter(type) : (SubQuery.validFilter(type) || NumberConstraint.validFilter(type))
+                if (!attribute || shown.has(link.property_id) || found.length >= MAX_ADD_ALL) {
+                    continue
+                }
+                shown.add(link.property_id)
+                found.push(new Link(link as any))
+            }
+            if (links.length < ADD_ALL_PAGE) {
+                break
+            }
+        }
+        if (found.length == 0) {
+            editor_data.add_all_message = numeric ? 'No (further) numeric attributes' : 'No (further) attributes'
+            return
+        }
+        node.subqueries = node.subqueries || []
+        for (const link of found) {
+            link.from_internal_id = node.internal_id
+            const prop = QueryProp.constructProp(link)
+            prop.optional = true
+            node.subqueries.push(prop)
+        }
+        display.value = false
+    } catch (e) {
+        console.error('Adding all attributes failed', e)
+        editor_data.add_all_message = 'Could not load the attributes'
+    } finally {
+        editor_data.loading = false
+    }
 }
 const selectProp = (option: MixedResponse<SubjectNode>, event: MouseEvent) => {
     display.value = false

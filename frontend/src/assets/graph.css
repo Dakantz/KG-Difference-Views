@@ -176,7 +176,7 @@ svg text {
 .selection_defaults {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .selection_search {

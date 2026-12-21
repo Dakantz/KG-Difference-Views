@@ -1,11 +1,11 @@
 // Provenance of history entries: who changed the query graph or, in the ontology builder, the
-// ontology (the user, the agent, the progressive panel, a revert, an import) and which operations
+// ontology (the user, the agent, the progressive panel, the cluster search, a revert, an import) and which operations
 // the change made (for the agent, with its tool calls). HistoryEntry (history.ts) and the builder's
 // OntologyHistoryEntry (utils/builder/history.ts) keep one EditProvenance; it is a plain object, so
 // it survives stringifyJSON/parseJSON with the entry. The history views draw the icons below.
 import type { AgentLink, GraphChange, SubQueryChange, ToolCallMessage } from '@/utils/agent/protocol'
 
-export type EditSource = 'user' | 'agent' | 'progressive' | 'revert' | 'import'
+export type EditSource = 'user' | 'agent' | 'progressive' | 'clusters' | 'revert' | 'import'
 
 export type EditOpKind =
     | 'add_subject' | 'remove_subject'
@@ -88,6 +88,7 @@ export const SOURCE_STYLES: Record<EditSource, { icon: string, label: string }> 
     user: { icon: 'mdi-account-outline', label: 'Edited by you' },
     agent: { icon: 'mdi-robot-outline', label: 'Edited by the agent' },
     progressive: { icon: 'mdi-chart-histogram', label: 'Applied from progressive discovery' },
+    clusters: { icon: 'mdi-chart-bubble', label: 'Applied from the cluster search' },
     revert: { icon: 'mdi-backup-restore', label: 'Reverted' },
     import: { icon: 'mdi-database-import-outline', label: 'Loaded or imported' },
 }
@@ -210,6 +211,10 @@ export function agentProvenance(change: GraphChange, calls: AgentCallRef[] = [])
 
 export function progressiveProvenance(change: GraphChange): EditProvenance {
     return { source: 'progressive', ops: opsFromGraphChange(change) }
+}
+
+export function clusterProvenance(change: GraphChange): EditProvenance {
+    return { source: 'clusters', ops: opsFromGraphChange(change) }
 }
 
 /** Ops grouped by kind (in first-occurrence order), for compact icon stacks. */

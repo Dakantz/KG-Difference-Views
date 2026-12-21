@@ -1,6 +1,7 @@
 {
   "paper": "Fig. 9: age at onset (ageOnset) of patients' onsets, the bulbarOnset filter changed from true to false (in the local BTO data 690 vs. 1514 onsets, median age 68.2 vs. 63.6)",
   "config": "bto",
+  "zoom": "fit",
   "before": {
     "subjects": [
       {

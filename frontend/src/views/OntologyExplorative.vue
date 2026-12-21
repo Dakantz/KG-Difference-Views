@@ -125,7 +125,7 @@
 <script setup lang="ts">
 import Prism from 'prismjs';
 import 'prismjs/themes/prism.css';
-import { ref, watch, reactive, computed, nextTick, onBeforeUnmount } from 'vue'
+import { ref, watch, reactive, computed, nextTick, onBeforeUnmount, provide } from 'vue'
 import TopicSelector from '@/components/explore/TopicSelector.vue';
 import NodeLinkSelector from '@/components/explore/NodeLinkSelector.vue';
 import QueryBuilder from '@/components/explore/QueryBuilder.vue';
@@ -152,7 +152,8 @@ import { applyGraphChange, toAgentGraph } from '@/utils/agent/graph_sync'
 import type { GraphChange, GraphDetails } from '@/utils/agent/protocol'
 import IntroTour from '@/components/explore/IntroTour.vue'
 import { closeIntroTour, introTourSeen, openIntroTour } from '@/utils/introTour'
-import { agentProvenance, flashChatEntries, progressiveProvenance, type EditProvenance } from '@/utils/sparql/provenance'
+import { agentProvenance, clusterProvenance, flashChatEntries, progressiveProvenance, type EditProvenance } from '@/utils/sparql/provenance'
+import { APPLY_CLUSTER_CHANGE } from '@/utils/clustering/apply'
 
 
 const graph_view = ref<HTMLElement | null>(null)
@@ -332,6 +333,8 @@ const applyEditorChange = (change: GraphChange, details: GraphDetails, provenanc
     // the store watcher only refreshes the diff when the query string changes
     updateDiff()
 }
+// rules of the cluster search (the plot's cluster popout)
+provide(APPLY_CLUSTER_CHANGE, (change, details) => applyEditorChange(change, details, clusterProvenance(change)))
 const agent = useAgentSession(activeConfigId, {
     read: () => toAgentGraph(store.value),
     apply: (change, _graph, details, calls) => applyEditorChange(change, details, agentProvenance(change, calls)),

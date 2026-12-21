@@ -1,6 +1,7 @@
 {
   "paper": "Fig. 7: adding the Microbiome linked to 'Disease, Disorder or Finding' (instance results)",
   "config": "gutbrainie",
+  "zoom": "fit",
   "before": {
     "subjects": [
       {

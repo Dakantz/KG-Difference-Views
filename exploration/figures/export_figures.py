@@ -26,7 +26,9 @@ Spec format (see specs/*.json):
       "paper": "Fig. 6: ...",              # what it reproduces (informational)
       "width": 1400, "height": 520,        # figure size in CSS pixels
       "panels": ["editor", "results"],     # shown panels, also exported one by one
-      "results_width": 520, "history_width": 420, "zoom": 1, "colour_blind": false,
+      "results_width": 520, "history_width": 420, "colour_blind": false,
+      "zoom": "fit",                       # the query fills the editor (default), or a fixed CSS zoom
+      "fit_padding": 12, "max_zoom": 4,    # free pixels around the fitted query, its largest zoom
       "settle": 1.5,                       # seconds of no loading animation before a capture
       "before": GRAPH,
       "change": PATCH,                     # or "after": GRAPH
@@ -356,12 +358,16 @@ def capture(driver, spec: dict, out_dir: Path):
 
 def render(driver, spec: dict, args) -> None:
     print(f"{spec['name']}: {spec.get('paper', '')}")
+    zoom = spec.get("zoom", "fit")
     layout = {
         "width": spec.get("width", 1400), "height": spec.get("height", 520),
         "panels": spec.get("panels", ["editor", "results"]),
         "results_width": spec.get("results_width", 520), "history_width": spec.get("history_width", 420),
         "chat_width": spec.get("chat_width", 420),
-        "zoom": spec.get("zoom", 1), "colour_blind": spec.get("colour_blind", args.colour_blind),
+        # "fit": the query fills the editor (spec ``fit_padding``/``max_zoom``), a number: a fixed zoom
+        **({"fit": True, "zoom": 1} if zoom == "fit" else {"fit": False, "zoom": zoom}),
+        "fit_padding": spec.get("fit_padding", 12), "max_zoom": spec.get("max_zoom", 4),
+        "colour_blind": spec.get("colour_blind", args.colour_blind),
     }
     spec["panels"] = layout["panels"]
     scale = args.scale

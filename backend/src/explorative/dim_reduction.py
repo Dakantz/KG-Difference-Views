@@ -13,6 +13,9 @@ from explorative.data_tensor import DataTensor
 from ontology import OntologyManager
 import numpy as np
 
+# selectable methods of the 2D projections (tensors and attributes)
+DR_METHODS = ("umap", "tsne", "pca", "mds", "isomap")
+
 
 class DimensionalityReducer:
     def __init__(
@@ -27,15 +30,47 @@ class DimensionalityReducer:
         self.min_dist = min_dist
         self.oman = oman
 
-        if method == "umap":
-            self.reducer = UMAP(n_neighbors=n_neighbors, min_dist=min_dist)
-        elif method == "tsne":
-            self.reducer = TSNE()
-        else:
+        if method not in DR_METHODS:
             raise ValueError(f"Unsupported dimensionality reduction method: {method}")
 
+    def make_reducer(self, n: int):
+        """The reducer of ``n`` points; neighbourhood sizes are capped by the points there are."""
+        from sklearn.decomposition import PCA
+        from sklearn.manifold import MDS, Isomap
+
+        neighbors = max(2, min(self.n_neighbors, n - 1))
+        match self.method:
+            case "umap":
+                return UMAP(n_neighbors=neighbors, min_dist=self.min_dist)
+            case "tsne":
+                # the perplexity must stay below the number of points
+                return TSNE(perplexity=float(max(1, min(30, (n - 1) / 3))))
+            case "pca":
+                return PCA(n_components=2)
+            case "mds":
+                return MDS(n_components=2, n_init=1, random_state=0)
+            case "isomap":
+                return Isomap(n_components=2, n_neighbors=neighbors)
+
     def fit_transform(self, X):
-        return self.reducer.fit_transform(X)
+        X = np.asarray(X, dtype=np.float32)
+        n = X.shape[0]
+        if n == 0:
+            return np.zeros((0, 2))
+        if n < 4 or X.shape[1] < 2:
+            # too few points (or a single feature) for a neighbourhood method: the
+            # (padded) principal components
+            centered = X - X.mean(axis=0)
+            if X.shape[1] >= 2 and n >= 2:
+                _, _, vt = np.linalg.svd(centered, full_matrices=False)
+                coords = centered @ vt[:2].T
+            else:
+                coords = centered[:, :2]
+            return np.pad(coords, ((0, 0), (0, 2 - coords.shape[1])))
+        coords = np.asarray(self.make_reducer(n).fit_transform(X))
+        if coords.shape[1] < 2:
+            coords = np.pad(coords, ((0, 0), (0, 2 - coords.shape[1])))
+        return coords
 
     def fit_transform_from_query(self, query: str, target_properties: list[str]):
         return self.fit_transform_from_queries([(query, target_properties)])

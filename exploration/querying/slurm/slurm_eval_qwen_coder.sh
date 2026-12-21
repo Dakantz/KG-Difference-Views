@@ -2,7 +2,7 @@
 #SBATCH --job-name=onset_eval_qwen_coder
 #SBATCH -c 3
 #SBATCH --mem 20G
-#SBATCH -a 0-2%1
+#SBATCH -a 2
 #SBATCH --account=bkantz
 #SBATCH --output=logs/eval_%A_%a.out
 #SBATCH --error=logs/eval_%A_%a.err
@@ -10,7 +10,7 @@
 cd ..
 source ../../backend/.venv/bin/activate
 
-datasets=("dbpedia" "bto" "uniprot")
+datasets=("dbpedia" "hero-phenoclinical" "uniprot")
 
 dataset_id=$(($SLURM_ARRAY_TASK_ID % 3))
 zeroshot=$(($SLURM_ARRAY_TASK_ID / 3))

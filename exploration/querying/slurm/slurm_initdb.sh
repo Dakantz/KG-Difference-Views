@@ -7,7 +7,7 @@
 #SBATCH --output=logs/init_%A_%a.out
 #SBATCH --error=logs/init_%A_%a.err
 
-datasets=("dbpedia" "bto" "uniprot" "yago")
+datasets=("dbpedia" "hero-phenoclinical" "uniprot" "yago")
 
 selected_dataset=${datasets[$SLURM_ARRAY_TASK_ID]}
 cd ..

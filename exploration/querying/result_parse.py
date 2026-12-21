@@ -314,7 +314,7 @@ ERROR_COLUMNS = {
         " subject to filter by, or ids not in the query graph",
     ),
     "Class": (["class"], "class invalid w.r.t.\\ the ontology"),
-    "Prop.": (["property"], "property invalid w.r.t.\\ the ontology"),
+    "Edge": (["property"], "edge invalid w.r.t.\\ the ontology"),
 }
 
 

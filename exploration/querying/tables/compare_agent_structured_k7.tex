@@ -1,0 +1,35 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Mean\,$\pm$\,standard deviation of our agent and the constrained LM pipeline~\cite{Kantz2025graph} per model over DBpedia, UniProt, and HERO Phenoclinical on the text-to-graph-query benchmark for graph reconstruction~\cite{Kantz2025graph} for queries with $k=7$ nodes. $\uparrow$: higher is better; per dataset, the best mean is \textbf{bold}, the runner-up \underline{underlined}.}
+\label{tab:compare_agent_structured_k7}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllcccccccc@{}}
+\toprule
+Dataset & \gls{lm} & System & $F_{1,node}$ $\uparrow$ & $F_{1,rel.}$ $\uparrow$ & \GED $\uparrow$ & Exp.\ nodes & Exp.\ links & Ins.\ nodes & Ins.\ links & Tool errors \\
+\midrule
+\multirow{5}{*}{DBpedia} & \multirow{2}{*}{LFM3 1.7B} & Constrained LM~\cite{Kantz2025graph} & 0.54\,{\scriptsize$\pm$0.26} & 0.64\,{\scriptsize$\pm$0.31} & 0.35\,{\scriptsize$\pm$0.29} & 7.00 & 6.00 & 7.51 & 6.21 & -- \\
+ &  & Agent (ours) & 0.32\,{\scriptsize$\pm$0.38} & 0.04\,{\scriptsize$\pm$0.16} & 0.16\,{\scriptsize$\pm$0.21} & 7.00 & 6.00 & 2.35 & 0.22 & 2.16 \\
+\cmidrule(l){2-11}
+ & \multirow{2}{*}{Qwen3.8 27B} & Constrained LM~\cite{Kantz2025graph} & 0.78\,{\scriptsize$\pm$0.28} & 0.72\,{\scriptsize$\pm$0.30} & 0.55\,{\scriptsize$\pm$0.36} & 7.00 & 6.00 & 19.18 & 20.03 & -- \\
+ &  & Agent (ours) & \underline{0.93}\,{\scriptsize$\pm$0.15} & \underline{0.82}\,{\scriptsize$\pm$0.25} & \underline{0.74}\,{\scriptsize$\pm$0.26} & 7.00 & 6.00 & 6.81 & 5.69 & 0.35 \\
+\cmidrule(l){2-11}
+ & \multirow{1}{*}{Qwen3.8 Flash Next} & Agent (ours) & \textbf{0.94}\,{\scriptsize$\pm$0.13} & \textbf{0.85}\,{\scriptsize$\pm$0.23} & \textbf{0.79}\,{\scriptsize$\pm$0.26} & 7.00 & 6.00 & 6.86 & 5.77 & 0.70 \\
+\midrule
+\multirow{5}{*}{UniProt} & \multirow{2}{*}{LFM3 1.7B} & Constrained LM~\cite{Kantz2025graph} & 0.52\,{\scriptsize$\pm$0.19} & 0.71\,{\scriptsize$\pm$0.29} & 0.42\,{\scriptsize$\pm$0.28} & 7.00 & 6.00 & 6.57 & 5.29 & -- \\
+ &  & Agent (ours) & 0.18\,{\scriptsize$\pm$0.35} & 0.02\,{\scriptsize$\pm$0.13} & 0.09\,{\scriptsize$\pm$0.18} & 7.00 & 6.00 & 1.21 & 0.11 & 2.32 \\
+\cmidrule(l){2-11}
+ & \multirow{2}{*}{Qwen3.8 27B} & Constrained LM~\cite{Kantz2025graph} & 0.71\,{\scriptsize$\pm$0.27} & \textbf{0.89}\,{\scriptsize$\pm$0.16} & 0.60\,{\scriptsize$\pm$0.39} & 7.00 & 6.00 & 13.71 & 13.21 & -- \\
+ &  & Agent (ours) & \textbf{0.94}\,{\scriptsize$\pm$0.16} & \underline{0.86}\,{\scriptsize$\pm$0.24} & \underline{0.77}\,{\scriptsize$\pm$0.26} & 7.00 & 6.00 & 6.56 & 5.57 & 1.06 \\
+\cmidrule(l){2-11}
+ & \multirow{1}{*}{Qwen3.8 Flash Next} & Agent (ours) & \underline{0.93}\,{\scriptsize$\pm$0.19} & 0.85\,{\scriptsize$\pm$0.27} & \textbf{0.79}\,{\scriptsize$\pm$0.27} & 7.00 & 6.00 & 6.49 & 5.36 & 0.23 \\
+\midrule
+\multirow{3}{*}{HERO Phenoclinical} & \multirow{1}{*}{LFM3 1.7B} & Agent (ours) & 0.30\,{\scriptsize$\pm$0.37} & 0.00\,{\scriptsize$\pm$0.00} & 0.12\,{\scriptsize$\pm$0.17} & 7.00 & 6.00 & 1.62 & 0.00 & 1.75 \\
+\cmidrule(l){2-11}
+ & \multirow{1}{*}{Qwen3.8 27B} & Agent (ours) & \underline{0.86}\,{\scriptsize$\pm$0.35} & \textbf{0.88}\,{\scriptsize$\pm$0.35} & \underline{0.80}\,{\scriptsize$\pm$0.34} & 7.00 & 6.00 & 5.88 & 4.75 & 0.50 \\
+\cmidrule(l){2-11}
+ & \multirow{1}{*}{Qwen3.8 Flash Next} & Agent (ours) & \textbf{0.96}\,{\scriptsize$\pm$0.06} & \textbf{0.88}\,{\scriptsize$\pm$0.35} & \textbf{0.86}\,{\scriptsize$\pm$0.22} & 7.00 & 6.00 & 6.62 & 4.88 & 0.12 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

@@ -5,6 +5,7 @@ Run from anywhere: `uv run --project backend python exploration/querying/result_
 """
 
 import glob
+import json
 import os
 import re
 from pathlib import Path
@@ -34,7 +35,7 @@ MODEL_MAP = {
     "LFM3 1.7B": "LFM3 1.7B",
 }
 MODELS = ["LFM3 1.7B", "Qwen3.8 27B", "Qwen3.8 Flash Next"]  # plot/table order
-DATASETS = ["DBpedia", "UniProt", "BTO"]
+DATASETS = ["DBpedia", "UniProt", "HERO Phenoclinical"]
 SYSTEMS = ["raw", "aligned", "agent"]
 # Paul Tol "bright": colour-blind safe, distinct in greyscale too.
 SYSTEM_COLORS = {"raw": "#BBBBBB", "aligned": "#4477AA", "agent": "#EE6677"}
@@ -42,7 +43,7 @@ METRICS = ["f1_score", "f1_score_rel", "normed_ged"]
 LABELS = {
     "f1_score": "$F_{1,node}$",
     "f1_score_rel": "$F_{1,rel.}$",
-    "normed_ged": "$GED_{s}$",
+    "normed_ged": r"\GED",  # macro defined in the paper
     "dataset": "Dataset",
     "model": "\\gls{lm}",
     "system": "System",
@@ -53,11 +54,11 @@ LABELS = {
 
 def load() -> pd.DataFrame:
     dfs = []
-    for f in glob.glob("results_agents/*.csv"):
+    for f in glob.glob("results_agents/eval_results_*.csv"):
         try:
             df = pd.read_csv(f, index_col=0)
             name = (
-                re.findall(r"eval_results_\w+_(.+)\.csv", f)[0]
+                re.findall(r"eval_results_[\w ]+_(.+)\.csv", f)[0]
                 .replace("_", " ")
                 .replace("-", " ")
             )
@@ -75,7 +76,12 @@ def load() -> pd.DataFrame:
         & df["dataset"].isin(DATASETS)
         & df["system"].isin(SYSTEMS)
     ]
-    return df.dropna(subset=METRICS)
+    df = df.dropna(subset=METRICS)
+    for col, prefix in [("erl", "exp"), ("predicted_erl", "ins")]:
+        erl = df[col].map(lambda x: json.loads(x) if isinstance(x, str) else {})
+        df[f"{prefix}_nodes"] = erl.map(lambda e: len(e.get("entities") or []))
+        df[f"{prefix}_links"] = erl.map(lambda e: len(e.get("relations") or []))
+    return df
 
 
 def summarize(df: pd.DataFrame) -> pd.DataFrame:
@@ -119,15 +125,27 @@ AGENT_TABLE_SYSTEMS = {
 }
 
 
-def agent_structured_table(df: pd.DataFrame) -> str:
-    """Two-column (table*) booktabs table of mean ± std: rows model/system, column groups per dataset.
+# Plain means (no ranking) in the per-k tables.
+COUNTS = {
+    "exp_nodes": "Exp.\\ nodes",
+    "exp_links": "Exp.\\ links",
+    "ins_nodes": "Ins.\\ nodes",
+    "ins_links": "Ins.\\ links",
+    "n_tool_errors": "Tool errors",
+}
+CAPTION = (
+    r"Mean\,$\pm$\,standard deviation of our agent and the constrained LM pipeline~\cite{Kantz2025graph}"
+    r" per model over DBpedia, UniProt, and HERO Phenoclinical on the text-to-graph-query benchmark"
+    r" for graph reconstruction~\cite{Kantz2025graph}{extra}. $\uparrow$: higher is better; per dataset,"
+    r" the best mean is \textbf{bold}, the runner-up \underline{underlined}."
+)
+ARROW = {m: r"$\uparrow$" if HIGHER_BETTER[m] else r"$\downarrow$" for m in METRICS}
 
-    Best mean per dataset and metric bold, runner-up underlined. Needs \\usepackage{booktabs, multirow, graphicx}.
-    """
-    df = df[df["system"].isin(AGENT_TABLE_SYSTEMS)]
+
+def metric_cells(df: pd.DataFrame):
+    """cell(key, metric) -> 'mean ± std', best mean per dataset (index level 0) bold, runner-up underlined."""
     g = df.groupby(["dataset", "model", "system"])[METRICS]
-    mean, std = g.mean(), g.std()
-    arrow = {m: r"$\uparrow$" if HIGHER_BETTER[m] else r"$\downarrow$" for m in METRICS}
+    mean, std = g.mean(), g.std().fillna(0)
     rank = pd.concat(
         [
             mean[m].groupby(level=0).rank(ascending=not HIGHER_BETTER[m], method="min")
@@ -143,12 +161,75 @@ def agent_structured_table(df: pd.DataFrame) -> str:
         v = {1: rf"\textbf{{{v}}}", 2: rf"\underline{{{v}}}"}.get(rank.loc[key, m], v)
         return rf"{v}\,{{\scriptsize$\pm${std.loc[key, m]:.2f}}}"
 
+    return mean.index, cell
+
+
+def k_table(df: pd.DataFrame, k: int) -> str:
+    """Per query size k: rows dataset/model/system; metrics plus mean expected/inserted nodes and links and tool errors."""
+    df = df[df["system"].isin(AGENT_TABLE_SYSTEMS) & df["n_nodes"].eq(k)]
+    index, cell = metric_cells(df)
+    counts = df.groupby(["dataset", "model", "system"])[list(COUNTS)].mean()
+    ncol = 3 + len(METRICS) + len(COUNTS)
+    lines = [
+        r"\begin{table*}[t]",
+        r"\centering",
+        r"\footnotesize",
+        r"\caption{" + CAPTION.replace("{extra}", f" for queries with $k={k}$ nodes") + "}",
+        rf"\label{{tab:compare_agent_structured_k{k}}}",
+        r"\setlength{\tabcolsep}{4pt}",
+        r"\resizebox{\textwidth}{!}{%",
+        r"\begin{tabular}{@{}lll" + "c" * (len(METRICS) + len(COUNTS)) + "@{}}",
+        r"\toprule",
+        " & ".join(
+            [LABELS["dataset"], LABELS["model"], LABELS["system"]]
+            + [f"{LABELS[m]} {ARROW[m]}" for m in METRICS]
+            + list(COUNTS.values())
+        )
+        + r" \\",
+        r"\midrule",
+    ]
+    first = True
+    for d in DATASETS:
+        rows = [(d, mo, s) for mo in MODELS for s in AGENT_TABLE_SYSTEMS if (d, mo, s) in index]
+        if not rows:
+            continue
+        if not first:
+            lines.append(r"\midrule")
+        first = False
+        for i, key in enumerate(rows):
+            _, mo, s = key
+            if i and rows[i - 1][1] != mo:
+                lines.append(rf"\cmidrule(l){{2-{ncol}}}")
+            n_mo = sum(r[1] == mo for r in rows)
+            cells = [
+                rf"\multirow{{{len(rows)}}}{{*}}{{{d}}}" if i == 0 else "",
+                rf"\multirow{{{n_mo}}}{{*}}{{{mo}}}" if i == 0 or rows[i - 1][1] != mo else "",
+                AGENT_TABLE_SYSTEMS[s],
+            ]
+            cells += [cell(key, m) for m in METRICS]
+            cells += [
+                "--" if pd.isna(v := counts.loc[key, c]) else f"{v:.2f}" for c in COUNTS
+            ]
+            lines.append(" & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}}", r"\end{table*}", ""]
+    return "\n".join(lines)
+
+
+def agent_structured_table(df: pd.DataFrame) -> str:
+    """Two-column (table*) booktabs table of mean ± std: rows model/system, column groups per dataset.
+
+    Best mean per dataset and metric bold, runner-up underlined. Needs \\usepackage{booktabs, multirow, graphicx}.
+    """
+    df = df[df["system"].isin(AGENT_TABLE_SYSTEMS)]
+    index, cell = metric_cells(df)
+    arrow = ARROW
+
     n = len(METRICS)
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
         r"\footnotesize",
-        r"\caption{Mean\,$\pm$\,standard deviation of our agent and the constrained LM pipeline~\cite{Kantz2025graph} per model over DBpedia, UniProt, and BTO on the text-to-graph-query benchmark for graph recunstruction\cite{Kantz2025graph}. $\uparrow$: higher is better; per dataset, the best mean is \textbf{bold}, the runner-up \underline{underlined}.}",
+        r"\caption{" + CAPTION.replace("{extra}", "") + "}",
         r"\label{tab:compare_agent_structured}",
         r"\setlength{\tabcolsep}{4pt}",
         r"\resizebox{\textwidth}{!}{%",
@@ -172,7 +253,7 @@ def agent_structured_table(df: pd.DataFrame) -> str:
         ss = [
             s
             for s in AGENT_TABLE_SYSTEMS
-            if any((d, mo, s) in mean.index for d in DATASETS)
+            if any((d, mo, s) in index for d in DATASETS)
         ]
         if mi and ss:
             lines.append(rf"\cmidrule(l){{2-{2 + n * len(DATASETS)}}}")
@@ -187,10 +268,12 @@ def agent_structured_table(df: pd.DataFrame) -> str:
 def tables(df: pd.DataFrame):
     summary = summarize(df)
     Path("tables/compare_agent_structured.tex").write_text(agent_structured_table(df))
+    for k in sorted(df["n_nodes"].unique()):
+        Path(f"tables/compare_agent_structured_k{k}.tex").write_text(k_table(df, k))
     for dataset in DATASETS:
         write_tex(
             summary.xs(dataset),
-            f"tables/compare_model_{dataset}.tex",
+            f"tables/compare_model_{dataset.replace(' ', '_')}.tex",
             f"Comparison of models for {dataset}",
             f"tab:compare_model_{dataset}",
         )
@@ -273,7 +356,7 @@ def figures(df: pd.DataFrame):
 
             def save(suffix: str):
                 tikzplotlib.save(
-                    f"figures/compare_{dataset}_{metric}{suffix}.tex",
+                    f"figures/compare_{dataset.replace(' ', '_')}_{metric}{suffix}.tex",
                     axis_width="\\linewidth",
                     axis_height="0.55\\linewidth",
                     extra_axis_parameters=[

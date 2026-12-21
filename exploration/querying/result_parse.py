@@ -144,9 +144,14 @@ CAPTION = (
 K_CAPTION = (
     r"Mean\,$\pm$\,standard deviation of our agent per model and number of query nodes $k$ over DBpedia,"
     r" UniProt, and HERO Phenoclinical on the text-to-graph-query benchmark for graph"
-    r" reconstruction~\cite{Kantz2025graph}, with the mean tokens and tool errors per query."
+    r" reconstruction~\cite{Kantz2025graph}."
+    r" $F_{1,node}$/$F_{1,rel.}$: $F_1$ score of the predicted nodes (classes)/links (relations)"
+    r" against the expected query graph;"
+    r" \GED: graph edit distance similarity, $1 - \mathrm{GED}/(\max|N| + \max|E|)$ over both graphs;"
     r" exp.\ $|N|$/$|E|$: mean number of nodes/links of the expected query graph;"
-    r" ins.\ $|N|$/$|E|$: mean number of nodes/links the agent inserted."
+    r" ins.\ $|N|$/$|E|$: mean number of nodes/links the agent inserted;"
+    r" Tokens: mean input and output tokens summed over all LLM calls of a query;"
+    r" Tool errors: mean number of tool calls per query that returned an error."
     r" $\uparrow$: higher is better; per $k$ and dataset, the best"
     r" mean is \textbf{bold}, the runner-up \underline{underlined}."
 )

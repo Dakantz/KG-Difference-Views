@@ -125,30 +125,39 @@ AGENT_TABLE_SYSTEMS = {
 }
 
 
-# Plain means (no ranking) in the per-k tables.
+# Plain means (no ranking) in the per-k table.
 COUNTS = {
     "exp_nodes": "Exp.\\ nodes",
     "exp_links": "Exp.\\ links",
     "ins_nodes": "Ins.\\ nodes",
     "ins_links": "Ins.\\ links",
+    "n_total_tokens": "Tokens",
     "n_tool_errors": "Tool errors",
 }
+K_TABLE_KS = [2, 3, 5, 7]
 CAPTION = (
     r"Mean\,$\pm$\,standard deviation of our agent and the constrained LM pipeline~\cite{Kantz2025graph}"
     r" per model over DBpedia, UniProt, and HERO Phenoclinical on the text-to-graph-query benchmark"
-    r" for graph reconstruction~\cite{Kantz2025graph}{extra}. $\uparrow$: higher is better; per dataset,"
+    r" for graph reconstruction~\cite{Kantz2025graph}. $\uparrow$: higher is better; per dataset,"
     r" the best mean is \textbf{bold}, the runner-up \underline{underlined}."
+)
+K_CAPTION = (
+    r"Mean\,$\pm$\,standard deviation of our agent per model and number of query nodes $k$ over DBpedia,"
+    r" UniProt, and HERO Phenoclinical on the text-to-graph-query benchmark for graph"
+    r" reconstruction~\cite{Kantz2025graph}, with the mean expected and inserted nodes and links,"
+    r" tokens, and tool errors per query. $\uparrow$: higher is better; per $k$ and dataset, the best"
+    r" mean is \textbf{bold}, the runner-up \underline{underlined}."
 )
 ARROW = {m: r"$\uparrow$" if HIGHER_BETTER[m] else r"$\downarrow$" for m in METRICS}
 
 
-def metric_cells(df: pd.DataFrame):
-    """cell(key, metric) -> 'mean ± std', best mean per dataset (index level 0) bold, runner-up underlined."""
-    g = df.groupby(["dataset", "model", "system"])[METRICS]
+def metric_cells(df: pd.DataFrame, keys: list[str], rank_levels: list[int]):
+    """cell(key, metric) -> 'mean ± std'; best mean per `rank_levels` group bold, runner-up underlined."""
+    g = df.groupby(keys)[METRICS]
     mean, std = g.mean(), g.std().fillna(0)
     rank = pd.concat(
         [
-            mean[m].groupby(level=0).rank(ascending=not HIGHER_BETTER[m], method="min")
+            mean[m].groupby(level=rank_levels).rank(ascending=not HIGHER_BETTER[m], method="min")
             for m in METRICS
         ],
         axis=1,
@@ -164,52 +173,48 @@ def metric_cells(df: pd.DataFrame):
     return mean.index, cell
 
 
-def k_table(df: pd.DataFrame, k: int) -> str:
-    """Per query size k: rows dataset/model/system; metrics plus mean expected/inserted nodes and links and tool errors."""
-    df = df[df["system"].isin(AGENT_TABLE_SYSTEMS) & df["n_nodes"].eq(k)]
-    index, cell = metric_cells(df)
-    counts = df.groupby(["dataset", "model", "system"])[list(COUNTS)].mean()
+def agent_k_table(df: pd.DataFrame) -> str:
+    """Agent only, rows k/dataset/model: metrics plus mean expected/inserted nodes and links, tokens, tool errors."""
+    keys = ["n_nodes", "dataset", "model"]
+    df = df[df["system"].eq("agent") & df["n_nodes"].isin(K_TABLE_KS)]
+    index, cell = metric_cells(df, keys, [0, 1])
+    # reindex: token counts are missing in runs from before they were recorded
+    counts = df.reindex(columns=keys + list(COUNTS)).groupby(keys).mean()
     ncol = 3 + len(METRICS) + len(COUNTS)
     lines = [
         r"\begin{table*}[t]",
         r"\centering",
         r"\footnotesize",
-        r"\caption{" + CAPTION.replace("{extra}", f" for queries with $k={k}$ nodes") + "}",
-        rf"\label{{tab:compare_agent_structured_k{k}}}",
+        r"\caption{" + K_CAPTION + "}",
+        r"\label{tab:compare_agent_k}",
         r"\setlength{\tabcolsep}{4pt}",
         r"\resizebox{\textwidth}{!}{%",
         r"\begin{tabular}{@{}lll" + "c" * (len(METRICS) + len(COUNTS)) + "@{}}",
         r"\toprule",
         " & ".join(
-            [LABELS["dataset"], LABELS["model"], LABELS["system"]]
+            ["$k$", LABELS["dataset"], LABELS["model"]]
             + [f"{LABELS[m]} {ARROW[m]}" for m in METRICS]
             + list(COUNTS.values())
         )
         + r" \\",
-        r"\midrule",
     ]
-    first = True
-    for d in DATASETS:
-        rows = [(d, mo, s) for mo in MODELS for s in AGENT_TABLE_SYSTEMS if (d, mo, s) in index]
+    for k in K_TABLE_KS:
+        rows = [(k, d, mo) for d in DATASETS for mo in MODELS if (k, d, mo) in index]
         if not rows:
             continue
-        if not first:
-            lines.append(r"\midrule")
-        first = False
+        lines.append(r"\midrule")
         for i, key in enumerate(rows):
-            _, mo, s = key
-            if i and rows[i - 1][1] != mo:
+            d = key[1]
+            new_d = i == 0 or rows[i - 1][1] != d
+            if i and new_d:
                 lines.append(rf"\cmidrule(l){{2-{ncol}}}")
-            n_mo = sum(r[1] == mo for r in rows)
             cells = [
-                rf"\multirow{{{len(rows)}}}{{*}}{{{d}}}" if i == 0 else "",
-                rf"\multirow{{{n_mo}}}{{*}}{{{mo}}}" if i == 0 or rows[i - 1][1] != mo else "",
-                AGENT_TABLE_SYSTEMS[s],
+                rf"\multirow{{{len(rows)}}}{{*}}{{{k}}}" if i == 0 else "",
+                rf"\multirow{{{sum(r[1] == d for r in rows)}}}{{*}}{{{d}}}" if new_d else "",
+                key[2],
             ]
             cells += [cell(key, m) for m in METRICS]
-            cells += [
-                "--" if pd.isna(v := counts.loc[key, c]) else f"{v:.2f}" for c in COUNTS
-            ]
+            cells += ["--" if pd.isna(v := counts.loc[key, c]) else f"{v:.2f}" for c in COUNTS]
             lines.append(" & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}}", r"\end{table*}", ""]
     return "\n".join(lines)
@@ -221,7 +226,7 @@ def agent_structured_table(df: pd.DataFrame) -> str:
     Best mean per dataset and metric bold, runner-up underlined. Needs \\usepackage{booktabs, multirow, graphicx}.
     """
     df = df[df["system"].isin(AGENT_TABLE_SYSTEMS)]
-    index, cell = metric_cells(df)
+    index, cell = metric_cells(df, ["dataset", "model", "system"], [0])
     arrow = ARROW
 
     n = len(METRICS)
@@ -229,7 +234,7 @@ def agent_structured_table(df: pd.DataFrame) -> str:
         r"\begin{table*}[t]",
         r"\centering",
         r"\footnotesize",
-        r"\caption{" + CAPTION.replace("{extra}", "") + "}",
+        r"\caption{" + CAPTION + "}",
         r"\label{tab:compare_agent_structured}",
         r"\setlength{\tabcolsep}{4pt}",
         r"\resizebox{\textwidth}{!}{%",
@@ -268,8 +273,7 @@ def agent_structured_table(df: pd.DataFrame) -> str:
 def tables(df: pd.DataFrame):
     summary = summarize(df)
     Path("tables/compare_agent_structured.tex").write_text(agent_structured_table(df))
-    for k in sorted(df["n_nodes"].unique()):
-        Path(f"tables/compare_agent_structured_k{k}.tex").write_text(k_table(df, k))
+    Path("tables/compare_agent_k.tex").write_text(agent_k_table(df))
     for dataset in DATASETS:
         write_tex(
             summary.xs(dataset),

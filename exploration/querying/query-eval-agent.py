@@ -97,6 +97,8 @@ def run_eval(query: pd.Series):
             "model": setup.model_id,
             "cfg_name": setup.name,
             "stage": "agent",
+            # summed over all LLM calls, so input tokens count the context once per step
+            **{f"n_{k}": v for k, v in session.agent.usage.items()},
         }
     ]
 

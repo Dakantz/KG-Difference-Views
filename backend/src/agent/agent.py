@@ -12,6 +12,7 @@ calls) followed by the function_call_output of each call.
 """
 
 import json
+from collections import Counter
 import uuid
 from typing import Callable, Iterator
 
@@ -135,6 +136,8 @@ class GraphAgent:
         ]
         # the graph as the model last saw it, to only repeat it when it changed
         self._seen_graph: str | None = None
+        # summed token usage of all responses since the reset
+        self.usage: Counter[str] = Counter()
 
     # --- what the agent edits; overridden by agents of other state (builder/agent.py) ---
     state_name = "query graph"
@@ -229,6 +232,7 @@ class GraphAgent:
                 )
             elif isinstance(event, ResponseDone):
                 output = event.output
+                self.usage.update(event.usage)
         yield from text_chunks(last_text_item, splitter.flush())
 
         for index, item in enumerate(output):

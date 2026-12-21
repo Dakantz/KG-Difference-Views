@@ -164,6 +164,17 @@ def test_missing_call_id_is_assigned(tools):
     assert [m["call_id"] for m in agent.history if m.get("type") == "function_call_output"] == [call_id]
 
 
+
+def test_usage_is_summed(tools):
+    call = function_call("c1", "get_query_graph")
+    llm = ScriptedLLM([[ResponseDone(output=[call], usage={"input_tokens": 10, "output_tokens": 2})],
+                       [ResponseDone(output=[message("m", "ok")], usage={"input_tokens": 15, "output_tokens": 3})]])
+    agent = GraphAgent(llm, tools)
+    run(agent)
+    assert agent.usage == {"input_tokens": 25, "output_tokens": 5}
+    agent.reset()
+    assert not agent.usage
+
 def test_cancel_before_step(tools):
     agent = GraphAgent(ScriptedLLM([]), tools)
     assert run(agent, cancelled=lambda: True) == [{"type": "done", "reason": "cancelled"}]

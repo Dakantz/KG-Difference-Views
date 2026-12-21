@@ -36,6 +36,8 @@ class ReasoningDelta:
 @dataclass
 class ResponseDone:
     output: list[dict] = field(default_factory=list)
+    # token counts of this response, e.g. input_tokens/output_tokens/total_tokens (empty if not reported)
+    usage: dict[str, int] = field(default_factory=dict)
 
 
 LLMEvent = TextDelta | ReasoningDelta | ResponseDone
@@ -126,6 +128,11 @@ class AgentLLMBase:
         raise NotImplementedError
 
 
+def _usage(response: Any) -> dict[str, int]:
+    usage = _dump(response.usage) if getattr(response, "usage", None) else {}
+    return {k: v for k, v in usage.items() if isinstance(v, int)}
+
+
 def _dump(obj: Any) -> dict:
     if hasattr(obj, "model_dump"):
         return obj.model_dump(mode="json", exclude_none=True)
@@ -173,7 +180,9 @@ class AgentLLM(AgentLLMBase):
                 yield from self._respond_stream(messages, tools)
             else:
                 response = self.client.responses.create(**self._request(messages, tools))
-                yield ResponseDone(output=[_dump(item) for item in response.output])
+                yield ResponseDone(
+                    output=[_dump(item) for item in response.output], usage=_usage(response)
+                )
         except LLMError:
             raise
         except Exception as e:
@@ -182,6 +191,7 @@ class AgentLLM(AgentLLMBase):
     def _respond_stream(self, messages: list[dict], tools: list[dict]) -> Iterator[LLMEvent]:
         done_items: dict[int, dict] = {}
         final_output: list[dict] | None = None
+        usage: dict[str, int] = {}
         stream = self.client.responses.create(**self._request(messages, tools), stream=True)
         for event in stream:
             kind = event.type
@@ -196,6 +206,7 @@ class AgentLLM(AgentLLMBase):
                 done_items[event.output_index] = _dump(event.item)
             elif kind == "response.completed":
                 final_output = [_dump(item) for item in event.response.output or []]
+                usage = _usage(event.response)
             elif kind in ("response.failed", "response.incomplete"):
                 error = getattr(event.response, "error", None) or getattr(
                     event.response, "incomplete_details", None
@@ -205,4 +216,4 @@ class AgentLLM(AgentLLMBase):
                 raise LLMError(f"LLM stream error: {event.message}")
         if not final_output:
             final_output = [done_items[i] for i in sorted(done_items)]
-        yield ResponseDone(output=final_output)
+        yield ResponseDone(output=final_output, usage=usage)

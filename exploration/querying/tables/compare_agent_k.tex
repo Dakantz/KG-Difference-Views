@@ -1,13 +1,13 @@
 \begin{table*}[t]
 \centering
 \footnotesize
-\caption{Mean\,$\pm$\,standard deviation of our agent per model and number of query nodes $k$ over DBpedia, UniProt, and HERO Phenoclinical on the text-to-graph-query benchmark for graph reconstruction~\cite{Kantz2025graph}, with the mean expected and inserted nodes and links, tokens, and tool errors per query. $\uparrow$: higher is better; per $k$ and dataset, the best mean is \textbf{bold}, the runner-up \underline{underlined}.}
+\caption{Mean\,$\pm$\,standard deviation of our agent per model and number of query nodes $k$ over DBpedia, UniProt, and HERO Phenoclinical on the text-to-graph-query benchmark for graph reconstruction~\cite{Kantz2025graph}, with the mean tokens and tool errors per query. exp.\ $|N|$/$|E|$: mean number of nodes/links of the expected query graph; ins.\ $|N|$/$|E|$: mean number of nodes/links the agent inserted. $\uparrow$: higher is better; per $k$ and dataset, the best mean is \textbf{bold}, the runner-up \underline{underlined}.}
 \label{tab:compare_agent_k}
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lllccccccccc@{}}
 \toprule
-$k$ & Dataset & \gls{lm} & $F_{1,node}$ $\uparrow$ & $F_{1,rel.}$ $\uparrow$ & \GED $\uparrow$ & Exp.\ nodes & Exp.\ links & Ins.\ nodes & Ins.\ links & Tokens & Tool errors \\
+$k$ & Dataset & \gls{lm} & $F_{1,node}$ $\uparrow$ & $F_{1,rel.}$ $\uparrow$ & \GED $\uparrow$ & exp.\ $|N|$ & exp.\ $|E|$ & ins.\ $|N|$ & ins.\ $|E|$ & Tokens & Tool errors \\
 \midrule
 \multirow{9}{*}{2} & \multirow{3}{*}{DBpedia} & LFM3 1.7B & 0.74\,{\scriptsize$\pm$0.38} & 0.33\,{\scriptsize$\pm$0.47} & 0.56\,{\scriptsize$\pm$0.35} & 2.00 & 1.00 & 1.77 & 0.40 & -- & 1.93 \\
  &  & Qwen3.8 27B & \underline{0.94}\,{\scriptsize$\pm$0.14} & \underline{0.75}\,{\scriptsize$\pm$0.41} & \underline{0.82}\,{\scriptsize$\pm$0.26} & 2.00 & 1.00 & 2.10 & 1.11 & -- & 0.42 \\

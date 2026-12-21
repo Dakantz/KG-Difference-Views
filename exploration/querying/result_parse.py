@@ -127,10 +127,10 @@ AGENT_TABLE_SYSTEMS = {
 
 # Plain means (no ranking) in the per-k table.
 COUNTS = {
-    "exp_nodes": "Exp.\\ nodes",
-    "exp_links": "Exp.\\ links",
-    "ins_nodes": "Ins.\\ nodes",
-    "ins_links": "Ins.\\ links",
+    "exp_nodes": r"exp.\ $|N|$",
+    "exp_links": r"exp.\ $|E|$",
+    "ins_nodes": r"ins.\ $|N|$",
+    "ins_links": r"ins.\ $|E|$",
     "n_total_tokens": "Tokens",
     "n_tool_errors": "Tool errors",
 }
@@ -144,8 +144,10 @@ CAPTION = (
 K_CAPTION = (
     r"Mean\,$\pm$\,standard deviation of our agent per model and number of query nodes $k$ over DBpedia,"
     r" UniProt, and HERO Phenoclinical on the text-to-graph-query benchmark for graph"
-    r" reconstruction~\cite{Kantz2025graph}, with the mean expected and inserted nodes and links,"
-    r" tokens, and tool errors per query. $\uparrow$: higher is better; per $k$ and dataset, the best"
+    r" reconstruction~\cite{Kantz2025graph}, with the mean tokens and tool errors per query."
+    r" exp.\ $|N|$/$|E|$: mean number of nodes/links of the expected query graph;"
+    r" ins.\ $|N|$/$|E|$: mean number of nodes/links the agent inserted."
+    r" $\uparrow$: higher is better; per $k$ and dataset, the best"
     r" mean is \textbf{bold}, the runner-up \underline{underlined}."
 )
 ARROW = {m: r"$\uparrow$" if HIGHER_BETTER[m] else r"$\downarrow$" for m in METRICS}

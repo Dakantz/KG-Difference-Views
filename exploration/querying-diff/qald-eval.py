@@ -16,6 +16,7 @@ from bench_common import (  # first, sets up the path
     agent_config,
     erl_to_graph,
     file_slug,
+    open_manman,
     run_agent,
     run_rows,
 )
@@ -101,7 +102,6 @@ def main():
     parser.add_argument("--workers", type=int, default=1, help="parallel runs, at most the slots of the LLM server")
     args = parser.parse_args()
 
-    from api.config import ManMan
     from eval_config import get_config
     from explorative.llm_query import LLMQuery
 
@@ -113,7 +113,7 @@ def main():
     questions = pd.read_csv(str(QALD_CSV).format(split=args.split))
     if args.n_samples:
         questions = questions.sample(args.n_samples, random_state=42)
-    manman = ManMan(args.dataset, setup)
+    manman = open_manman(args.dataset, setup)
     model = manman.agent_llm.model if args.system == "agent" else setup.model_id
     print("Running", args.system, model)
 

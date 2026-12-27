@@ -13,6 +13,7 @@ from bench_common import (  # first, sets up the path
     RESULTS,
     agent_config,
     file_slug,
+    open_manman,
     graph_ids,
     graph_to_erl,
     load_graph,
@@ -45,7 +46,6 @@ def main():
     parser.add_argument("--workers", type=int, default=1, help="parallel runs, at most the slots of the LLM server")
     args = parser.parse_args()
 
-    from api.config import ManMan
     from eval_config import get_config
 
     setup = get_config(args.dataset)
@@ -56,7 +56,7 @@ def main():
     setup.agent.constraint_tools = False
     if args.n_samples:
         queries = queries.sample(args.n_samples, random_state=42)
-    manman = ManMan(args.dataset, setup)
+    manman = open_manman(args.dataset, setup)
     model = manman.agent_llm.model
     print("Running agent", model, "against", setup.agent.base_url)
     info = {"cfg_name": setup.name, "agent_model": model}

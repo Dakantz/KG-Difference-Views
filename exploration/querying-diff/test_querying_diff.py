@@ -168,6 +168,27 @@ def test_sample_fills_every_condition(full):
     assert len(edits) == 6
 
 
+def test_retries(monkeypatch):
+    import urllib.error
+
+    monkeypatch.setattr(bench_common.time, "sleep", lambda s: None)
+
+    def failing(code, times):
+        errors = [urllib.error.HTTPError("", code, "", {}, None)] * times
+
+        def send():
+            if errors:
+                raise errors.pop()
+            return "ok"
+
+        return bench_common.retried(send, tries=3)
+
+    assert failing(429, 2)() == "ok"
+    for code, times in ((503, 3), (400, 1)):
+        with pytest.raises(urllib.error.HTTPError):
+            failing(code, times)()
+
+
 # --- QALD ---
 
 

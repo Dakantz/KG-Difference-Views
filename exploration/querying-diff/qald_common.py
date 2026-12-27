@@ -7,7 +7,7 @@ import urllib.request
 from collections import Counter
 from dataclasses import dataclass
 
-from bench_common import QUERIES  # first, sets up the path
+from bench_common import QUERIES, retried  # first, sets up the path
 
 from rdflib import URIRef, Variable
 from rdflib.namespace import RDF
@@ -157,7 +157,8 @@ def sparql_json(endpoint: str, query: str, timeout: float) -> dict:
         data=urllib.parse.urlencode({"query": query}).encode(),
         headers={"Accept": "application/sparql-results+json", "Content-Type": "application/x-www-form-urlencoded"},
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    # a timeout is the query's own cost here, but it may as well be the endpoint's load
+    with retried(urllib.request.urlopen, tries=3)(request, timeout=timeout) as response:
         return json.load(response)
 
 

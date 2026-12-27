@@ -11,6 +11,7 @@ import re
 import sys
 import time
 import traceback
+import urllib.error
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -134,6 +135,42 @@ def graph_to_erl(tools, manman) -> EnrichedEntitiesRelations:
         for l in tools.graph.links
     ]
     return EnrichedEntitiesRelations(entities=entities, relations=relations)
+
+
+# --- services ---
+
+
+def retried(send: Callable, tries: int = 5) -> Callable:
+    """``send`` (an urlopen) repeated on rate limits, server errors and lost connections."""
+
+    def with_retries(*args, **kwargs):
+        for attempt in range(tries):
+            try:
+                return send(*args, **kwargs)
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+                code = getattr(e, "code", None)
+                if attempt == tries - 1 or (code is not None and code != 429 and code < 500):
+                    raise
+                print(f"SPARQL request failed ({e}), retrying", flush=True)
+                time.sleep(2**attempt)
+
+    return with_retries
+
+
+def open_manman(config_id: str, setup):
+    """The ManMan of a configuration, checked and with retried SPARQL requests.
+
+    The backend turns failed requests into empty results, so a hiccup of the endpoint would
+    be scored as a mistake of the agent; a stored schema of other data finds nothing at all.
+    """
+    import api.config  # sets a urlopen with a timeout
+    import rdflib.plugins.stores.sparqlconnector as connector
+
+    connector.urlopen = retried(connector.urlopen)
+    manman = api.config.ManMan(config_id, setup)
+    if not manman.guidance_man.schema_index().classes:
+        raise SystemExit(f"No stored schema for {setup.name} ({setup.conn_str}), run ../querying/init-db.py")
+    return manman
 
 
 # --- agent runs ---

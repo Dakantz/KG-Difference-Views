@@ -11,7 +11,7 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from bench_common import QUERIES, agent_config, file_slug  # first, sets up the path
+from bench_common import QUERIES, agent_config, file_slug, open_manman  # first, sets up the path
 
 import pandas as pd
 from tqdm import tqdm
@@ -99,7 +99,6 @@ def main():
     parser.add_argument("--workers", type=int, default=1, help="parallel phrasings, at most the slots of the LLM server")
     args = parser.parse_args()
 
-    from api.config import ManMan
     from eval_config import get_config
     from explorative.llm_query_gen import choose_graph
     from agent.llm import AgentLLM
@@ -107,7 +106,7 @@ def main():
     setup = get_config(args.dataset)
     llm = AgentLLM(agent_config(setup.agent, args.generator_agent or None))
     print("Phrasing with", llm.model)
-    guidance = ManMan(args.dataset, setup).guidance_man
+    guidance = open_manman(args.dataset, setup).guidance_man
 
     outfile = QUERIES / f"diff_queries_{file_slug(setup.name)}.csv"
     samples = list(tqdm(sample(

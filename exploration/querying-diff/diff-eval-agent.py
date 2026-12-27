@@ -13,8 +13,8 @@ from bench_common import (  # first, sets up the path
     RESULTS,
     agent_config,
     file_slug,
+    edit_graph_ids,
     open_manman,
-    graph_ids,
     graph_to_erl,
     load_graph,
     run_agent,
@@ -29,9 +29,8 @@ from diff_ops import score_edit
 
 def evaluate(row: dict, manman, info: dict) -> tuple[dict, list[dict]]:
     start, target = ERL.model_validate_json(row["start_erl"]), ERL.model_validate_json(row["erl"])
-    full = start if len(start.entities) >= len(target.entities) else target
     session = manman.build_agent_session(row["row_id"])
-    load_graph(session, start, graph_ids(full))
+    load_graph(session, start, edit_graph_ids(start, target))
     stats = run_agent(session, row["response"])
     result = graph_to_erl(session.tools, manman)
     scores = score_edit(start, target, result, manman.ontology_manager.to_prefix)

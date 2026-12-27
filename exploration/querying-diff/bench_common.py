@@ -90,6 +90,17 @@ def graph_ids(erl: EnrichedEntitiesRelations) -> dict[str, str]:
     return ids
 
 
+def edit_graph_ids(start: EnrichedEntitiesRelations, target: EnrichedEntitiesRelations) -> dict[str, str]:
+    """Graph ids of the nodes of an edit: start's entities, then the target's new ones in order.
+
+    For an add the target contains the start, for a remove the start the target, so these are
+    the ids of the larger graph; a mixed edit has nodes in neither alone.
+    """
+    known = {e.identifier for e in start.entities}
+    union = list(start.entities) + [e for e in target.entities if e.identifier not in known]
+    return graph_ids(EnrichedEntitiesRelations(entities=union, relations=[]))
+
+
 def erl_to_graph(erl: EnrichedEntitiesRelations, ids: dict[str, str] | None = None) -> QueryGraph:
     ids = ids or graph_ids(erl)
     graph = QueryGraph(subjects=[], links=[])

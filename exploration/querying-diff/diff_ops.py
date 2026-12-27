@@ -6,24 +6,37 @@ or removing one node together with its link:
 - choose_graph() grows a tree one node + link at a time, so the first k nodes and k-1
   links of a (k_query + k_diff)-node graph are the base an ``add`` edit extends.
 - ``remove`` takes k_diff leaves off the same base, one after the other.
+- ``mixed`` does k_diff steps in random order, each adding the next sampled node or removing
+  a leaf of the base, at least one of each (so k_diff >= 2).
 
-The edits of one seed are nested: k_diff=2 is the k_diff=1 edit plus one more step.
+The pure edits of one seed are nested: k_diff=2 is the k_diff=1 edit plus one more step.
+Mixed ones are not, their order of adds and removes is drawn per k_diff.
 """
 
+import itertools
 import json
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import networkx as nx
 import numpy as np
 
-from bench_common import graph_ids
+from bench_common import edit_graph_ids
 from assistant.assistant_model import EnrichedEntitiesRelations as ERL
 from eval_common import edge_match, f1k, graph_from_erl, node_match, score_erl
 
 K_QUERY = [2, 3, 5, 7]
 K_DIFF = [1, 2, 3]
-OPS = ["add", "remove"]
+OPS = ["add", "remove", "mixed"]
+
+
+def feasible(op: str, k_query: int, k_diff: int) -> bool:
+    """Whether a condition can have edits: removals leave a node, mixed edits do both."""
+    return op == "add" or (op == "remove" and k_diff < k_query) or (op == "mixed" and k_diff >= 2)
+
+
+def conditions(ops=OPS) -> list[tuple[str, int, int]]:
+    return [(op, q, d) for q in K_QUERY for d in K_DIFF for op in ops if feasible(op, q, d)]
 
 
 @dataclass
@@ -33,6 +46,12 @@ class Edit:
     target: ERL
     # the added/removed (node identifier, relation) pairs in order
     steps: list[tuple[str, object]]
+    # "add" or "remove" per step, all ``op`` for the pure edits
+    step_ops: list[str] = field(default_factory=list)
+
+    def __post_init__(self):
+        self.step_ops = self.step_ops or [self.op] * len(self.steps)
+        assert len(self.step_ops) == len(self.steps)
 
 
 def prefix(erl: ERL, k: int) -> ERL:
@@ -69,8 +88,78 @@ def remove_edit(full: ERL, k_query: int, k_diff: int, seed: int) -> Edit | None:
     return Edit("remove", start, ERL(entities=entities, relations=relations), steps)
 
 
+def mixed_order(k_query: int, k_diff: int, seed: int) -> list[str]:
+    """Random order of adds and removes, at least one of each; uniform over the orders that can
+    leave a base node (at most k_query - 1 removals)."""
+    orders = [
+        o for o in itertools.product(("add", "remove"), repeat=k_diff)
+        if "add" in o and 0 < o.count("remove") < k_query
+    ]
+    return list(orders[np.random.RandomState([seed, k_query, k_diff]).randint(len(orders))])
+
+
+def mixed_edit(full: ERL, k_query: int, k_diff: int, seed: int) -> Edit | None:
+    """k_diff steps in random order: the adds are the next sampled nodes with their links (as in
+    add_edit), the removes take leaves of the base (as in remove_edit).
+
+    A removed node is never one added by the edit (that would cancel out) nor one a new node
+    hangs on, so start and target are trees and every step can be done in the given order.
+    None if the graph is too small, no leaf is left to remove, or the steps cancel out (the
+    target is isomorphic to the start).
+    """
+    if k_diff < 2 or k_query < 2:
+        return None
+    order = mixed_order(k_query, k_diff, seed)
+    n_add = order.count("add")
+    if len(full.entities) < k_query + n_add:
+        return None
+    start, grown = prefix(full, k_query), prefix(full, k_query + n_add)
+    added = list(zip(grown.entities[k_query:], grown.relations[k_query - 1 :]))
+    new_ids = {e.identifier for e, _ in added}
+    # the nodes the additions hang on
+    anchors = {i for _, r in added for i in (r.entity, r.target)} - new_ids
+    rs = np.random.RandomState([seed, k_query, k_diff, 1])
+    entities, relations, steps = list(start.entities), list(start.relations), []
+    additions = iter(added)
+    for op in order:
+        if op == "add":
+            entity, link = next(additions)
+            entities.append(entity)
+            relations.append(link)
+            steps.append((entity.identifier, link))
+            continue
+        degree = Counter(i for r in relations for i in (r.entity, r.target))
+        leaves = [
+            e for e in entities
+            if degree[e.identifier] == 1 and e.identifier not in new_ids | anchors
+        ]
+        if not leaves:
+            return None
+        leaf = leaves[rs.randint(len(leaves))]
+        link = next(r for r in relations if leaf.identifier in (r.entity, r.target))
+        entities = [e for e in entities if e is not leaf]
+        relations = [r for r in relations if r is not link]
+        steps.append((leaf.identifier, link))
+    # base nodes first, as in the other edits
+    entities = [e for e in entities if e.identifier not in new_ids] + [e for e, _ in added]
+    links = [l for _, l in added]
+    relations = [r for r in relations if not any(r is l for l in links)] + links
+    target = ERL(entities=entities, relations=relations)
+    assert any(e.identifier not in new_ids for e in entities), "no base node left"
+    same = lambda g: graph_from_erl(g, True)
+    if nx.is_isomorphic(same(start), same(target), node_match=node_match, edge_match=edge_match):
+        return None
+    return Edit("mixed", start, target, steps, order)
+
+
 def make_edit(op: str, full: ERL, k_query: int, k_diff: int, seed: int) -> Edit | None:
-    return add_edit(full, k_query, k_diff) if op == "add" else remove_edit(full, k_query, k_diff, seed)
+    if op == "add":
+        return add_edit(full, k_query, k_diff)
+    if op == "remove":
+        return remove_edit(full, k_query, k_diff, seed)
+    if op == "mixed":
+        return mixed_edit(full, k_query, k_diff, seed)
+    raise ValueError(f"unknown edit operation {op}")
 
 
 # --- phrasing ---
@@ -81,10 +170,14 @@ def templated_text(edit: Edit) -> str:
     graph are "the", new ones "a new"."""
     known = {e.identifier for e in edit.start.entities}
     parts = []
-    for node, rel in edit.steps:
+    for (node, rel), op in zip(edit.steps, edit.step_ops):
         name = lambda i: f"the {i}" if i in known else f"a new {i}"
         fact = f"{name(rel.entity)} has a {rel.relation} with {name(rel.target)}"
-        parts.append(fact if edit.op == "add" else f"remove the {node}, where {fact}")
+        if op == "remove":
+            fact = f"remove the {node}, where {fact}"
+        elif edit.op == "mixed":
+            fact = f"extend the query so that {fact}"
+        parts.append(fact)
         known.add(node)
     return ("extend the query so that " if edit.op == "add" else "") + ", and ".join(parts)
 
@@ -95,17 +188,28 @@ def edit_prompt(edit: Edit) -> str:
     def facts(relations):
         return [{"entity": r.entity, "relation": r.relation, "target": r.target} for r in relations]
 
+    if edit.op == "mixed":
+        # one step after the other, each with its own operation
+        change = {
+            "operation": "mixed",
+            "steps": [
+                {"operation": op, "entity": node, "relation": facts([r])[0]}
+                for (node, r), op in zip(edit.steps, edit.step_ops)
+            ],
+        }
+    else:
+        change = {
+            "operation": edit.op,
+            "entities": [node for node, _ in edit.steps],
+            "relations": facts(r for _, r in edit.steps),
+        }
     return json.dumps(
         {
             "current_query": {
                 "entities": [e.identifier for e in edit.start.entities],
                 "relations": facts(edit.start.relations),
             },
-            "change": {
-                "operation": edit.op,
-                "entities": [node for node, _ in edit.steps],
-                "relations": facts(r for _, r in edit.steps),
-            },
+            "change": change,
         },
         ensure_ascii=False,
     )
@@ -127,6 +231,8 @@ GENERATOR_MESSAGES = [
         "- If several entities have the same type, make clear which one is meant by its relations.\n"
         "- Keep the direction of the relations. Do not describe unchanged parts beyond what is needed"
         " to identify the entities.\n"
+        "- A mixed change lists steps, each adding or removing one entity with its relation. Ask for"
+        " all of them in one message, in the given order.\n"
         "- No JSON, identifiers with numbers, explanations or quotes; answer with the message only.",
     },
     {
@@ -139,6 +245,11 @@ GENERATOR_MESSAGES = [
         "content": '{"current_query": {"entities": ["person", "company", "place"], "relations": [{"entity": "company", "relation": "employs", "target": "person"}, {"entity": "person", "relation": "residence", "target": "place"}]}, "change": {"operation": "remove", "entities": ["company"], "relations": [{"entity": "company", "relation": "employs", "target": "person"}]}}',
     },
     _assistant("I don't need the company employing the person anymore, drop it"),
+    {
+        "role": "user",
+        "content": '{"current_query": {"entities": ["person", "company", "place"], "relations": [{"entity": "company", "relation": "employs", "target": "person"}, {"entity": "person", "relation": "residence", "target": "place"}]}, "change": {"operation": "mixed", "steps": [{"operation": "remove", "entity": "place", "relation": {"entity": "person", "relation": "residence", "target": "place"}}, {"operation": "add", "entity": "university", "relation": {"entity": "person", "relation": "alma mater", "target": "university"}}]}}',
+    },
+    _assistant("leave out where the person lives, and add the university the employed person studied at"),
 ]
 
 
@@ -186,8 +297,7 @@ def score_edit(start: ERL, target: ERL, result: ERL, normalize, ged_timeout=20) 
     - preserved: share of the elements to be kept that are still there, untouched
     - noop_*: what leaving the graph as it is would score, a floor for the graph metrics
     """
-    full = start if len(start.entities) >= len(target.entities) else target
-    ids = graph_ids(full)
+    ids = edit_graph_ids(start, target)
     start_shape, target_shape = _shape(start, ids, normalize), _shape(target, ids, normalize)
     result_shape = _shape(result, {e.identifier: e.identifier for e in result.entities}, normalize)
 
@@ -203,7 +313,13 @@ def score_edit(start: ERL, target: ERL, result: ERL, normalize, ged_timeout=20) 
     kept_links = start_shape[1] & target_shape[1]
     still = len(kept_nodes & set(result_shape[0].items())) + (kept_links & result_shape[1]).total()
 
-    size = len(full.entities) + len(full.relations)
+    if any(c[0] == "+node" for c in expected) and any(c[0] == "-node" for c in expected):
+        # a mixed edit: a removed node may be relabelled into an added one, cheaper than both
+        noop_ged = score_erl(target, start, normalize=normalize, ged_timeout=ged_timeout)["normed_ged"]
+    else:
+        # start and target differ by exactly these nodes and links, which is also their distance
+        size = max(len(start.entities), len(target.entities)) + max(len(start.relations), len(target.relations))
+        noop_ged = 1 - expected.total() / size
     cls = lambda erl: [normalize(e.subject.subject_id) for e in erl.entities]
     rel = lambda erl: [normalize(r.link.property_id) for r in erl.relations]
     return {
@@ -221,8 +337,7 @@ def score_edit(start: ERL, target: ERL, result: ERL, normalize, ged_timeout=20) 
         ),
         "preserved": still / (len(kept_nodes) + kept_links.total()),
         "changed": float(start_shape != result_shape),
-        # start and target differ by exactly these nodes and links, which is also their distance
-        "noop_normed_ged": 1 - expected.total() / size,
+        "noop_normed_ged": noop_ged,
         "noop_f1_score": f1k(cls(target), cls(start))[0],
         "noop_f1_score_rel": f1k(rel(target), rel(start))[0] if target.relations else 0.0,
     }

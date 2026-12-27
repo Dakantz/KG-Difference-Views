@@ -26,9 +26,13 @@ import result_parse as base  # changes the working directory
 os.chdir(_cwd)
 from result_parse import DATASET_MAP, DATASETS, LABELS, MODELS, fmt_num, fmt_tokens, slug
 
-K_QUERY, K_DIFF, OPS = [2, 3, 5, 7], [1, 2, 3], ["add", "remove"]
-OP_LABEL = {"add": "Add", "remove": "Remove"}
-OP_COLORS = {"add": "#4477AA", "remove": "#EE6677"}
+K_QUERY, K_DIFF, OPS = [2, 3, 5, 7], [1, 2, 3], ["add", "remove", "mixed"]
+OP_LABEL = {"add": "Add", "remove": "Remove", "mixed": "Mixed"}
+OP_COLORS = {"add": "#4477AA", "remove": "#EE6677", "mixed": "#228833"}
+MIXED_TEXT = (
+    r"Mixed: $k_{diff}$ steps in random order, each adding or removing a node with its link,"
+    r" at least one of each (so $k_{diff}\geq 2$)"
+)
 # Paul Tol "bright", like base.SYSTEM_COLORS
 MODEL_STYLE = [("#4477AA", "o"), ("#EE6677", "s"), ("#228833", "^"), ("#CCBB44", "D"), ("#AA3377", "v")]
 GENERATOR_LABEL = {"llm": "\\gls{lm}", "templated": "Template"}
@@ -44,6 +48,11 @@ QTYPES = {"single": "Single triple", "multi": "Multiple triples", "filter": "Fil
           "superlative": "Superlative", "boolean": "Yes/no"}
 SYSTEM_LABEL = {"constrained": r"Constrained \gls{lm}~\cite{Kantz2025graph}", "agent": "Agent (ours)"}
 UP = r" $\uparrow$"
+
+
+def ops_in(df: pd.DataFrame) -> list[str]:
+    """The edit operations with runs, in the paper's order."""
+    return [op for op in OPS if op in set(df["op"])]
 BOLD = r"the best mean is \textbf{bold}, the runner-up \underline{underlined}"
 
 
@@ -136,7 +145,7 @@ def diff_overall(df: pd.DataFrame, out: Path):
     metrics = ["edit_f1", "exact", "normed_ged"]
     datasets, models = ordered(df["dataset"], DATASETS), ordered(df["model"], MODELS)
     groups = []
-    for title, part in [("Add", df[df["op"] == "add"]), ("Remove", df[df["op"] == "remove"]), ("All", df)]:
+    for title, part in [(OP_LABEL[op], df[df["op"] == op]) for op in ops_in(df)] + [("All", df)]:
         mean = part.groupby(["model", "dataset"])[metrics + ["noop_normed_ged"]].mean()
         std = part.groupby(["model", "dataset"])[metrics].std().fillna(0)
         columns = []
@@ -162,7 +171,9 @@ def diff_overall(df: pd.DataFrame, out: Path):
         out / "diff_overall.tex", "ll" + "c" * n * len(datasets), header, groups,
         r"Incremental query edits: mean\,$\pm$\,standard deviation of our agent per model over all base query sizes"
         rf" $k_{{query}}$ and edit sizes $k_{{diff}}$. {EDIT_TEXT.rsplit(';', 1)[0]}; \textit{{unchanged query}}:"
-        rf" the score of not editing at all, the floor of $\GED$. Per edit and dataset, {BOLD}.",
+        rf" the score of not editing at all, the floor of $\GED$."
+        + (rf" {MIXED_TEXT}." if "mixed" in ops_in(df) else "")
+        + rf" Per edit and dataset, {BOLD}.",
         "tab:diff_overall",
     )
 
@@ -173,7 +184,7 @@ def diff_detail(df: pd.DataFrame, path: Path, where: str, label: str, metrics=("
     models = ordered(df["model"], MODELS)
     mean = df.groupby(["op", "k_query", "k_diff", "model"])[metrics].mean()
     groups = []
-    for op in OPS:
+    for op in ops_in(df):
         for q in K_QUERY:
             present = [m for m in models if any((op, q, d, m) in mean.index for d in K_DIFF)]
             if not present:
@@ -189,7 +200,8 @@ def diff_detail(df: pd.DataFrame, path: Path, where: str, label: str, metrics=("
         path, "lll" + "c" * len(metrics) * len(K_DIFF), header, groups,
         rf"Incremental query edits on {where} by base query size $k_{{query}}$ and number of added or removed nodes"
         rf" with their link $k_{{diff}}$ (at least one node is left, so $k_{{diff}}<k_{{query}}$ for removals)."
-        rf" {EDIT_TEXT.rsplit(';', 1)[0]}. Per row group and column, {BOLD}.",
+        + (rf" {MIXED_TEXT}." if "mixed" in ops_in(df) else "")
+        + rf" {EDIT_TEXT.rsplit(';', 1)[0]}. Per row group and column, {BOLD}.",
         label,
     )
 
@@ -208,7 +220,7 @@ def diff_effort(df: pd.DataFrame, out: Path):
     names = [c for c, _ in columns.values()]
     mean = df.reindex(columns=["op", "k_diff", "model", *names]).groupby(["op", "k_diff", "model"]).mean()
     groups = []
-    for op in OPS:
+    for op in ops_in(df):
         for d in K_DIFF:
             models = [m for m in ordered(df["model"], MODELS) if (op, d, m) in mean.index]
             rows = [["", "", m, *(fmt(mean.loc[(op, d, m), c]) for c, fmt in columns.values())] for m in models]
@@ -220,7 +232,8 @@ def diff_effort(df: pd.DataFrame, out: Path):
         out / "diff_effort.tex", "lll" + "c" * len(columns),
         [" & ".join(["Edit", "$k_{diff}$", LABELS["model"], *columns]) + r" \\"], groups,
         r"Side effects and effort of incremental edits, means over all datasets and base query sizes."
-        rf" {EDIT_TEXT.rsplit('; ', 1)[1]}; Tokens: input and output tokens over all \gls{{lm}} calls of an edit.",
+        rf" {EDIT_TEXT.rsplit('; ', 1)[1]}; Tokens: input and output tokens over all \gls{{lm}} calls of an edit."
+        + (rf" {MIXED_TEXT}." if "mixed" in ops_in(df) else ""),
         "tab:diff_effort",
     )
 
@@ -229,20 +242,22 @@ def diff_generator(df: pd.DataFrame, out: Path):
     phrased_by = ", ".join(sorted({model_name(m) for m in df["generator_model"].dropna() if m}))
     metrics = ["edit_f1", "exact", "normed_ged"]
     mean = df.groupby(["model", "generator", "op"])[metrics].mean()
+    ops = ops_in(df)
     groups = []
     for mo in ordered(df["model"], MODELS):
-        gens = [g for g in GENERATOR_LABEL if any((mo, g, op) in mean.index for op in OPS)]
-        rows = [["", GENERATOR_LABEL[g], *(fmt_num(mean[m].get((mo, g, op), float("nan"))) for op in OPS for m in metrics)]
+        gens = [g for g in GENERATOR_LABEL if any((mo, g, op) in mean.index for op in ops)]
+        rows = [["", GENERATOR_LABEL[g], *(fmt_num(mean[m].get((mo, g, op), float("nan"))) for op in ops for m in metrics)]
                 for g in gens]
         for row, cell in zip(rows, multirow([mo] * len(rows))):
             row[0] = cell
         groups.append(rows)
-    header = spanned([OP_LABEL[o] for o in OPS], 3, 3, 2) + [
-        " & ".join([LABELS["model"], LABELS["generator"]] + [EDIT[m] + UP for m in metrics] * 2) + r" \\"]
+    header = spanned([OP_LABEL[o] for o in ops], len(metrics), 3, 2) + [
+        " & ".join([LABELS["model"], LABELS["generator"]] + [EDIT[m] + UP for m in metrics] * len(ops)) + r" \\"]
     latex_table(
-        out / "diff_generator.tex", "llcccccc", header, groups,
+        out / "diff_generator.tex", "ll" + "c" * len(metrics) * len(ops), header, groups,
         rf"Incremental edits by the origin of the request: phrased by an \gls{{lm}} ({phrased_by}) or by a template."
-        r" Means over all datasets and sizes.", "tab:diff_generator", wide=False,
+        r" Means over all datasets and sizes." + (rf" {MIXED_TEXT}." if "mixed" in ops else ""),
+        "tab:diff_generator", wide=False,
     )
 
 
@@ -390,18 +405,20 @@ def bar_figure(table: pd.DataFrame, colors: dict, ylabel: str, out: Path, name: 
 
 
 def diff_figures(df: pd.DataFrame, out: Path):
-    for op in OPS:
+    for op in ops_in(df):
         part = df[df["op"] == op]
-        for x, ticks in (("k_diff", K_DIFF), ("k_query", K_QUERY)):
+        k_diff = [d for d in K_DIFF if d in set(part["k_diff"])]  # mixed edits have k_diff >= 2
+        for x, ticks in (("k_diff", k_diff), ("k_query", K_QUERY)):
             for metric in ("edit_f1", "exact", "normed_ged"):
                 line_figure(part, x, ticks, metric, out, f"diff_{op}_{metric}_by_{x}", floor=metric == "normed_ged")
         for d in ordered(part["dataset"], DATASETS):
-            line_figure(part[part["dataset"] == d], "k_diff", K_DIFF, "edit_f1", out, f"diff_{op}_edit_f1_by_k_diff_{slug(d)}")
+            line_figure(part[part["dataset"] == d], "k_diff", k_diff, "edit_f1", out, f"diff_{op}_edit_f1_by_k_diff_{slug(d)}")
     for metric in ("edit_f1", "exact"):
         for d in ordered(df["dataset"], DATASETS):
             g = df[df["dataset"] == d].groupby(["model", "op"])[metric]
             index = ordered(df.loc[df["dataset"] == d, "model"], MODELS)
-            shape = lambda s: s.unstack("op").reindex(index=index, columns=OPS).rename(columns=OP_LABEL)
+            ops = ops_in(df[df["dataset"] == d])
+            shape = lambda s: s.unstack("op").reindex(index=index, columns=ops).rename(columns=OP_LABEL)
             bar_figure(shape(g.mean()), {OP_LABEL[o]: c for o, c in OP_COLORS.items()}, f"Mean {EDIT[metric]}", out,
                        f"diff_overall_{metric}_{slug(d)}", shape(1.96 * g.sem()))
 

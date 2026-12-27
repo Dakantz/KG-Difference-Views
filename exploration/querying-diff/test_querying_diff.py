@@ -16,6 +16,7 @@ sys.path[:0] = [str(Path(__file__).parent), str(BACKEND_TESTS)]
 import bench_common
 import diff_ops
 import diffgen
+import networkx as nx
 import pytest
 import qald_common
 from agent.session import AgentSession
@@ -66,6 +67,35 @@ def full(manman):
     )
 
 
+CLASSES = {"Ship": ["homeport", "commander"], "Country": ["capital"], "Person": ["birthPlace"], "City": ["country"]}
+
+
+def random_tree(manman, seed: int, n: int) -> ERL:
+    """A tree grown one node + link at a time, like choose_graph, with repeated classes."""
+    import numpy as np
+
+    subject, link = manman.guidance_man.subject, manman.guidance_man.link
+    rs = np.random.RandomState(seed)
+    names = list(CLASSES)
+    entities, relations, counts = [], [], {}
+    for i in range(n):
+        cls = names[rs.randint(len(names))]
+        counts[cls] = counts.get(cls, 0) + 1
+        identifier = f"{cls.lower()} {counts[cls]}"
+        entities.append(EnrichedEntity(identifier=identifier, type=cls.lower(), subject=subject(cls)))
+        if i:
+            other = entities[rs.randint(i)]
+            prop = CLASSES[cls][rs.randint(len(CLASSES[cls]))]
+            source, target = (identifier, other.identifier) if rs.rand() < 0.5 else (other.identifier, identifier)
+            relations.append(EnrichedRelation(entity=source, relation=prop, target=target, link=link(prop)))
+    return ERL(entities=entities, relations=relations)
+
+
+@pytest.fixture
+def trees(manman):
+    return [random_tree(manman, seed, 10) for seed in range(40)]
+
+
 def as_result(erl: ERL, ids: dict) -> ERL:
     """``erl`` as the agent's graph would come back (identifiers are graph ids)."""
     return ERL(
@@ -74,8 +104,8 @@ def as_result(erl: ERL, ids: dict) -> ERL:
     )
 
 
-def test_edits_are_nested_and_sized(full):
-    for op in diff_ops.OPS:
+def test_pure_edits_are_nested_and_sized(full):
+    for op in ("add", "remove"):
         steps = []
         for k_diff in (1, 2):
             k_query = 2 if op == "add" else 4
@@ -90,6 +120,74 @@ def test_edits_are_nested_and_sized(full):
     assert diff_ops.remove_edit(full, 2, 2, 0) is None
 
 
+def test_mixed_edits(trees):
+    filled = set()
+    for seed, full in enumerate(trees):
+        for k_query in diff_ops.K_QUERY:
+            for k_diff in diff_ops.K_DIFF:
+                edit = diff_ops.make_edit("mixed", full, k_query, k_diff, seed)
+                if k_diff == 1:
+                    assert edit is None
+                if edit is None:
+                    continue
+                filled.add((k_query, k_diff))
+                assert edit == diff_ops.make_edit("mixed", full, k_query, k_diff, seed), "not reproducible"
+                n_add = edit.step_ops.count("add")
+                assert len(edit.steps) == k_diff and 0 < n_add < k_diff
+                assert edit.start == diff_ops.prefix(full, k_query)
+                assert len(edit.target.entities) == k_query + 2 * n_add - k_diff
+                start_ids = [e.identifier for e in edit.start.entities]
+                target_ids = [e.identifier for e in edit.target.entities]
+                for (node, rel), op in zip(edit.steps, edit.step_ops):
+                    if op == "add":
+                        # the next sampled nodes, in order, on nodes that stay
+                        assert node not in start_ids and node in target_ids
+                        assert {rel.entity, rel.target} <= set(target_ids)
+                    else:
+                        assert node in start_ids and node not in target_ids
+                added = [n for (n, _), op in zip(edit.steps, edit.step_ops) if op == "add"]
+                assert added == [e.identifier for e in full.entities[k_query : k_query + n_add]]
+                # both are trees
+                for g in (edit.start, edit.target):
+                    known = {e.identifier for e in g.entities}
+                    graph = nx.Graph([(r.entity, r.target) for r in g.relations])
+                    graph.add_nodes_from(known)
+                    assert nx.is_tree(graph) and set(graph) == known
+                assert set(start_ids) & set(target_ids)
+    # every condition with k_diff >= 2 is reached, k_query = 2 too
+    assert filled == {(q, d) for q in diff_ops.K_QUERY for d in (2, 3)}
+    orders = {tuple(diff_ops.mixed_order(q, 3, s)) for s in range(50) for q in (3, 5)}
+    assert len(orders) == 6
+    assert all(o.count("remove") == 1 for o in (diff_ops.mixed_order(2, 3, s) for s in range(50)))
+
+
+def test_mixed_skips_cancelling_steps(manman):
+    """Removing a node and adding one of the same class at the same place changes nothing."""
+    subject, link = manman.guidance_man.subject, manman.guidance_man.link
+    entity = lambda i, c: EnrichedEntity(identifier=i, type=c.lower(), subject=subject(c))
+    full = ERL(
+        entities=[entity("country", "Country"), entity("ship 1", "Ship"), entity("ship 2", "Ship"), entity("ship 3", "Ship")],
+        relations=[EnrichedRelation(entity=f"ship {i}", relation="homeport", target="country", link=link("homeport")) for i in (1, 2, 3)],
+    )
+    assert all(diff_ops.make_edit("mixed", full, 3, 2, seed) is None for seed in range(20))
+
+
+def test_edit_graph_ids(trees, full):
+    for seed, tree in enumerate(trees + [full]):
+        for op, k_query, k_diff in diff_ops.conditions():
+            edit = diff_ops.make_edit(op, tree, k_query, k_diff, seed)
+            if edit is None:
+                continue
+            ids = bench_common.edit_graph_ids(edit.start, edit.target)
+            if op == "mixed":
+                assert set(ids) == {e.identifier for e in edit.start.entities + edit.target.entities}
+                assert list(ids.values())[: k_query] == list(bench_common.graph_ids(edit.start).values())
+            else:
+                # the ids the add/remove runs were made with
+                larger = edit.start if len(edit.start.entities) >= len(edit.target.entities) else edit.target
+                assert ids == bench_common.graph_ids(larger)
+
+
 def test_templated_text(full):
     assert (
         diff_ops.templated_text(diff_ops.add_edit(full, 2, 2))
@@ -97,15 +195,34 @@ def test_templated_text(full):
     )
     text = diff_ops.templated_text(diff_ops.remove_edit(full, 2, 1, 0))
     assert text.startswith("remove the ") and text.endswith("where the ship 1 has a homeport with the country")
+    edit = diff_ops.mixed_edit(full, 3, 2, 0)
+    texts = {
+        ("remove", "add"): "remove the person, where the ship 1 has a commander with the person, and extend the query"
+        " so that a new ship 2 has a homeport with the country",
+        ("add", "remove"): "extend the query so that a new ship 2 has a homeport with the country, and remove the"
+        " person, where the ship 1 has a commander with the person",
+    }
+    assert diff_ops.templated_text(edit) == texts[tuple(edit.step_ops)]
+    prompt = json.loads(diff_ops.edit_prompt(edit))["change"]
+    assert prompt["operation"] == "mixed" and [s["operation"] for s in prompt["steps"]] == edit.step_ops
+    assert prompt["steps"][edit.step_ops.index("add")] == {
+        "operation": "add", "entity": "ship 2", "relation": {"entity": "ship 2", "relation": "homeport", "target": "country"}}
 
 
-@pytest.mark.parametrize("op,k_query,k_diff", [("add", 2, 1), ("add", 2, 2), ("remove", 4, 2), ("remove", 2, 1)])
-def test_scores_of_target_and_noop(full, manman, op, k_query, k_diff):
+@pytest.mark.parametrize(
+    "op,k_query,k_diff,seed",
+    [("add", 2, 1, 0), ("add", 2, 2, 0), ("remove", 4, 2, 0), ("remove", 2, 1, 0), ("mixed", 3, 2, 0), ("mixed", 3, 3, 0),
+     ("mixed", 2, 2, 0), ("mixed", 5, 3, 1)],
+)
+def test_scores_of_target_and_noop(full, manman, op, k_query, k_diff, seed):
     norm = manman.ontology_manager.to_prefix
-    edit = diff_ops.make_edit(op, full, k_query, k_diff, 0)
-    ids = bench_common.graph_ids(full)
+    tree = full if k_query + k_diff <= 4 else random_tree(manman, seed, 10)
+    edit = diff_ops.make_edit(op, tree, k_query, k_diff, seed)
+    assert edit is not None
+    ids = bench_common.edit_graph_ids(edit.start, edit.target)
     # new nodes get other ids than the target's
-    renamed = {**ids, **({n: f"x_{i}" for i, (n, _) in enumerate(edit.steps)} if op == "add" else {})}
+    added = [n for (n, _), o in zip(edit.steps, edit.step_ops) if o == "add"]
+    renamed = {**ids, **{n: f"x_{i}" for i, n in enumerate(added)}}
     perfect = diff_ops.score_edit(edit.start, edit.target, as_result(edit.target, renamed), norm)
     for metric in ("edit_f1", "exact", "preserved", "normed_ged", "f1_score", "f1_score_rel", "changed"):
         assert perfect[metric] == 1, metric
@@ -160,12 +277,44 @@ def test_agent_run_end_to_end(full, manman, tmp_path):
 
 
 def test_sample_fills_every_condition(full):
-    edits = list(diffgen.sample(lambda seed, k: full, n_examples=1, max_seeds=3))
+    edits = list(diffgen.sample(lambda seed, k: full, n_examples=1, max_seeds=3, ops=["add", "remove"]))
     # 4 nodes: add on 2 (1, 2) and 3 (1), remove from 2 (1) and 3 (1, 2)
     assert {(e.op, q, d) for _, q, d, e in edits} == {
         ("add", 2, 1), ("add", 2, 2), ("add", 3, 1), ("remove", 2, 1), ("remove", 3, 1), ("remove", 3, 2)
     }
     assert len(edits) == 6
+    assert len(diff_ops.conditions()) == 21 + 8
+
+
+def test_ops_are_sampled_independently(trees):
+    """Sampling mixed edits as well leaves the add and remove edits of every seed as they were."""
+    choose = lambda seed, k: trees[seed % len(trees)]
+    key = lambda item: (item[0], item[1], item[2], item[3].op, item[3].start, item[3].target, item[3].steps)
+    pure = [key(i) for i in diffgen.sample(choose, 4, 60, ops=["add", "remove"])]
+    every = [key(i) for i in diffgen.sample(choose, 4, 60)]
+    assert sorted(map(repr, pure)) == sorted(map(repr, [k for k in every if k[3] != "mixed"]))
+    mixed = [k for k in every if k[3] == "mixed"]
+    assert sorted(map(repr, mixed)) == sorted(map(repr, (key(i) for i in diffgen.sample(choose, 4, 60, ops=["mixed"]))))
+    assert len(mixed) == 8 * 4
+
+
+def test_query_file_keeps_existing_rows(full, tmp_path):
+    path = tmp_path / "q.csv"
+    queries = diffgen.QueryFile(path)
+    edit = diff_ops.add_edit(full, 2, 1)
+    rows = [{**r, "generator_model": ""} for r in diffgen.rows_for(0, 2, 1, edit, {"templated": "a, \"b\"", "llm": "c"})]
+    queries.add(rows)
+    before = path.read_text()
+    again = diffgen.QueryFile(path)
+    assert again.known == {r["row_id"] for r in rows}
+    mixed = diff_ops.mixed_edit(full, 3, 2, 0)
+    again.add([{**r, "generator_model": "m"} for r in diffgen.rows_for(0, 3, 2, mixed, {"llm": "d"})])
+    assert path.read_text().startswith(before)
+    import pandas as pd
+
+    table = pd.read_csv(path)
+    assert list(table["row_id"]) == [r["row_id"] for r in rows] + ["mixed-q3-d2-s0-llm"]
+    assert list(table.columns) == diffgen.COLUMNS
 
 
 def test_retries(monkeypatch):

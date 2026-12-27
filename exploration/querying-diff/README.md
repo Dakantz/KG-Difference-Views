@@ -22,13 +22,22 @@ file, and full runs continue from it. Runs resume by `row_id`: delete a results 
 Per seed, one graph is sampled with `choose_graph`. Its first `k_query` (2, 3, 5, 7) nodes are the
 base query, which the agent finds in the editor. The edit then
 
-- `add`s the next `k_diff` (1, 2, 3) sampled nodes with their links, or
-- `remove`s `k_diff` leaves with their links (at least one node is left, so `k_diff < k_query`).
+- `add`s the next `k_diff` (1, 2, 3) sampled nodes with their links,
+- `remove`s `k_diff` leaves with their links (at least one node is left, so `k_diff < k_query`), or
+- does both (`mixed`): `k_diff` (2, 3) steps in a random order (seeded by seed, `k_query`, `k_diff`),
+  at least one of each. The adds are the next sampled nodes, the removes leaves of the base query;
+  a removed node is neither added by the same edit nor one an added node hangs on, and edits whose
+  target is isomorphic to the base (a node replaced by one of the same class at the same place) are
+  skipped. Unlike the pure edits, the mixed ones of a seed are not nested.
 
 Every edit is phrased by a template and by an LLM (`generator_model` in the CSV): agent 3 (Qwen Flash)
 by default. The DBpedia queries in `queries/` were phrased by Qwen3.8 27B, as Flash was not available;
 that model is then also the one evaluated, so check the templated requests separately. 32 edits per condition make 21
-conditions x 32 x 2 = 1344 runs per KG and agent (`--n_examples`).
+add/remove conditions x 32 x 2 = 1344 runs per KG and agent (`--n_examples`), plus 8 mixed conditions x 32 x 2 = 512.
+
+`diffgen.py` extends an existing queries file: its rows stay byte for byte, only missing `row_id`s are
+sampled and phrased (`--ops mixed` for just the mixed edits). The edits of one op do not depend on the
+others sampled, so the add/remove rows of a file made before mixed existed are still those of the code.
 
 Most of the target is already there, so the node/link F1 and GED of the query-generation benchmark
 are high without doing anything. Read them against `noop_*`, the score of the unchanged query, and use

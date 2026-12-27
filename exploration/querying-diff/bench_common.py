@@ -12,6 +12,7 @@ import sys
 import time
 import traceback
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Callable, Iterable
 
@@ -177,6 +178,7 @@ def run_rows(
     run: Callable[[dict], tuple[dict, list[dict] | None]],
     outfile: Path,
     history_file: Path | None = None,
+    workers: int = 1,
 ):
     """Runs ``run(row) -> (result, history)`` per row, appending to ``outfile``.
 
@@ -193,20 +195,28 @@ def run_rows(
         rows = [r for r in rows if r["row_id"] not in done]
         print(f"{outfile} has {len(done)} rows, {len(rows)} left")
     failed = 0
-    for row in tqdm(rows):
+    with ThreadPoolExecutor(workers) as pool:
+        # only this thread writes the files
+        futures = {pool.submit(run, row): row["row_id"] for row in rows}
         try:
-            result, history = run(row)
-        except Exception:
-            traceback.print_exc()
-            failed += 1
-            continue
-        results.append(result)
-        # rewritten as a whole (via a temporary file), later rows can bring new columns
-        tmp = outfile.with_suffix(".tmp")
-        pd.DataFrame(results).to_csv(tmp, index=False)
-        tmp.replace(outfile)
-        if history_file is not None and history is not None:
-            with history_file.open("a") as f:
-                f.write(json.dumps({"row_id": row["row_id"], "history": history}, default=str) + "\n")
+            for future in tqdm(as_completed(futures), total=len(futures)):
+                try:
+                    result, history = future.result()
+                except Exception:
+                    traceback.print_exc()
+                    failed += 1
+                    continue
+                results.append(result)
+                # rewritten as a whole (via a temporary file), later rows can bring new columns
+                tmp = outfile.with_suffix(".tmp")
+                pd.DataFrame(results).to_csv(tmp, index=False)
+                tmp.replace(outfile)
+                if history_file is not None and history is not None:
+                    line = {"row_id": futures[future], "history": history}
+                    with history_file.open("a") as f:
+                        f.write(json.dumps(line, default=str) + "\n")
+        except KeyboardInterrupt:
+            pool.shutdown(cancel_futures=True)
+            raise
     print(f"Done: {len(results)} rows in {outfile}, {failed} failed")
     return failed

@@ -98,6 +98,7 @@ def main():
     parser.add_argument("--max_steps", type=int, default=20)
     parser.add_argument("--timeout", type=float, default=60, help="seconds per SPARQL query")
     parser.add_argument("--n_samples", type=int, default=None, help="random subset, e.g. for a smoke test")
+    parser.add_argument("--workers", type=int, default=1, help="parallel runs, at most the slots of the LLM server")
     args = parser.parse_args()
 
     from api.config import ManMan
@@ -146,6 +147,8 @@ def main():
     run_rows(
         questions.to_dict("records"), evaluate,
         RESULTS / f"qald_results_{name}.csv", RESULTS / f"qald_history_{name}.jsonl",
+        # the local model of the constrained pipeline runs one query at a time
+        args.workers if args.system == "agent" else 1,
     )
 
 

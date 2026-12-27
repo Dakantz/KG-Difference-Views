@@ -111,6 +111,12 @@ def edit_prompt(edit: Edit) -> str:
     )
 
 
+def _assistant(text: str) -> dict:
+    """An earlier answer as Responses API output item (llama.cpp rejects the short form)."""
+    content = [{"type": "output_text", "text": text, "annotations": []}]
+    return {"type": "message", "role": "assistant", "status": "completed", "content": content}
+
+
 GENERATOR_MESSAGES = [
     {
         "role": "system",
@@ -127,12 +133,12 @@ GENERATOR_MESSAGES = [
         "role": "user",
         "content": '{"current_query": {"entities": ["person", "company"], "relations": [{"entity": "company", "relation": "employs", "target": "person"}]}, "change": {"operation": "add", "entities": ["place"], "relations": [{"entity": "person", "relation": "residence", "target": "place"}]}}',
     },
-    {"role": "assistant", "content": "also include the place where the employed person resides"},
+    _assistant("also include the place where the employed person resides"),
     {
         "role": "user",
         "content": '{"current_query": {"entities": ["person", "company", "place"], "relations": [{"entity": "company", "relation": "employs", "target": "person"}, {"entity": "person", "relation": "residence", "target": "place"}]}, "change": {"operation": "remove", "entities": ["company"], "relations": [{"entity": "company", "relation": "employs", "target": "person"}]}}',
     },
-    {"role": "assistant", "content": "I don't need the company employing the person anymore, drop it"},
+    _assistant("I don't need the company employing the person anymore, drop it"),
 ]
 
 

@@ -25,7 +25,9 @@ base query, which the agent finds in the editor. The edit then
 - `add`s the next `k_diff` (1, 2, 3) sampled nodes with their links, or
 - `remove`s `k_diff` leaves with their links (at least one node is left, so `k_diff < k_query`).
 
-Every edit is phrased by a template and by agent 3 (Qwen Flash). 32 edits per condition make 21
+Every edit is phrased by a template and by an LLM (`generator_model` in the CSV): agent 3 (Qwen Flash)
+by default. The DBpedia queries in `queries/` were phrased by Qwen3.8 27B, as Flash was not available;
+that model is then also the one evaluated, so check the templated requests separately. 32 edits per condition make 21
 conditions x 32 x 2 = 1344 runs per KG and agent (`--n_examples`).
 
 Most of the target is already there, so the node/link F1 and GED of the query-generation benchmark

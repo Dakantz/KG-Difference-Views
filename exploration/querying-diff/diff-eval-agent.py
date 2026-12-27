@@ -42,6 +42,7 @@ def main():
     parser.add_argument("--dataset", default="dbpedia")
     parser.add_argument("--agent", type=int, default=None, help="n of the AGENT_LLM_*_n to run, default AGENT_LLM_*")
     parser.add_argument("--n_samples", type=int, default=None, help="random subset, e.g. for a smoke test")
+    parser.add_argument("--workers", type=int, default=1, help="parallel runs, at most the slots of the LLM server")
     args = parser.parse_args()
 
     from api.config import ManMan
@@ -65,6 +66,7 @@ def main():
         lambda row: evaluate(row, manman, info),
         RESULTS / f"diff_results_{name}.csv",
         RESULTS / f"diff_history_{name}.jsonl",
+        args.workers,
     )
 
 

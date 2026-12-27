@@ -9,6 +9,7 @@ Per seed, k_query and k_diff one edit adding and one removing k_diff nodes with 
 import argparse
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from bench_common import QUERIES, agent_config, file_slug  # first, sets up the path
 
@@ -92,9 +93,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dataset", default="dbpedia")
     parser.add_argument("--n_examples", type=int, default=32, help="edits per op, k_query and k_diff")
-    parser.add_argument("--generator_agent", type=int, default=3, help="n of the AGENT_LLM_*_n that phrases the edits")
+    parser.add_argument("--generator_agent", type=int, default=3, help="n of the AGENT_LLM_*_n that phrases the edits, 0 for AGENT_LLM_*")
     parser.add_argument("--temperature", type=float, default=0.3)
     parser.add_argument("--max_seeds", type=int, default=1000)
+    parser.add_argument("--workers", type=int, default=1, help="parallel phrasings, at most the slots of the LLM server")
     args = parser.parse_args()
 
     from api.config import ManMan
@@ -103,26 +105,35 @@ def main():
     from agent.llm import AgentLLM
 
     setup = get_config(args.dataset)
-    llm = AgentLLM(agent_config(setup.agent, args.generator_agent))
+    llm = AgentLLM(agent_config(setup.agent, args.generator_agent or None))
     print("Phrasing with", llm.model)
     guidance = ManMan(args.dataset, setup).guidance_man
 
     outfile = QUERIES / f"diff_queries_{file_slug(setup.name)}.csv"
-    rows, failed = [], 0
-    samples = sample(
+    samples = list(tqdm(sample(
         lambda seed, k: choose_graph(seed=seed, max_nodes=k, guidance_man=guidance),
         args.n_examples, args.max_seeds,
-    )
-    for seed, k_query, k_diff, edit in tqdm(samples):
-        texts = {"templated": diff_ops.templated_text(edit)}
+    ), desc="sampling"))
+
+    def try_phrase(item) -> str | None:
+        seed, k_query, k_diff, edit = item
         try:
-            texts["llm"] = phrase(llm.client, llm.model, edit, args.temperature)
+            return phrase(llm.client, llm.model, edit, args.temperature)
         except Exception as e:
-            failed += 1
             print(f"{edit.op} k_query={k_query} k_diff={k_diff} seed={seed} not phrased: {e}")
-        for row in rows_for(seed, k_query, k_diff, edit, texts):
-            rows.append({**row, "generator_model": llm.model if row["generator"] == "llm" else ""})
-        pd.DataFrame(rows).to_csv(outfile, index=False)
+            return None
+
+    rows, failed = [], 0
+    with ThreadPoolExecutor(args.workers) as pool:
+        for item, text in zip(samples, tqdm(pool.map(try_phrase, samples), total=len(samples), desc="phrasing")):
+            texts = {"templated": diff_ops.templated_text(item[-1])}
+            if text is None:
+                failed += 1
+            else:
+                texts["llm"] = text
+            for row in rows_for(*item, texts):
+                rows.append({**row, "generator_model": llm.model if row["generator"] == "llm" else ""})
+            pd.DataFrame(rows).to_csv(outfile, index=False)
     print(f"{len(rows)} queries in {outfile}, {failed} edits without an LLM phrasing")
 
 

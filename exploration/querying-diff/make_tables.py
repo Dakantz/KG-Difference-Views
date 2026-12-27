@@ -48,8 +48,13 @@ BOLD = r"the best mean is \textbf{bold}, the runner-up \underline{underlined}"
 
 
 def model_name(model: str) -> str:
-    name = re.sub(r"[/_-]", " ", model)
-    return next((v for k, v in base.MODEL_MAP.items() if name.startswith(k)), name)
+    """Display name of a model id; llama.cpp servers report the path of the GGUF file."""
+    for part in (model, model.split("/")[-1]):
+        name = re.sub(r"[/_-]", " ", part).strip()
+        for prefix, display in base.MODEL_MAP.items():
+            if name.startswith(prefix):
+                return display
+    return name
 
 
 def ordered(values, order: list) -> list:
@@ -221,6 +226,7 @@ def diff_effort(df: pd.DataFrame, out: Path):
 
 
 def diff_generator(df: pd.DataFrame, out: Path):
+    phrased_by = ", ".join(sorted({model_name(m) for m in df["generator_model"].dropna() if m}))
     metrics = ["edit_f1", "exact", "normed_ged"]
     mean = df.groupby(["model", "generator", "op"])[metrics].mean()
     groups = []
@@ -235,7 +241,7 @@ def diff_generator(df: pd.DataFrame, out: Path):
         " & ".join([LABELS["model"], LABELS["generator"]] + [EDIT[m] + UP for m in metrics] * 2) + r" \\"]
     latex_table(
         out / "diff_generator.tex", "llcccccc", header, groups,
-        r"Incremental edits by the origin of the request: phrased by an \gls{lm} (Qwen3.8 Flash Next) or by a template."
+        rf"Incremental edits by the origin of the request: phrased by an \gls{{lm}} ({phrased_by}) or by a template."
         r" Means over all datasets and sizes.", "tab:diff_generator", wide=False,
     )
 

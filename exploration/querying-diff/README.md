@@ -57,7 +57,8 @@ base query, which the agent finds in the editor. The edit then
   skipped. Unlike the pure edits, the mixed ones of a seed are not nested.
 
 Every edit is phrased by a template and by an LLM (`generator_model` in the CSV): agent 3 (Qwen Flash)
-by default.
+by default. Add and remove edits are phrased with the few-shot prompt they had before mixed edits existed,
+mixed edits with one that also explains and shows a mixed change (`phrasing.py`).
 The DBpedia queries in `queries/` were phrased by Qwen3.8 27B, as Flash was not available;
 that model is then also the one evaluated, so check the templated requests separately. 32 edits per condition make 21
 add/remove conditions x 32 x 2 = 1344 runs per KG and agent (`--n_examples`), plus 8 mixed conditions x 32 x 2 = 512.

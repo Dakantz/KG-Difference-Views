@@ -60,11 +60,16 @@ def test_edit_prompt(full):
     }
 
 
-def test_generator_prompts(full):
+def test_add_and_remove_keep_the_prompt_without_mixed_edits(full):
     assert sha256(phrasing.PURE_MESSAGES) == PURE_MESSAGES_SHA256
     assert sha256(phrasing.MIXED_MESSAGES) == MIXED_MESSAGES_SHA256
-    for edit in (edits.add_edit(full, 2, 1), edits.mixed_edit(full, 3, 2, 0)):
-        assert phrasing.generator_messages(edit)[:-1] == phrasing.MIXED_MESSAGES
+    for edit in (edits.add_edit(full, 2, 1), edits.remove_edit(full, 3, 1, 0)):
+        messages = phrasing.generator_messages(edit)
+        assert messages[:-1] == phrasing.PURE_MESSAGES
+        assert "mixed" not in json.dumps(messages)
+    mixed = phrasing.generator_messages(edits.mixed_edit(full, 3, 2, 0))
+    assert mixed[:-1] == phrasing.MIXED_MESSAGES
+    assert mixed[-1] == {"role": "user", "content": phrasing.edit_prompt(edits.mixed_edit(full, 3, 2, 0))}
 
 
 class FakeResponses:

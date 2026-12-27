@@ -1,6 +1,8 @@
 """Phrasing of the edits as user requests: by a template and by an LLM (few-shot).
 
-Every edit is phrased with the prompt that also explains and shows a mixed change.
+The pure add/remove edits are phrased with the prompt they had before mixed edits existed,
+the mixed ones with a prompt that also explains and shows a mixed change, so the add/remove
+queries of every KG are phrased alike, whenever they were made.
 """
 
 import json
@@ -151,7 +153,7 @@ MIXED_MESSAGES = few_shot([*SYSTEM_RULES, MIXED_RULE], [ADD_EXAMPLE, REMOVE_EXAM
 
 def generator_messages(edit: Edit) -> list[dict]:
     """The generator's input for an edit: the few-shot prompt of its kind, then the edit."""
-    messages = MIXED_MESSAGES
+    messages = MIXED_MESSAGES if edit.op == "mixed" else PURE_MESSAGES
     return [*messages, {"role": "user", "content": edit_prompt(edit)}]
 
 

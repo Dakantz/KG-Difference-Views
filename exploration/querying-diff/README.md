@@ -14,8 +14,34 @@ benchmark (`../querying`): the KG's QLever endpoint, Postgres initialised by
 | Tables, figures | `make_tables.py` | | `tables/`, `figures/` (tikz), `figures/rendered/` (PNG) |
 
 Submit the slurm scripts from `slurm/` (needs a `slurm/logs/` directory). `--n_samples 5` gives a smoke test; it writes to the same
-file, and full runs continue from it. Runs resume by `row_id`: delete a results file to start over.
-`../copy_to_diff.py` copies tables and figures to the paper. Tests: `../../backend/.venv/bin/python -m pytest`.
+file, and full runs continue from it. Runs resume by `row_id`: delete a results file to start over. A results file
+whose rows are not those of the queries (another `response` or graph under the same `row_id`) is refused.
+`../copy_to_diff.py` copies tables and figures to the paper. Tests (offline, backend fakes):
+`../../backend/.venv/bin/python -m pytest -q`.
+
+An outage is not scored as a wrong answer: SPARQL requests are retried, and after a failure the service is
+probed. If the endpoint or LLM server is down, the run stops (exit status 1) and the remaining rows are left
+for the next start; if the endpoint refused requests of a row (rate limit, gateway error), that row is left out
+and retried by the next start. A failed agent turn or a predicted query that cannot be generated or executed is
+a result, recorded with its error. Rows that raise are reported and left out (retried by the next start).
+
+## Code
+
+| Module | Purpose |
+|---|---|
+| `bench_common.py` | paths, `.env`, `sys.path` (import first), agent selection (`AGENT_LLM_*_n`) |
+| `services.py` | retried SPARQL requests, probes of endpoint and LLM server, `open_manman` |
+| `runs.py` | an agent turn as result columns, the resumable parallel loop over rows |
+| `graphs.py` | ERL <-> editor `QueryGraph`, graph ids |
+| `edits.py` | add/remove/mixed edits of `choose_graph`'s graphs, sampling over seeds |
+| `phrasing.py` | template and LLM phrasing of edits |
+| `edit_queries.py` | `queries/diff_queries_<KG>.csv`: columns, `row_id`, appending, validation |
+| `edit_scoring.py` | `score_edit` (edit F1, exact, kept, no-op floors) |
+| `qald_gold.py`, `qald_scoring.py` | QALD gold queries and answers; executing and scoring predicted graphs |
+| `report_*.py` | tables (`report_diff`, `report_qald`, `report_latex`) and figures of `make_tables.py` |
+
+Shared with `../querying`: `agent_eval.py` (agent turn, history statistics, agent graph as ERL, also used by
+`query-eval-agent.py`) and `eval_common.py` (`score_erl`, `graph_from_erl`, `f1k`, `wait_for_endpoint`).
 
 ## Incremental edits
 
@@ -31,12 +57,14 @@ base query, which the agent finds in the editor. The edit then
   skipped. Unlike the pure edits, the mixed ones of a seed are not nested.
 
 Every edit is phrased by a template and by an LLM (`generator_model` in the CSV): agent 3 (Qwen Flash)
-by default. The DBpedia queries in `queries/` were phrased by Qwen3.8 27B, as Flash was not available;
+by default.
+The DBpedia queries in `queries/` were phrased by Qwen3.8 27B, as Flash was not available;
 that model is then also the one evaluated, so check the templated requests separately. 32 edits per condition make 21
 add/remove conditions x 32 x 2 = 1344 runs per KG and agent (`--n_examples`), plus 8 mixed conditions x 32 x 2 = 512.
 
 `diffgen.py` extends an existing queries file: its rows stay byte for byte, only missing `row_id`s are
-sampled and phrased (`--ops mixed` for just the mixed edits). The edits of one op do not depend on the
+sampled and phrased (`--ops mixed` for just the mixed edits). It exits with status 1 if an edit could not be
+phrased; running it again phrases the missing ones. The edits of one op do not depend on the
 others sampled, so the add/remove rows of a file made before mixed existed are still those of the code.
 
 Most of the target is already there, so the node/link F1 and GED of the query-generation benchmark

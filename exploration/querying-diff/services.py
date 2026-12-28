@@ -8,6 +8,8 @@ the row for the next start. Either way the row is not scored.
 """
 
 import json
+import os
+import random
 import threading
 import time
 import urllib.error
@@ -71,21 +73,78 @@ def is_retryable(error: Exception) -> bool:
     return code is None or code == 429 or code >= 500
 
 
-def retried(send: Callable, tries: int = 5, failures: SparqlFailures | None = None) -> Callable:
-    """``send`` (an urlopen) repeated with exponential backoff on retryable errors; the
-    requests that fail for good are counted in ``failures``."""
+class Throttle:
+    """Shared by all threads: at most ``concurrency`` SPARQL requests at a time, and after a
+    request was refused (rate limit, gateway error), a pause of all of them.
+
+    Public endpoints such as qlever.dev limit the requests per client; backing off per thread
+    alone lets the other threads keep the limit exhausted.
+    """
+
+    def __init__(self, concurrency: int):
+        self._slots = threading.BoundedSemaphore(concurrency)
+        self._lock = threading.Lock()
+        self._paused_until = 0.0
+
+    def pause(self, seconds: float):
+        with self._lock:
+            self._paused_until = max(self._paused_until, time.monotonic() + seconds)
+
+    @contextmanager
+    def slot(self):
+        with self._slots:
+            while (wait := self._paused_until - time.monotonic()) > 0:
+                time.sleep(wait)
+            yield
+
+
+# the throttle of the SPARQL requests, see retried
+SPARQL_THROTTLE = Throttle(int(os.environ.get("ONSET_BENCH_SPARQL_CONCURRENCY", "2")))
+
+# longest wait before a retry, in seconds
+MAX_BACKOFF = 60
+
+
+def backoff(error: Exception, attempt: int) -> float:
+    """Seconds to wait before retry ``attempt`` (from 0): the endpoint's Retry-After if it gives
+    one, else exponential with jitter, so that threads refused together do not retry together."""
+    headers = getattr(error, "headers", None)
+    retry_after = headers.get("Retry-After") if headers else None
+    if retry_after and retry_after.strip().isdigit():
+        return min(float(retry_after), MAX_BACKOFF)
+    return min(2**attempt, MAX_BACKOFF) * random.uniform(1, 1.5)
+
+
+def retried(
+    send: Callable,
+    tries: int = 8,
+    failures: SparqlFailures | None = None,
+    throttle: Throttle | None = SPARQL_THROTTLE,
+) -> Callable:
+    """``send`` (an urlopen) through ``throttle``, repeated with backoff on retryable errors; a
+    refused request pauses all requests of the throttle. The requests that fail for good are
+    counted in ``failures``."""
+
+    def attempt_once(*args, **kwargs):
+        if throttle is None:
+            return send(*args, **kwargs)
+        with throttle.slot():
+            return send(*args, **kwargs)
 
     def with_retries(*args, **kwargs):
         for attempt in range(tries):
             try:
-                return send(*args, **kwargs)
+                return attempt_once(*args, **kwargs)
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
                 if attempt == tries - 1 or not is_retryable(e):
                     if failures is not None:
                         failures.add(e)
                     raise
-                print(f"SPARQL request failed ({e}), retrying", flush=True)
-                time.sleep(2**attempt)
+                wait = backoff(e, attempt)
+                if throttle is not None and is_unavailable(e):
+                    throttle.pause(wait)
+                print(f"SPARQL request failed ({e}), retrying in {wait:.0f} s", flush=True)
+                time.sleep(wait)
 
     return with_retries
 

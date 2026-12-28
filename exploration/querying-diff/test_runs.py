@@ -119,8 +119,9 @@ def test_service_down_stops_the_run(tmp_path):
     rows = [{"row_id": "a"}, {"row_id": "b"}, {"row_id": "c"}]
     with pytest.raises(SystemExit, match="Stopped: LLM server down"):
         run_rows(rows, run, out)
-    # what was done is kept, the rest is left for the next start
-    assert "b" not in out.read_text()
+    # what was done is kept, the rest is left for the next start; rows run in parallel, so
+    # none may be done when b fails
+    assert not out.exists() or "b" not in out.read_text()
 
 
 def test_retries(monkeypatch):
@@ -134,7 +135,9 @@ def test_retries(monkeypatch):
                 raise errors.pop()
             return "ok"
 
-        return services_module.retried(send, tries=3, failures=counter)
+        return services_module.retried(send, tries=3, failures=counter, throttle=throttle)
+
+    throttle = services_module.Throttle(1)
 
     counter = services_module.SparqlFailures()
     assert failing(429, 2)() == "ok"
@@ -144,6 +147,33 @@ def test_retries(monkeypatch):
             failing(code, times)()
     # the 503 is the endpoint's, the 400 the query's
     assert counter.counts() == (2, 1)
+
+
+def test_backoff_and_throttle(monkeypatch):
+    import email.message
+
+    headers = email.message.Message()
+    headers["Retry-After"] = "7"
+    limited = urllib.error.HTTPError("", 429, "", headers, None)
+    assert services_module.backoff(limited, 0) == 7
+    assert 4 <= services_module.backoff(urllib.error.HTTPError("", 503, "", {}, None), 2) <= 6
+    assert services_module.backoff(ConnectionResetError(), 20) <= 1.5 * services_module.MAX_BACKOFF
+
+    # a refused request pauses the other threads' requests too
+    now = [100.0]
+    slept = []
+    monkeypatch.setattr(services_module.time, "monotonic", lambda: now[0])
+
+    def sleep(seconds):
+        slept.append(seconds)
+        now[0] += seconds
+
+    monkeypatch.setattr(services_module.time, "sleep", sleep)
+    throttle = services_module.Throttle(2)
+    throttle.pause(5)
+    with throttle.slot():
+        pass
+    assert slept == [5]
 
 
 def test_unavailable_requests():

@@ -44,8 +44,8 @@
     </div>
 </template>
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, provide, reactive, ref, shallowRef } from 'vue'
-import { FIGURE_MODE } from '@/utils/figure'
+import { computed, nextTick, onBeforeUnmount, provide, reactive, ref, shallowRef, toRef } from 'vue'
+import { FIGURE_MODE, FIGURE_PLOT_LEGEND } from '@/utils/figure'
 import type { QueryGraph } from '@/api/client.ts/Api'
 import QueryBuilder from '@/components/explore/QueryBuilder.vue'
 import ResultsView from '@/components/explore/ResultsView.vue'
@@ -84,6 +84,8 @@ interface FigureLayout {
     fit_padding: number
     max_zoom: number
     colour_blind: boolean
+    /** the legend of the results' projections (dim-reduced plots) */
+    plot_legend: boolean
 }
 
 provide(FIGURE_MODE, true)
@@ -91,8 +93,9 @@ const root = ref<HTMLElement | null>(null)
 const editor_body = ref<HTMLElement | null>(null)
 const layout = reactive<FigureLayout>({
     width: 1400, height: 600, panels: ['editor', 'results'], results_width: 520, history_width: 420, chat_width: 420, zoom: 1,
-    fit: true, fit_padding: 12, max_zoom: 4, colour_blind: false,
+    fit: true, fit_padding: 12, max_zoom: 4, colour_blind: false, plot_legend: true,
 })
+provide(FIGURE_PLOT_LEGEND, toRef(layout, 'plot_legend'))
 const store = ref(null as NodeLinkRepository | null)
 const diff = shallowRef(null as NodeLinkRepositoryDiff | null)
 const history = shallowRef(new QueryHistory())

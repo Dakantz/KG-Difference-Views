@@ -136,11 +136,13 @@ def retried(
             try:
                 return attempt_once(*args, **kwargs)
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
-                if attempt == tries - 1 or not is_retryable(e):
+                # QLever answers a bad query with 500: worth a quick retry, not a long wait
+                server_error = getattr(e, "code", None) == 500
+                if attempt == tries - 1 or not is_retryable(e) or (server_error and attempt >= 2):
                     if failures is not None:
                         failures.add(e)
                     raise
-                wait = backoff(e, attempt)
+                wait = 1.0 if server_error else backoff(e, attempt)
                 if throttle is not None and is_unavailable(e):
                     throttle.pause(wait)
                 print(f"SPARQL request failed ({e}), retrying in {wait:.0f} s", flush=True)

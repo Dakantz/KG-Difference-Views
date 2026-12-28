@@ -145,8 +145,19 @@ def test_retries(monkeypatch):
     for code, times in ((503, 3), (400, 1)):
         with pytest.raises(urllib.error.HTTPError):
             failing(code, times)()
-    # the 503 is the endpoint's, the 400 the query's
     assert counter.counts() == (2, 1)
+
+    # a 500, QLever's answer to a bad query, is tried three times only
+    calls = []
+
+    def bad_query():
+        calls.append(1)
+        raise urllib.error.HTTPError("", 500, "", {}, None)
+
+    with pytest.raises(urllib.error.HTTPError):
+        services_module.retried(bad_query, tries=8, failures=counter, throttle=throttle)()
+    assert len(calls) == 3
+    assert counter.counts() == (3, 1)
 
 
 def test_backoff_and_throttle(monkeypatch):

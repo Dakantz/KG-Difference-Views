@@ -11,6 +11,7 @@ benchmark (`../querying`): the KG's QLever endpoint, Postgres initialised by
 | Edit runs | `diff-eval-agent.py --dataset dbpedia --agent 3` | `slurm_eval_diff.sh` | `results/diff_results_*.csv`, `diff_history_*.jsonl` |
 | QALD questions | `prepare_qald.py` (done) | | `queries/qald9plus_{test,train}.csv` |
 | QALD runs | `qald-eval.py --system agent --agent 3` | `slurm_eval_qald.sh` | `results/qald_results_*.csv`, `qald_history_*.jsonl` |
+| Re-scoring | `rescore-diff.py` (after changes to `edit_scoring.py`; no agent, endpoint or database) | | the `diff_results_*.csv` in place |
 | Tables, figures | `make_tables.py` | | `tables/`, `figures/` (tikz), `figures/rendered/` (PNG) |
 
 Submit the slurm scripts from `slurm/` (needs a `slurm/logs/` directory). `--n_samples 5` gives a smoke test; it writes to the same
@@ -42,10 +43,14 @@ a result, recorded with its error. Rows that raise are reported and left out (re
 - **Edits.** DBpedia: 16 edits per condition (`--n_examples 16`, 928 rows with both phrasings); UniProt: 32 (1856
   rows), see `queries/diff_queries_<KG>.csv`. Mixed edits (k_diff 2-3 only) take adds and removes in a random order
   with at least one of each, so the add/remove split is uneven; seeds whose edit is isomorphic to its start are skipped.
-- **Known backend issues**, seen by the agent as failed tool calls (`n_tool_errors`; runs continue):
-  `restrict_to_instance` in `ontology.py` raises `AttributeError: 'tuple' object has no attribute 'vars'` (around
-  line 212), and `instance_count`/`outgoing_edges_for` send SPARQL that fails with `ParseException: Expected
-  SelectQuery` (about 106 times in the DBpedia edit log).
+- **Backend errors during the runs**, seen by the agent as failed tool calls (`n_tool_errors`; runs
+  continue), fixed in the backend after the runs, so the agent runs did not have the fixes:
+  rdflib's `SPARQLStore` returns an HTTP error of the endpoint as a `(code, message, None)` tuple, which
+  `restrict_to_instance` (via `get_instances`) hit as `AttributeError: 'tuple' object has no attribute 'vars'`;
+  `get_instances` also sent unwrapped class IRIs. And the agent passed IRIs without the closing `>`
+  (`<http://dbpedia.org/ontology/capital`), which `wrap_iri` left as they were, so `add_link`/`add_subject`
+  sent SPARQL that failed with `ParseException: Expected SelectQuery` (66 calls in the DBpedia edit runs).
+  `OntologyManager` now raises `SparqlEndpointError` on endpoint errors, and `wrap_iri` repairs the brackets.
 
 ## Code
 
@@ -94,7 +99,10 @@ Most of the target is already there, so the node/link F1 and GED of the query-ge
 are high without doing anything. Read them against `noop_*`, the score of the unchanged query, and use
 
 - `edit_f1`: F1 of the changes made against the requested ones (a node that is deleted and
-  re-created counts as two changes),
+  re-created counts as two changes). The requested changes are taken up to equivalent node choices,
+  the best match scored: interchangeable start nodes (same class and links, e.g. two equal leaves, so
+  removing either one is the edit) and, where the target removes a node and adds one of its class,
+  keeping the node and changing its links (the same graph with fewer changes),
 - `exact`: the result is isomorphic to the target,
 - `preserved`: share of the elements to be kept that were left untouched.
 

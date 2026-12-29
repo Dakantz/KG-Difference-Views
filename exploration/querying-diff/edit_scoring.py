@@ -6,8 +6,10 @@ Most of the target is already there, so the graph metrics of the query-generatio
 
 from collections import Counter
 from dataclasses import dataclass
+from itertools import combinations, islice, permutations
 
 import networkx as nx
+from networkx.algorithms.isomorphism import MultiDiGraphMatcher
 
 from assistant.assistant_model import EnrichedEntitiesRelations as ERL
 from eval_common import Normalize, edge_match, f1k, graph_from_erl, node_match, score_erl
@@ -28,6 +30,58 @@ def shape(erl: ERL, ids: dict[str, str], normalize: Normalize) -> Shape:
         (ids[r.entity], normalize(r.link.property_id), ids[r.target]) for r in erl.relations
     )
     return Shape(nodes, links)
+
+
+# automorphisms tried per graph; the sampled graphs have at most a few interchangeable leaves
+MAX_AUTOMORPHISMS = 1000
+
+
+def automorphisms(graph: Shape) -> list[dict[str, str]]:
+    """The renamings of the nodes of ``graph`` that keep its classes and links, the identity
+    first: nodes they swap are interchangeable, e.g. two leaves of the same class on the same
+    link, and removing either one is the same edit."""
+    g = nx.MultiDiGraph()
+    g.add_nodes_from((node, {"cls": cls}) for node, cls in graph.nodes.items())
+    for (source, prop, target), n in graph.links.items():
+        g.add_edges_from([(source, target, {"prop": prop})] * n)
+
+    def same_links(a: dict, b: dict) -> bool:
+        return Counter(e["prop"] for e in a.values()) == Counter(e["prop"] for e in b.values())
+
+    matcher = MultiDiGraphMatcher(g, g, node_match=lambda a, b: a["cls"] == b["cls"], edge_match=same_links)
+    identity = {node: node for node in graph.nodes}
+    others = (m for m in matcher.isomorphisms_iter() if m != identity)
+    return [identity, *islice(others, MAX_AUTOMORPHISMS - 1)]
+
+
+def reuses(start: Shape, target: Shape) -> list[dict[str, str]]:
+    """The ways to take nodes the target adds for removed start nodes of the same class, no
+    reuse first: removing a node and adding one of its class, as a mixed edit can ask, reaches
+    the same graph as keeping the node and changing its links, with fewer changes."""
+    removed = [node for node in start.nodes if node not in target.nodes]
+    added = [node for node in target.nodes if node not in start.nodes]
+    mappings = [{}]
+    for cls in sorted({target.nodes[node] for node in added}):
+        new = [node for node in added if target.nodes[node] == cls]
+        old = [node for node in removed if start.nodes[node] == cls]
+        # every one-to-one assignment of some new nodes of the class to old ones
+        options = [
+            dict(zip(chosen, old_nodes))
+            for k in range(min(len(new), len(old)) + 1)
+            for chosen in combinations(new, k)
+            for old_nodes in permutations(old, k)
+        ]
+        mappings = [{**m, **o} for m in mappings for o in options][:MAX_AUTOMORPHISMS]
+    return mappings
+
+
+def renamed(graph: Shape, mapping: dict[str, str]) -> Shape:
+    """``graph`` with the nodes of ``mapping`` renamed (others, e.g. added nodes, kept)."""
+    name = lambda node: mapping.get(node, node)  # noqa: E731
+    return Shape(
+        {name(node): cls for node, cls in graph.nodes.items()},
+        Counter({(name(s), p, name(t)): n for (s, p, t), n in graph.links.items()}),
+    )
 
 
 def edits_between(start: Shape, end: Shape) -> Counter:
@@ -106,8 +160,20 @@ def score_edit(start: ERL, target: ERL, result: ERL, normalize: Normalize, ged_t
         ok = float(not result.relations)
         scores.update(f1_score_rel=ok, precision_rel=ok, recall_rel=ok)
 
+    # the target as reached from any renaming of interchangeable start nodes (removing either of
+    # two equal leaves is the asked edit) and with any removed node reused for an added one of
+    # its class (the same graph with fewer changes); the best match is scored
+    made = edits_between(start_shape, result_shape)
+    candidates = [
+        renamed(renamed(target_shape, reuse), mapping)
+        for reuse in reuses(start_shape, target_shape)
+        for mapping in automorphisms(start_shape)
+    ]
     expected = edits_between(start_shape, target_shape)
-    edit_f1, edit_precision, edit_recall = f1_counts(expected, edits_between(start_shape, result_shape))
+    (edit_f1, edit_precision, edit_recall), target_shape = max(
+        ((f1_counts(edits_between(start_shape, t), made), t) for t in candidates),
+        key=lambda scored: scored[0],
+    )
 
     kept_nodes = set(start_shape.nodes.items()) & set(target_shape.nodes.items())
     kept_links = start_shape.links & target_shape.links

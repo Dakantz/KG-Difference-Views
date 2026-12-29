@@ -1,0 +1,46 @@
+% This file was created with tikzplotlib v0.10.1.post13.
+\begin{tikzpicture}
+
+\definecolor{darkgrey176}{RGB}{176,176,176}
+\definecolor{darkkhaki20418768}{RGB}{204,187,68}
+\definecolor{forestgreen3413651}{RGB}{34,136,51}
+\definecolor{gainsboro221}{RGB}{221,221,221}
+\definecolor{lightcoral238102119}{RGB}{238,102,119}
+\definecolor{steelblue68119170}{RGB}{68,119,170}
+
+\begin{axis}[
+height=0.55\linewidth,
+legend style={font=\footnotesize, draw=none, fill=none, at={(0.5,1.02)}, anchor=south},
+tick align=outside,
+tick pos=left,
+width=\linewidth,
+x grid style={darkgrey176},
+xmin=-0.429, xmax=0.429,
+xtick style={color=black},
+xtick={0},
+xticklabels={Qwen3.8 27B},
+y grid style={gainsboro221},
+ylabel={Mean \(\displaystyle F_1\)},
+ymajorgrids,
+ymin=0, ymax=1.02,
+ytick style={color=black}
+]
+\draw[draw=none,fill=steelblue68119170] (axis cs:-0.39,0) rectangle (axis cs:-0.21,0.195438585511892);
+\addlegendimage{ybar,ybar legend,draw=none,fill=steelblue68119170}
+\addlegendentry{Answers}
+
+\draw[draw=none,fill=lightcoral238102119] (axis cs:-0.19,0) rectangle (axis cs:-0.00999999999999998,0.199786411598849);
+\addlegendimage{ybar,ybar legend,draw=none,fill=lightcoral238102119}
+\addlegendentry{Best variable}
+
+\draw[draw=none,fill=forestgreen3413651] (axis cs:0.01,0) rectangle (axis cs:0.19,0.370206489675516);
+\addlegendimage{ybar,ybar legend,draw=none,fill=forestgreen3413651}
+\addlegendentry{Properties}
+
+\draw[draw=none,fill=darkkhaki20418768] (axis cs:0.21,0) rectangle (axis cs:0.39,0.276190476190476);
+\addlegendimage{ybar,ybar legend,draw=none,fill=darkkhaki20418768}
+\addlegendentry{Entities}
+
+\end{axis}
+
+\end{tikzpicture}

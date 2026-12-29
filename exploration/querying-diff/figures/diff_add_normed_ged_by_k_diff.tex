@@ -1,0 +1,65 @@
+% This file was created with tikzplotlib v0.10.1.post13.
+\begin{tikzpicture}
+
+\definecolor{darkgrey176}{RGB}{176,176,176}
+\definecolor{gainsboro221}{RGB}{221,221,221}
+\definecolor{grey119}{RGB}{119,119,119}
+\definecolor{steelblue68119170}{RGB}{68,119,170}
+
+\begin{axis}[
+height=0.55\linewidth,
+legend style={font=\footnotesize, draw=none, fill=none, at={(0.5,1.02)}, anchor=south},
+tick align=outside,
+tick pos=left,
+width=\linewidth,
+x grid style={darkgrey176},
+xlabel={\(\displaystyle k_{diff}\)},
+xmin=-0.1, xmax=2.1,
+xtick style={color=black},
+xtick={0,1,2},
+xticklabels={1,2,3},
+y grid style={gainsboro221},
+ylabel={Mean \(\displaystyle \GED\)},
+ymajorgrids,
+ymin=0, ymax=1.02,
+ytick style={color=black}
+]
+\path [draw=steelblue68119170, line width=0.52pt]
+(axis cs:0,0.958259629572339)
+--(axis cs:0,0.976424826596492);
+
+\path [draw=steelblue68119170, line width=0.52pt]
+(axis cs:1,0.947691500887027)
+--(axis cs:1,0.968437290091803);
+
+\path [draw=steelblue68119170, line width=0.52pt]
+(axis cs:2,0.92982659023397)
+--(axis cs:2,0.952489053743584);
+
+\addplot [line width=0.52pt, steelblue68119170, mark=-, mark size=2, mark options={solid}, only marks]
+table {%
+0 0.958259629572339
+1 0.947691500887027
+2 0.92982659023397
+};
+\addplot [line width=0.52pt, steelblue68119170, mark=-, mark size=2, mark options={solid}, only marks]
+table {%
+0 0.976424826596492
+1 0.968437290091803
+2 0.952489053743584
+};
+\addplot [grey119, dashed]
+table {%
+0 0.74978354978355
+1 0.610285139696904
+2 0.518022328548644
+};
+\addplot [line width=0.52pt, steelblue68119170, mark=*, mark size=2, mark options={solid}]
+table {%
+0 0.967342228084416
+1 0.958064395489415
+2 0.941157821988777
+};
+\end{axis}
+
+\end{tikzpicture}

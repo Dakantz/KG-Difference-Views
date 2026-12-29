@@ -1,0 +1,15 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Macro $F_1$ of the answers on QALD-9-plus by the form of the gold query (number of questions with gold answers on our endpoint). Superlatives (ORDER BY/LIMIT) cannot be expressed by the query graph. Per column, the best mean is \textbf{bold}, the runner-up \underline{underlined}.}
+\label{tab:qald_types}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+System & \gls{lm} & Single triple (41) & Multiple triples (37) & Filter (14) & Count (8) & Superlative (11) & Yes/no (4) \\
+\midrule
+Agent (ours) & Qwen3.8 27B & 0.24 & 0.27 & 0.00 & 0.12 & 0.00 & 0.50 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

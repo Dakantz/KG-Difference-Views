@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Incremental edits by the origin of the request: phrased by an \gls{lm} (Qwen3.8 27B) or by a template. Means over all datasets and sizes. Mixed: $k_{diff}$ steps in random order, each adding or removing a node with its link, at least one of each (so $k_{diff}\geq 2$).}
+\label{tab:diff_generator}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llccccccccc@{}}
+\toprule
+ &  & \multicolumn{3}{c}{Add} & \multicolumn{3}{c}{Remove} & \multicolumn{3}{c}{Mixed} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8} \cmidrule(lr){9-11}
+\gls{lm} & Query Origin & $F_{1,edit}$ $\uparrow$ & Exact $\uparrow$ & $\GED$ $\uparrow$ & $F_{1,edit}$ $\uparrow$ & Exact $\uparrow$ & $\GED$ $\uparrow$ & $F_{1,edit}$ $\uparrow$ & Exact $\uparrow$ & $\GED$ $\uparrow$ \\
+\midrule
+\multirow{2}{*}{Qwen3.8 27B} & \gls{lm} & 0.86 & 0.66 & 0.93 & 0.98 & 0.94 & 0.97 & 0.90 & 0.71 & 0.92 \\
+ & Template & 0.96 & 0.91 & 0.98 & 1.00 & 0.99 & 0.99 & 0.97 & 0.93 & 0.98 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -72,6 +72,12 @@ def new_axes(ylabel: str):
     return fig, ax
 
 
+def clipped(mean: pd.Series, err: pd.Series) -> list[pd.Series]:
+    """Asymmetric error bars of a [0, 1] metric: the 95% interval cut at 0 and 1."""
+    mean, err = mean.fillna(0), err.fillna(0)
+    return [mean - (mean - err).clip(lower=0), (mean + err).clip(upper=1) - mean]
+
+
 def line_figure(df: pd.DataFrame, x: str, ticks: list, metric: str, out: Path, name: str, floor: bool = False):
     """Mean with 95% interval per model over k_diff or k_query."""
     fig, ax = new_axes(f"Mean {EDIT[metric]}")
@@ -82,7 +88,7 @@ def line_figure(df: pd.DataFrame, x: str, ticks: list, metric: str, out: Path, n
         # the intervals of the models side by side
         offset = (i - (len(models) - 1) / 2) * 0.06
         at = [ticks.index(k) + offset for k in mean.index]
-        ax.errorbar(at, mean, yerr=1.96 * sem, color=color, marker=marker, markersize=4, linewidth=1.3,
+        ax.errorbar(at, mean, yerr=clipped(mean, 1.96 * sem), color=color, marker=marker, markersize=4, linewidth=1.3,
                     capsize=2, label=model)
     if floor:
         noop = df.groupby(x)["noop_normed_ged"].mean()
@@ -101,7 +107,7 @@ def bar_figure(table: pd.DataFrame, colors: dict, ylabel: str, out: Path, name: 
     for j, column in enumerate(table.columns):
         at = [i + (j - (len(table.columns) - 1) / 2) * width for i in range(len(table))]
         ax.bar(at, table[column].fillna(0), width * 0.9, color=colors[column], label=column, ecolor="#333333",
-               capsize=2, yerr=None if errors is None else errors[column].fillna(0))
+               capsize=2, yerr=None if errors is None else clipped(table[column], errors[column]))
     ax.set_xticks(range(len(table)), table.index, rotation=rotate, ha="right" if rotate else "center")
     save(fig, ax, out, name)
 

@@ -25,6 +25,28 @@ for the next start; if the endpoint refused requests of a row (rate limit, gatew
 and retried by the next start. A failed agent turn or a predicted query that cannot be generated or executed is
 a result, recorded with its error. Rows that raise are reported and left out (retried by the next start).
 
+## What was run
+
+- **Model.** Agent and phraser are the same model, `Qwen3.8-27B-Q4_0.gguf` served by llama.cpp (Responses API),
+  instead of the planned Qwen Flash (`agent_model` and `generator_model` in the CSVs). As the phraser is also the
+  agent evaluated, read the LLM-phrased requests against the templated ones.
+- **DBpedia** runs against the public QLever endpoint `https://qlever.dev/api/dbpedia`. Its rate limits are met by
+  one SPARQL throttle shared by all workers (concurrency 2, `Retry-After` or jittered backoff); HTTP 500 is retried
+  3 times. Rate-limited QALD rows are not scored and are re-run by the next start, so a few test questions may stay
+  unscored: the final count is that of `results/qald_results_test_*.csv`. The schema DB was built locally with the
+  same ontology (790 classes, 4812 links), but `dbo:Image` has 0 instances there, unlike in the authors' DB, which
+  biases the comparison with their results.
+- **UniProt** is ontology-only: `core.owl` (release 2024_06, 2835 triples) served by a local QLever, 288 classes and
+  170 links, all instance counts zero.
+- Topics and the LLMQuery examples were skipped when initialising both DBs.
+- **Edits.** DBpedia: 16 edits per condition (`--n_examples 16`, 928 rows with both phrasings); UniProt: 32 (1856
+  rows), see `queries/diff_queries_<KG>.csv`. Mixed edits (k_diff 2-3 only) take adds and removes in a random order
+  with at least one of each, so the add/remove split is uneven; seeds whose edit is isomorphic to its start are skipped.
+- **Known backend issues**, seen by the agent as failed tool calls (`n_tool_errors`; runs continue):
+  `restrict_to_instance` in `ontology.py` raises `AttributeError: 'tuple' object has no attribute 'vars'` (around
+  line 212), and `instance_count`/`outgoing_edges_for` send SPARQL that fails with `ParseException: Expected
+  SelectQuery` (about 106 times in the DBpedia edit log).
+
 ## Code
 
 | Module | Purpose |
@@ -59,9 +81,9 @@ base query, which the agent finds in the editor. The edit then
 Every edit is phrased by a template and by an LLM (`generator_model` in the CSV): agent 3 (Qwen Flash)
 by default. Add and remove edits are phrased with the few-shot prompt they had before mixed edits existed,
 mixed edits with one that also explains and shows a mixed change (`phrasing.py`).
-The DBpedia queries in `queries/` were phrased by Qwen3.8 27B, as Flash was not available;
-that model is then also the one evaluated, so check the templated requests separately. 32 edits per condition make 21
-add/remove conditions x 32 x 2 = 1344 runs per KG and agent (`--n_examples`), plus 8 mixed conditions x 32 x 2 = 512.
+The queries in `queries/` were phrased by another model (see [What was run](#what-was-run)).
+32 edits per condition make 21 add/remove conditions x 32 x 2 = 1344 runs per KG and agent (`--n_examples`),
+plus 8 mixed conditions x 32 x 2 = 512.
 
 `diffgen.py` extends an existing queries file: its rows stay byte for byte, only missing `row_id`s are
 sampled and phrased (`--ops mixed` for just the mixed edits). It exits with status 1 if an edit could not be

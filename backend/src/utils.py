@@ -137,7 +137,17 @@ def to_prefix(iri: str, prefix_map: dict[str, str]) -> str:
     return iri
 
 
+def repair_iri_brackets(s: str) -> str:
+    """``s`` without surrounding whitespace, and with both angle brackets if it had only one
+    (LLMs drop the closing one of a copied ``<http://...>``)."""
+    s = s.strip()
+    if s.startswith("<") != s.endswith(">"):
+        return f"<{s.strip('<>')}>"
+    return s
+
+
 def wrap_iri(s: str) -> str:
+    s = repair_iri_brackets(s)
     if (
         s.startswith("http://") or s.startswith("https://") or ":" not in s
     ) and not s.startswith("<"):

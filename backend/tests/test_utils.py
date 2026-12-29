@@ -66,6 +66,10 @@ def test_few_shot_messages():
         ("https://w3id.org/x", "<https://w3id.org/x>"),
         ("<http://dbpedia.org/ontology/Ship>", "<http://dbpedia.org/ontology/Ship>"),
         ("dbo:Ship", "dbo:Ship"),
+        # an LLM dropped a bracket of a copied IRI
+        ("<http://dbpedia.org/ontology/Ship", "<http://dbpedia.org/ontology/Ship>"),
+        ("http://dbpedia.org/ontology/Ship>", "<http://dbpedia.org/ontology/Ship>"),
+        (" <http://dbpedia.org/ontology/Ship> ", "<http://dbpedia.org/ontology/Ship>"),
     ],
 )
 def test_wrap_iri(value, expected):

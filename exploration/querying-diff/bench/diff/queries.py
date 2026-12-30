@@ -4,6 +4,7 @@ One row per edit and generator (the template or the LLM). Its rows are never rew
 diffgen.py appends the missing ones, and results are matched to them by ``row_id``.
 """
 
+import shutil
 from pathlib import Path
 
 import pandas as pd
@@ -53,29 +54,30 @@ def query_row(sample: Sample, generator: str, text: str, generator_model: str) -
 
 class QueryFile:
     """The queries CSV: rows already in it stay as their original text, new ones are appended
-    (the whole file is rewritten through a temporary one, so it is never half written)."""
+    (to a copy of the file that then replaces it, so it is never half written)."""
 
     def __init__(self, path: Path):
         self.path = path
-        self.head = ""
         self.known: set[str] = set()
-        self.rows: list[dict] = []
         if path.exists():
-            existing = read_queries(path)
-            self.known = set(existing["row_id"])
-            self.head = path.read_text()
-            if self.head and not self.head.endswith("\n"):
-                self.head += "\n"
+            self.known = set(read_queries(path)["row_id"])
 
     def add(self, rows: list[dict]):
         repeated = [r["row_id"] for r in rows if r["row_id"] in self.known]
         if repeated:
             raise ValueError(f"Rows already in {self.path}: {repeated}")
         self.known |= {r["row_id"] for r in rows}
-        self.rows += rows
-        new = pd.DataFrame(self.rows, columns=COLUMNS).to_csv(index=False, header=not self.head)
         tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(self.head + new)
+        has_rows = self.path.exists() and self.path.stat().st_size > 0
+        if has_rows:
+            shutil.copyfile(self.path, tmp)
+            with tmp.open("rb+") as f:
+                f.seek(-1, 2)
+                if f.read(1) != b"\n":
+                    f.write(b"\n")
+        else:
+            tmp.unlink(missing_ok=True)
+        pd.DataFrame(rows, columns=COLUMNS).to_csv(tmp, mode="a", index=False, header=not has_rows)
         tmp.replace(self.path)
 
 

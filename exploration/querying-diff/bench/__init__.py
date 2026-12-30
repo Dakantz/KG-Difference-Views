@@ -4,7 +4,6 @@ Importing the package (any of its modules) loads the agents' settings (.env) and
 puts backend/src and exploration/querying (eval_common, agent_eval) on sys.path.
 """
 
-import csv
 import sys
 from pathlib import Path
 
@@ -20,6 +19,3 @@ RESULTS = HERE / "results"
 for env_file in (HERE / ".env", QUERYING / ".env"):
     dotenv.load_dotenv(env_file)
 sys.path[:0] = [str(HERE), str(QUERYING), str(BACKEND_SRC)]
-
-# the ERLs and agent histories in the CSVs are longer than csv's default field limit
-csv.field_size_limit(sys.maxsize)

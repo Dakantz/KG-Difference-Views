@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 import tikzplotlib  # noqa: E402
 
-from report_common import (  # noqa: E402
+from report.common import (  # noqa: E402
     DATASETS, EDIT, K_DIFF, K_QUERY, LABELS, MODEL_STYLE, MODELS, OP_COLORS, OP_LABEL, QTYPES,
     SYSTEM_LABEL, ops_in, ordered, slug,
 )

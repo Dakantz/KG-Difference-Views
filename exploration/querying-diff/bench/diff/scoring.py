@@ -13,7 +13,7 @@ from networkx.algorithms.isomorphism import MultiDiGraphMatcher
 
 from assistant.assistant_model import EnrichedEntitiesRelations as ERL
 from eval_common import Normalize, edge_match, f1k, graph_from_erl, node_match, score_erl
-from graphs import check_erl, edit_graph_ids
+from bench.graphs import check_erl, edit_graph_ids
 
 
 @dataclass

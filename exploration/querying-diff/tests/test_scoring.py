@@ -1,14 +1,14 @@
-"""Scores of edited graphs (edit_scoring.py)."""
+"""Scores of edited graphs (bench/diff/scoring.py)."""
 
 from collections import Counter
 
 import pytest
 
-import edits
+from bench.diff import edits
 from conftest import as_result, random_tree
-from edit_scoring import f1_counts, score_edit
+from bench.diff.scoring import f1_counts, score_edit
 from assistant.assistant_model import EnrichedEntitiesRelations as ERL
-from graphs import edit_graph_ids, graph_ids
+from bench.graphs import edit_graph_ids, graph_ids
 
 
 @pytest.mark.parametrize(
@@ -89,7 +89,7 @@ def test_reusing_a_removed_node_for_an_added_one_of_its_class(manman):
 
 
 def test_reuses():
-    from edit_scoring import Shape, reuses
+    from bench.diff.scoring import Shape, reuses
 
     start = Shape({"c": "Country", "a": "Ship", "b": "Ship"}, Counter())
     target = Shape({"c": "Country", "x": "Ship", "y": "Person"}, Counter())
@@ -97,7 +97,7 @@ def test_reuses():
 
 
 def test_automorphisms():
-    from edit_scoring import Shape, automorphisms
+    from bench.diff.scoring import Shape, automorphisms
 
     star = Shape({"c": "Country", "a": "Ship", "b": "Ship"}, Counter({("a", "p", "c"): 1, ("b", "p", "c"): 1}))
     assert automorphisms(star) == [{"c": "c", "a": "a", "b": "b"}, {"c": "c", "a": "b", "b": "a"}]

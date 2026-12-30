@@ -9,7 +9,7 @@ import json
 import time
 
 from agent.llm import ThinkTagSplitter
-from edits import Edit
+from bench.diff.edits import Edit
 
 # --- template ---
 

@@ -1,17 +1,17 @@
-"""QALD-9-plus gold data and scoring (qald_gold.py, qald_scoring.py)."""
+"""QALD-9-plus gold data and scoring (bench/qald/gold.py, bench/qald/scoring.py)."""
 
 import dataclasses
 import json
 
 import pytest
 
-import edits
-import qald_gold
-import qald_scoring
+from bench.diff import edits
+from bench.qald import gold as qald_gold
+from bench.qald import scoring as qald_scoring
 from assistant.assistant_model import QueryGraph, SubjectSubQuery
 from conftest import script, services_up, up
-from graphs import erl_to_graph
-from services import ServiceDown, Services
+from bench.graphs import erl_to_graph
+from bench.services import ServiceDown, Services
 
 ENGLAND = "http://dbpedia.org/resource/England"
 
@@ -143,7 +143,7 @@ def test_refused_queries_leave_the_question_unscored(kg, ship_graph, monkeypatch
     had questions scored 0 after three HTTP 429)."""
     import urllib.error
 
-    import services
+    from bench import services
 
     def refused(endpoint, query, timeout):
         error = urllib.error.HTTPError(endpoint, 429, "Too Many Requests", {}, None)

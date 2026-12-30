@@ -13,16 +13,16 @@ import argparse
 from dataclasses import dataclass, field
 from functools import partial
 
-import bench_common  # noqa: F401 (first: sets up the path)
-from bench_common import RESULTS, agent_config, file_slug
+from bench import RESULTS  # first: sets up sys.path for the backend imports
+from bench.common import agent_config, file_slug
 
 from agent.llm import message_text
 from assistant.assistant_model import QueryGraph
-from graphs import erl_to_graph
-from qald_gold import SPLITS, load_questions
-from qald_scoring import QUESTION_PROMPT, score_graph
-from runs import run_agent, run_rows
-from services import Services, open_manman
+from bench.graphs import erl_to_graph
+from bench.qald.gold import SPLITS, load_questions
+from bench.qald.scoring import QUESTION_PROMPT, score_graph
+from bench.runs import run_agent, run_rows
+from bench.services import Services, open_manman
 
 # the question columns a resumed results file must agree on
 QUESTION_COLUMNS = ("response", "sparql")
@@ -74,7 +74,7 @@ def evaluate(
     row: dict, system, manman, info: dict, timeout: float, services: Services
 ) -> tuple[dict, list[dict] | None]:
     """Predicts the graph of a question and scores its answers; not scored if the endpoint
-    failed meanwhile (services.py)."""
+    failed meanwhile (bench/services.py)."""
     with services.watching_sparql():
         prediction = system.predict(row)
         scores = score_graph(row, prediction.graph, prediction.text, manman, timeout, services)

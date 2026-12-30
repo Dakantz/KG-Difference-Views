@@ -10,7 +10,7 @@ from rdflib.namespace import RDF
 from rdflib.paths import Path as PropertyPath
 from rdflib.plugins.sparql import prepareQuery
 
-from bench_common import QUERIES
+from bench import QUERIES
 
 SPLITS = ("test", "train")
 

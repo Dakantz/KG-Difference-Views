@@ -10,16 +10,16 @@ row_id), the chat histories to results/diff_history_<KG>_agent_<model>.jsonl.
 import argparse
 from functools import partial
 
-import bench_common  # noqa: F401 (first: sets up the path)
-from bench_common import RESULTS, agent_config, file_slug
+from bench import RESULTS  # first: sets up sys.path for the backend imports
+from bench.common import agent_config, file_slug
 
 from agent_eval import graph_to_erl
 from assistant.assistant_model import EnrichedEntitiesRelations as ERL
-from edit_queries import load_queries, queries_path
-from edit_scoring import score_edit
-from graphs import edit_graph_ids, load_graph
-from runs import run_agent, run_rows
-from services import Services, open_manman
+from bench.diff.queries import load_queries, queries_path
+from bench.diff.scoring import score_edit
+from bench.graphs import edit_graph_ids, load_graph
+from bench.runs import run_agent, run_rows
+from bench.services import Services, open_manman
 
 # the query columns a resumed results file must agree on
 QUERY_COLUMNS = ("response", "start_erl", "erl")

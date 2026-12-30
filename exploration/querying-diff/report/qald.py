@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from report_common import BOLD, LABELS, MODELS, QTYPES, SYSTEM_LABEL, UP, ordered
-from report_latex import header_row, latex_table, ranked, set_leading
+from report.common import BOLD, LABELS, MODELS, QTYPES, SYSTEM_LABEL, UP, ordered
+from report.latex import header_row, latex_table, ranked, set_leading
 
 ANSWER_COLUMNS = ["precision_endpoint", "recall_endpoint", "f1_endpoint", "best_f1_endpoint"]
 STRUCTURE_COLUMNS = ["class_recall", "f1_property", "f1_entity"]

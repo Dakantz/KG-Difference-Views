@@ -1,20 +1,20 @@
-"""Agent runs, the resumable row loop and the service checks (runs.py, services.py)."""
+"""Agent runs, the resumable row loop and the service checks (bench/runs.py, bench/services.py)."""
 
 import json
 import urllib.error
 
 import pytest
 
-import edits
-import services as services_module
+from bench.diff import edits
+from bench import services as services_module
 from agent.llm import LLMError
 from conftest import script, services_up, up
-from edit_queries import query_row
-from edits import Sample
+from bench.diff.queries import query_row
+from bench.diff.edits import Sample
 from fakes import ResponseDone, ScriptedLLM, dbo, final_answer, function_call
-from phrasing import templated_text
-from runs import run_rows
-from services import EndpointBusy, ServiceDown, Services
+from bench.diff.phrasing import templated_text
+from bench.runs import run_rows
+from bench.services import EndpointBusy, ServiceDown, Services
 
 
 def down():
@@ -196,7 +196,7 @@ def test_unavailable_requests():
 
 
 def test_agent_settings(monkeypatch):
-    from bench_common import agent_config
+    from bench.common import agent_config
     from eval_config import AgentConfig
 
     base = AgentConfig(model="base", base_url="http://base")

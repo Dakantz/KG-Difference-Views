@@ -1,7 +1,7 @@
 """Generates the queries of the incremental-edit benchmark into queries/diff_queries_<KG>.csv.
 
 Per seed, k_query and k_diff one edit adding, one removing and one mixing both, k_diff nodes
-with their links (edits.py), each phrased by a template and by an LLM (phrasing.py), by default
+with their links (bench/diff/edits.py), each phrased by a template and by an LLM (bench/diff/phrasing.py), by default
 the 3rd configured agent model (Qwen Flash).
 
 An existing queries file is extended: its rows stay as they are (byte for byte), only the
@@ -17,15 +17,13 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 
-import bench_common  # noqa: F401 (first: sets up the path)
-from bench_common import agent_config
-
 from tqdm import tqdm
 
-from edit_queries import GENERATORS, QueryFile, queries_path, query_row, sample_row_id
-from edits import OPS, Sample, sample_edits
-from phrasing import phrase, templated_text
-from services import ServiceDown, Services, open_manman
+from bench.common import agent_config  # first bench import: sets up sys.path
+from bench.diff.edits import OPS, Sample, sample_edits
+from bench.diff.queries import GENERATORS, QueryFile, queries_path, query_row, sample_row_id
+from bench.diff.phrasing import phrase, templated_text
+from bench.services import ServiceDown, Services, open_manman
 
 
 def positive_int(text: str) -> int:

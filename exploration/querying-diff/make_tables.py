@@ -8,10 +8,10 @@ What has no runs is skipped. Names, colours and formats are those of querying/re
 import argparse
 from pathlib import Path
 
-from report_common import HERE, load
-from report_figures import diff_figures, qald_figures
-from report_diff import diff_tables
-from report_qald import qald_tables
+from report.common import HERE, load
+from report.figures import diff_figures, qald_figures
+from report.diff import diff_tables
+from report.qald import qald_tables
 
 
 def main():

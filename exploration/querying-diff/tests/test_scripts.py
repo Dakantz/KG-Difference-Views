@@ -8,7 +8,7 @@ import pytest
 
 import agent.llm
 import eval_config
-import edits
+from bench.diff import edits
 from conftest import script
 from eval_config import AgentConfig
 from fakes import ScriptedLLM, final_answer
@@ -75,7 +75,7 @@ def test_diffgen_extends_the_queries_file(diffgen, monkeypatch, tmp_path):
     table = pd.read_csv(path)
     assert (table["op"] == "mixed").sum() == 8 * 2 * 2
     # the file is valid input of the runs
-    from edit_queries import load_queries
+    from bench.diff.queries import load_queries
 
     assert len(load_queries(path)) == len(table)
 
@@ -83,7 +83,7 @@ def test_diffgen_extends_the_queries_file(diffgen, monkeypatch, tmp_path):
 def test_diffgen_failures(diffgen, monkeypatch, tmp_path):
     texts = iter(["   "] * 3 + ["fine"] * 1000)
     diffgen.client.texts = lambda prompt: next(texts)
-    monkeypatch.setattr("phrasing.time.sleep", lambda s: None)
+    monkeypatch.setattr("bench.diff.phrasing.time.sleep", lambda s: None)
     with pytest.raises(SystemExit, match="1 edits are not phrased"):
         run_main(diffgen, monkeypatch, "--n_examples", "1", "--ops", "add", "--generator_agent", "0")
     path = tmp_path / "diff_queries_Test KG.csv"
@@ -104,9 +104,9 @@ def test_diffgen_failures(diffgen, monkeypatch, tmp_path):
 def test_diff_eval_runs_and_resumes(manman, full, monkeypatch, tmp_path):
     module = script("diff-eval-agent")
     queries = tmp_path / "q.csv"
-    from edit_queries import QueryFile, query_row
-    from edits import Sample
-    from phrasing import templated_text
+    from bench.diff.queries import QueryFile, query_row
+    from bench.diff.edits import Sample
+    from bench.diff.phrasing import templated_text
 
     samples = [Sample(0, 2, 1, edits.add_edit(full, 2, 1)), Sample(0, 3, 1, edits.remove_edit(full, 3, 1, 0))]
     QueryFile(queries).add([query_row(s, "templated", templated_text(s.edit), "") for s in samples])
@@ -129,7 +129,7 @@ def test_diff_eval_runs_and_resumes(manman, full, monkeypatch, tmp_path):
 def test_qald_eval_runs(manman, monkeypatch, tmp_path):
     import json
 
-    import qald_scoring
+    from bench.qald import scoring as qald_scoring
 
     module = script("qald-eval")
     onto = manman.ontology_manager.onto

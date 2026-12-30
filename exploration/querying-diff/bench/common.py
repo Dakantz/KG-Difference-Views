@@ -1,32 +1,11 @@
-"""Set-up shared by the scripts of the incremental-edit (diff) and QALD-9-plus benchmarks.
+"""Agent selection (AGENT_LLM_*_n) and file names."""
 
-Import this module before any other of the benchmarks: it loads the agents' settings (.env) and
-puts backend/src and exploration/querying (eval_common, agent_eval) on sys.path.
-"""
-
-import csv
 import os
 import re
-import sys
-from pathlib import Path
 
-import dotenv
+from eval_config import AgentConfig
 
-HERE = Path(__file__).resolve().parent
-QUERYING = HERE.parent / "querying"
-BACKEND_SRC = HERE.parent.parent / "backend" / "src"
-QUERIES = HERE / "queries"
-RESULTS = HERE / "results"
-
-# the AGENT_LLM_*_n of query-eval-agent.py; variables that are already set win
-for env_file in (HERE / ".env", QUERYING / ".env"):
-    dotenv.load_dotenv(env_file)
-sys.path[:0] = [str(HERE), str(QUERYING), str(BACKEND_SRC)]
-
-# the ERLs and agent histories in the CSVs are longer than csv's default field limit
-csv.field_size_limit(sys.maxsize)
-
-from eval_config import AgentConfig  # noqa: E402 (needs the path above)
+from bench import QUERYING
 
 # AgentConfig field -> environment variable, suffixed by _<n> for the n-th agent
 AGENT_VARS = {

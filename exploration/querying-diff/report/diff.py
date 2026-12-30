@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pandas as pd
 
-from report_common import (
+from report.common import (
     BOLD, DATASETS, EDIT, EDIT_F1_TEXT, EXACT_TEXT, GENERATOR_LABEL, K_DIFF, K_QUERY, KEPT_TEXT,
     LABELS, MODELS, OP_LABEL, UP, fmt_num, fmt_tokens, mixed_note, model_name, ops_in, ordered, slug,
 )
-from report_latex import header_row, latex_table, ranked, set_leading, spanned, with_std
+from report.latex import header_row, latex_table, ranked, set_leading, spanned, with_std
 
 OVERALL_METRICS = ["edit_f1", "exact", "normed_ged"]
 METRICS_TEXT = f"{EDIT_F1_TEXT}; {EXACT_TEXT}"

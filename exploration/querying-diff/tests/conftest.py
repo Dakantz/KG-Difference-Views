@@ -11,18 +11,18 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]  # querying-diff, with the scripts and bench/
 BACKEND_TESTS = HERE.parents[1] / "backend" / "tests"
 os.environ["ONSET_CONFIG"] = str(BACKEND_TESTS / "data" / "config.json")
 sys.path[:0] = [str(HERE), str(BACKEND_TESTS)]
 
-import bench_common  # noqa: E402,F401 (sets up the path)
+import bench  # noqa: E402,F401 (sets up the paths)
 from agent.session import AgentSession  # noqa: E402
 from assistant.assistant_model import EnrichedEntitiesRelations as ERL  # noqa: E402
 from assistant.assistant_model import EnrichedEntity, EnrichedRelation  # noqa: E402
 from eval_config import AgentConfig  # noqa: E402
 from fakes import FakeManMan  # noqa: E402
-from services import Services  # noqa: E402
+from bench.services import Services  # noqa: E402
 
 # the properties of the fake ontology's classes, to grow random trees with
 CLASSES = {"Ship": ["homeport", "commander"], "Country": ["capital"], "Person": ["birthPlace"], "City": ["country"]}

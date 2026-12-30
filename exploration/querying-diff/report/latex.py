@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from report_common import fmt_num
+from report.common import fmt_num
 
 Row = list[str]
 

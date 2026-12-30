@@ -11,13 +11,13 @@ benchmark (`../querying`): the KG's QLever endpoint, Postgres initialised by
 | Edit runs | `diff-eval-agent.py --dataset dbpedia --agent 3` | `slurm_eval_diff.sh` | `results/diff_results_*.csv`, `diff_history_*.jsonl` |
 | QALD questions | `prepare_qald.py` (done) | | `queries/qald9plus_{test,train}.csv` |
 | QALD runs | `qald-eval.py --system agent --agent 3` | `slurm_eval_qald.sh` | `results/qald_results_*.csv`, `qald_history_*.jsonl` |
-| Re-scoring | `rescore-diff.py` (after changes to `edit_scoring.py`; no agent, endpoint or database) | | the `diff_results_*.csv` in place |
+| Re-scoring | `rescore-diff.py` (after changes to `bench/diff/scoring.py`; no agent, endpoint or database) | | the `diff_results_*.csv` in place |
 | Tables, figures | `make_tables.py` | | `tables/`, `figures/` (tikz), `figures/rendered/` (PNG) |
 
 Submit the slurm scripts from `slurm/` (needs a `slurm/logs/` directory). `--n_samples 5` gives a smoke test; it writes to the same
 file, and full runs continue from it. Runs resume by `row_id`: delete a results file to start over. A results file
 whose rows are not those of the queries (another `response` or graph under the same `row_id`) is refused.
-`../copy_to_diff.py` copies tables and figures to the paper. Tests (offline, backend fakes):
+`../copy_to_diff.py` copies tables and figures to the paper. Tests (offline, backend fakes, in `tests/`):
 `../../backend/.venv/bin/python -m pytest -q`.
 
 An outage is not scored as a wrong answer: SPARQL requests are retried, and after a failure the service is
@@ -54,18 +54,23 @@ a result, recorded with its error. Rows that raise are reported and left out (re
 
 ## Code
 
+The entry points (the scripts above, run from this directory) stay at the top level; the
+code they share is in packages:
+
 | Module | Purpose |
 |---|---|
-| `bench_common.py` | paths, `.env`, `sys.path` (import first), agent selection (`AGENT_LLM_*_n`) |
-| `services.py` | retried SPARQL requests, probes of endpoint and LLM server, `open_manman` |
-| `runs.py` | an agent turn as result columns, the resumable parallel loop over rows |
-| `graphs.py` | ERL <-> editor `QueryGraph`, graph ids |
-| `edits.py` | add/remove/mixed edits of `choose_graph`'s graphs, sampling over seeds |
-| `phrasing.py` | template and LLM phrasing of edits |
-| `edit_queries.py` | `queries/diff_queries_<KG>.csv`: columns, `row_id`, appending, validation |
-| `edit_scoring.py` | `score_edit` (edit F1, exact, kept, no-op floors) |
-| `qald_gold.py`, `qald_scoring.py` | QALD gold queries and answers; executing and scoring predicted graphs |
-| `report_*.py` | tables (`report_diff`, `report_qald`, `report_latex`) and figures of `make_tables.py` |
+| `bench/__init__.py` | paths, `.env`, `sys.path` (set up by importing anything from `bench`) |
+| `bench/common.py` | agent selection (`AGENT_LLM_*_n`), file names |
+| `bench/services.py` | retried SPARQL requests, probes of endpoint and LLM server, `open_manman` |
+| `bench/runs.py` | an agent turn as result columns, the resumable parallel loop over rows |
+| `bench/graphs.py` | ERL <-> editor `QueryGraph`, graph ids |
+| `bench/diff/edits.py` | add/remove/mixed edits of `choose_graph`'s graphs, sampling over seeds |
+| `bench/diff/phrasing.py` | template and LLM phrasing of edits |
+| `bench/diff/queries.py` | `queries/diff_queries_<KG>.csv`: columns, `row_id`, appending, validation |
+| `bench/diff/scoring.py` | `score_edit` (edit F1, exact, kept, no-op floors) |
+| `bench/qald/gold.py`, `bench/qald/scoring.py` | QALD gold queries and answers; executing and scoring predicted graphs |
+| `report/` | tables (`diff`, `qald`, `latex`) and figures (`figures`) of `make_tables.py` |
+| `tests/` | offline tests (`conftest.py`: fakes of `backend/tests`, fixtures) |
 
 Shared with `../querying`: `agent_eval.py` (agent turn, history statistics, agent graph as ERL, also used by
 `query-eval-agent.py`) and `eval_common.py` (`score_erl`, `graph_from_erl`, `f1k`, `wait_for_endpoint`).
@@ -85,7 +90,7 @@ base query, which the agent finds in the editor. The edit then
 
 Every edit is phrased by a template and by an LLM (`generator_model` in the CSV): agent 3 (Qwen Flash)
 by default. Add and remove edits are phrased with the few-shot prompt they had before mixed edits existed,
-mixed edits with one that also explains and shows a mixed change (`phrasing.py`).
+mixed edits with one that also explains and shows a mixed change (`bench/diff/phrasing.py`).
 The queries in `queries/` were phrased by another model (see [What was run](#what-was-run)).
 32 edits per condition make 21 add/remove conditions x 32 x 2 = 1344 runs per KG and agent (`--n_examples`),
 plus 8 mixed conditions x 32 x 2 = 512.

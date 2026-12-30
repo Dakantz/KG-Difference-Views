@@ -1,16 +1,16 @@
-"""Edit sampling (edits.py), graph ids (graphs.py) and the queries file (edit_queries.py)."""
+"""Edit sampling (bench/diff/edits.py), graph ids (bench/graphs.py) and the queries file (bench/diff/queries.py)."""
 
 import networkx as nx
 import pandas as pd
 import pytest
 
-import edit_queries
-import edits
+from bench.diff import queries as edit_queries
+from bench.diff import edits
 from assistant.assistant_model import EnrichedEntitiesRelations as ERL
 from conftest import entity, relation
-from edits import Sample
-from graphs import check_erl, edit_graph_ids, graph_ids
-from phrasing import templated_text
+from bench.diff.edits import Sample
+from bench.graphs import check_erl, edit_graph_ids, graph_ids
+from bench.diff.phrasing import templated_text
 
 UNIPROT_QUERIES = edit_queries.QUERIES / "diff_queries_UniProt.csv"
 
@@ -214,7 +214,7 @@ def test_invalid_query_rows_are_rejected(full, tmp_path, change, problem):
 
 
 def test_stored_uniprot_queries_are_regenerated():
-    """The UniProt queries (sampled from the real KG) come out of edits.py and the template as
+    """The UniProt queries (sampled from the real KG) come out of bench/diff/edits.py and the template as
     they are stored: per seed, the largest stored add target is a prefix of the sampled graph,
     which gives every edit of that seed that needs no more nodes."""
     queries = edit_queries.load_queries(UNIPROT_QUERIES)

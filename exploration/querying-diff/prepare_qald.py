@@ -9,12 +9,10 @@ import dataclasses
 import json
 from pathlib import Path
 
-import bench_common  # noqa: F401 (first: sets up the path)
-from bench_common import HERE
-
 import pandas as pd
 
-from qald_gold import QUESTION_COLUMNS, SPLITS, answer_set, gold_structure, questions_path, standard_sparql
+from bench import HERE
+from bench.qald.gold import QUESTION_COLUMNS, SPLITS, answer_set, gold_structure, questions_path, standard_sparql
 
 
 def english(question: dict) -> str:

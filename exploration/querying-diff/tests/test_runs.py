@@ -1,20 +1,20 @@
-"""Agent runs, the resumable row loop and the service checks (runs.py, services.py)."""
+"""Agent runs, the resumable row loop and the service checks (bench/runs.py, bench/services.py)."""
 
 import json
 import urllib.error
 
 import pytest
 
-import edits
-import services as services_module
+from bench.diff import edits
+from bench import services as services_module
 from agent.llm import LLMError
 from conftest import script, services_up, up
-from edit_queries import query_row
-from edits import Sample
+from bench.diff.queries import query_row
+from bench.diff.edits import Sample
 from fakes import ResponseDone, ScriptedLLM, dbo, final_answer, function_call
-from phrasing import templated_text
-from runs import run_rows
-from services import EndpointBusy, ServiceDown, Services
+from bench.diff.phrasing import templated_text
+from bench.runs import run_rows
+from bench.services import EndpointBusy, ServiceDown, Services
 
 
 def down():
@@ -135,17 +135,19 @@ def test_retries(monkeypatch):
                 raise errors.pop()
             return "ok"
 
-        return services_module.retried(send, tries=3, failures=counter, throttle=throttle)
+        return services_module.retried(send, tries=3, busy_tries=4, failures=counter, throttle=throttle)
 
     throttle = services_module.Throttle(1)
 
     counter = services_module.SparqlFailures()
     assert failing(429, 2)() == "ok"
     assert counter.counts() == (0, 0)
-    for code, times in ((503, 3), (400, 1)):
+    # a refused request gets busy_tries, another server error tries
+    assert failing(503, 3)() == "ok"
+    for code, times in ((503, 4), (502, 4), (504, 4), (501, 3), (400, 1)):
         with pytest.raises(urllib.error.HTTPError):
             failing(code, times)()
-    assert counter.counts() == (2, 1)
+    assert counter.counts() == (5, 3)
 
     # a 500, QLever's answer to a bad query, is tried three times only
     calls = []
@@ -157,7 +159,7 @@ def test_retries(monkeypatch):
     with pytest.raises(urllib.error.HTTPError):
         services_module.retried(bad_query, tries=8, failures=counter, throttle=throttle)()
     assert len(calls) == 3
-    assert counter.counts() == (3, 1)
+    assert counter.counts() == (6, 3)
 
 
 def test_backoff_and_throttle(monkeypatch):
@@ -196,7 +198,7 @@ def test_unavailable_requests():
 
 
 def test_agent_settings(monkeypatch):
-    from bench_common import agent_config
+    from bench.common import agent_config
     from eval_config import AgentConfig
 
     base = AgentConfig(model="base", base_url="http://base")

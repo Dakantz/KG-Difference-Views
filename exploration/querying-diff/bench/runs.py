@@ -10,7 +10,7 @@ import pandas as pd
 from tqdm import tqdm
 
 from agent_eval import history_stats, run_turn
-from services import EndpointBusy, ServiceDown, Services
+from bench.services import EndpointBusy, ServiceDown, Services
 
 # the columns of agent_eval.history_stats the benchmarks keep
 HISTORY_COLUMNS = ("n_llm_turns", "n_tool_calls", "tool_call_counts")

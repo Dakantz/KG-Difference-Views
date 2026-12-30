@@ -9,9 +9,10 @@ from pathlib import Path
 import pandas as pd
 
 from assistant.assistant_model import EnrichedEntitiesRelations as ERL
-from bench_common import QUERIES, file_slug
-from edits import OPS, Sample, feasible
-from graphs import check_erl
+from bench import QUERIES
+from bench.common import file_slug
+from bench.diff.edits import OPS, Sample, feasible
+from bench.graphs import check_erl
 
 COLUMNS = [
     "row_id", "generator", "response", "op", "k_query", "k_diff", "seed", "n_nodes",

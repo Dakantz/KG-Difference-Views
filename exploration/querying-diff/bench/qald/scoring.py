@@ -6,9 +6,9 @@ from collections import Counter
 
 from assistant.assistant_model import AssistantSubQueryType, QueryGraph, SubjectSubQuery
 from assistant.sparql_gen import SparqlOptions, is_aggregated
-from edit_scoring import f1_counts
-from qald_gold import RDFS_LABEL, RESOURCE, answer_set, bindings, norm_value
-from services import Services, sparql_json
+from bench.diff.scoring import f1_counts
+from bench.qald.gold import RDFS_LABEL, RESOURCE, answer_set, bindings, norm_value
+from bench.services import Services, sparql_json
 
 # rows fetched per output of a predicted graph
 MAX_ROWS = 100_000

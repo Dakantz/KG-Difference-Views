@@ -1,4 +1,4 @@
-"""Re-scores the incremental-edit runs in results/ with the current edit_scoring.py.
+"""Re-scores the incremental-edit runs in results/ with the current bench/diff/scoring.py.
 
 The agent is not run again: every row keeps its graph (predicted_erl), and only the score
 columns of score_edit are replaced. Needs neither the endpoint nor the schema database.
@@ -13,12 +13,11 @@ from pathlib import Path
 
 import pandas as pd
 
-import bench_common  # noqa: F401 (first: sets up the path)
-from bench_common import RESULTS
+from bench import RESULTS  # first: sets up sys.path for the backend imports
 
 from assistant.assistant_model import EnrichedEntitiesRelations as ERL
-from edit_scoring import score_edit
-from runs import write_results
+from bench.diff.scoring import score_edit
+from bench.runs import write_results
 
 
 def normalizer(cfg_name: str):

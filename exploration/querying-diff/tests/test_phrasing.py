@@ -1,4 +1,4 @@
-"""Phrasing of the edits (phrasing.py): template, generator prompt, LLM calls."""
+"""Phrasing of the edits (bench/diff/phrasing.py): template, generator prompt, LLM calls."""
 
 import hashlib
 import json
@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-import edits
-import phrasing
+from bench.diff import edits
+from bench.diff import phrasing
 
 # sha256 of the json.dumps(..., sort_keys=True) of the generator messages of commit d7f0836
 # (before mixed edits; the UniProt add/remove queries were phrased with it) and of f38ca5b

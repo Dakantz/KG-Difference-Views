@@ -10,15 +10,15 @@ from pathlib import Path
 
 import pandas as pd
 
-HERE = Path(__file__).resolve().parent
-sys.path.append(str(HERE.parent / "querying"))
+HERE = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(HERE.parent / "querying")]
 _cwd = os.getcwd()
 import result_parse as base  # noqa: E402 (changes the working directory)
 
 os.chdir(_cwd)
 from result_parse import DATASET_MAP, DATASETS, LABELS, MODELS, fmt_num, fmt_tokens, slug  # noqa: E402,F401
 
-# as in edits.py, which needs the backend
+# as in bench/diff/edits.py, which needs the backend
 K_QUERY, K_DIFF, OPS = [2, 3, 5, 7], [1, 2, 3], ["add", "remove", "mixed"]
 OP_LABEL = {"add": "Add", "remove": "Remove", "mixed": "Mixed"}
 OP_COLORS = {"add": "#4477AA", "remove": "#EE6677", "mixed": "#228833"}

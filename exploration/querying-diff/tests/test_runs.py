@@ -135,17 +135,19 @@ def test_retries(monkeypatch):
                 raise errors.pop()
             return "ok"
 
-        return services_module.retried(send, tries=3, failures=counter, throttle=throttle)
+        return services_module.retried(send, tries=3, busy_tries=4, failures=counter, throttle=throttle)
 
     throttle = services_module.Throttle(1)
 
     counter = services_module.SparqlFailures()
     assert failing(429, 2)() == "ok"
     assert counter.counts() == (0, 0)
-    for code, times in ((503, 3), (400, 1)):
+    # a refused request gets busy_tries, another server error tries
+    assert failing(503, 3)() == "ok"
+    for code, times in ((503, 4), (502, 4), (504, 4), (501, 3), (400, 1)):
         with pytest.raises(urllib.error.HTTPError):
             failing(code, times)()
-    assert counter.counts() == (2, 1)
+    assert counter.counts() == (5, 3)
 
     # a 500, QLever's answer to a bad query, is tried three times only
     calls = []
@@ -157,7 +159,7 @@ def test_retries(monkeypatch):
     with pytest.raises(urllib.error.HTTPError):
         services_module.retried(bad_query, tries=8, failures=counter, throttle=throttle)()
     assert len(calls) == 3
-    assert counter.counts() == (3, 1)
+    assert counter.counts() == (6, 3)
 
 
 def test_backoff_and_throttle(monkeypatch):

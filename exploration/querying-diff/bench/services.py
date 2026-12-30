@@ -118,12 +118,17 @@ def backoff(error: Exception, attempt: int) -> float:
 def retried(
     send: Callable,
     tries: int = 8,
+    busy_tries: int = 12,
     failures: SparqlFailures | None = None,
     throttle: Throttle | None = SPARQL_THROTTLE,
 ) -> Callable:
     """``send`` (an urlopen) through ``throttle``, repeated with backoff on retryable errors; a
     refused request pauses all requests of the throttle. The requests that fail for good are
-    counted in ``failures``."""
+    counted in ``failures``.
+
+    A request the endpoint did not serve (rate limit, gateway error) is sent up to ``busy_tries``
+    times, about 6 min of backoff: qlever.dev's limit outlasts the 2.5 min of 8 tries, and a row
+    with a refused request has to run again. Other errors are sent up to ``tries`` times."""
 
     def attempt_once(*args, **kwargs):
         if throttle is None:
@@ -132,13 +137,14 @@ def retried(
             return send(*args, **kwargs)
 
     def with_retries(*args, **kwargs):
-        for attempt in range(tries):
+        for attempt in range(max(tries, busy_tries)):
             try:
                 return attempt_once(*args, **kwargs)
             except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
                 # QLever answers a bad query with 500: worth a quick retry, not a long wait
                 server_error = getattr(e, "code", None) == 500
-                if attempt == tries - 1 or not is_retryable(e) or (server_error and attempt >= 2):
+                limit = busy_tries if is_unavailable(e) else tries
+                if attempt >= limit - 1 or not is_retryable(e) or (server_error and attempt >= 2):
                     if failures is not None:
                         failures.add(e)
                     raise

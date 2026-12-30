@@ -1,0 +1,39 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Incremental query edits on DBpedia, UniProt by base query size $k_{query}$ and number of added or removed nodes with their link $k_{diff}$ (at least one node is left, so $k_{diff}<k_{query}$ for removals). Mixed: $k_{diff}$ steps in random order, each adding or removing a node with its link, at least one of each (so $k_{diff}\geq 2$). $F_{1,edit}$: $F_1$ of the node and link changes the agent made against the requested ones; Exact: share of results isomorphic to the target query graph. Per row group and column, the best mean is \textbf{bold}, the runner-up \underline{underlined}.}
+\label{tab:diff_k}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllcccccc@{}}
+\toprule
+ &  &  & \multicolumn{2}{c}{$k_{diff}=1$} & \multicolumn{2}{c}{$k_{diff}=2$} & \multicolumn{2}{c}{$k_{diff}=3$} \\
+\cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+Edit & $k_{query}$ & \gls{lm} & $F_{1,edit}$ $\uparrow$ & Exact $\uparrow$ & $F_{1,edit}$ $\uparrow$ & Exact $\uparrow$ & $F_{1,edit}$ $\uparrow$ & Exact $\uparrow$ \\
+\midrule
+Add & 2 & Qwen3.8 27B & 0.86 & 0.81 & 0.89 & 0.74 & 0.92 & 0.73 \\
+\midrule
+Add & 3 & Qwen3.8 27B & 0.90 & 0.86 & 0.93 & 0.81 & 0.93 & 0.77 \\
+\midrule
+Add & 5 & Qwen3.8 27B & 0.95 & 0.93 & 0.95 & 0.89 & 0.91 & 0.67 \\
+\midrule
+Add & 7 & Qwen3.8 27B & 0.86 & 0.81 & 0.91 & 0.77 & 0.89 & 0.64 \\
+\midrule
+Remove & 2 & Qwen3.8 27B & 0.98 & 0.92 & -- & -- & -- & -- \\
+\midrule
+Remove & 3 & Qwen3.8 27B & 0.98 & 0.96 & 0.99 & 0.94 & -- & -- \\
+\midrule
+Remove & 5 & Qwen3.8 27B & 0.99 & 0.98 & 1.00 & 1.00 & 0.99 & 0.93 \\
+\midrule
+Remove & 7 & Qwen3.8 27B & 0.99 & 0.98 & 1.00 & 0.99 & 1.00 & 0.98 \\
+\midrule
+Mixed & 2 & Qwen3.8 27B & -- & -- & 0.94 & 0.85 & 0.93 & 0.76 \\
+\midrule
+Mixed & 3 & Qwen3.8 27B & -- & -- & 0.95 & 0.84 & 0.94 & 0.74 \\
+\midrule
+Mixed & 5 & Qwen3.8 27B & -- & -- & 0.97 & 0.90 & 0.98 & 0.91 \\
+\midrule
+Mixed & 7 & Qwen3.8 27B & -- & -- & 0.92 & 0.76 & 0.95 & 0.79 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

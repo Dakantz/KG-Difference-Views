@@ -1,0 +1,29 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Side effects and effort of incremental edits, means over all datasets and base query sizes. Kept: share of the elements to be kept that are left untouched; Tokens: input and output tokens over all \gls{lm} calls of an edit. Mixed: $k_{diff}$ steps in random order, each adding or removing a node with its link, at least one of each (so $k_{diff}\geq 2$).}
+\label{tab:diff_effort}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllccccccc@{}}
+\toprule
+Edit & $k_{diff}$ & \gls{lm} & Kept $\uparrow$ & $F_{1,node}$ $\uparrow$ & $F_{1,rel.}$ $\uparrow$ & Tool calls & Tool errors & Tokens & Time [s] \\
+\midrule
+Add & 1 & Qwen3.8 27B & 1.00 & 0.99 & 0.98 & 4.97 & 0.11 & 18k & 33.1 \\
+\midrule
+Add & 2 & Qwen3.8 27B & 1.00 & 0.99 & 0.98 & 9.31 & 0.30 & 26k & 55.2 \\
+\midrule
+Add & 3 & Qwen3.8 27B & 0.99 & 0.99 & 0.96 & 14.49 & 0.69 & 40k & 84.5 \\
+\midrule
+Remove & 1 & Qwen3.8 27B & 0.98 & 0.98 & 1.00 & 1.14 & 0.00 & 5k & 8.9 \\
+\midrule
+Remove & 2 & Qwen3.8 27B & 0.99 & 0.99 & 1.00 & 2.14 & 0.00 & 6k & 12.6 \\
+\midrule
+Remove & 3 & Qwen3.8 27B & 0.99 & 0.99 & 0.98 & 3.16 & 0.00 & 7k & 18.6 \\
+\midrule
+Mixed & 2 & Qwen3.8 27B & 0.99 & 0.98 & 0.97 & 6.26 & 0.11 & 20k & 38.9 \\
+\midrule
+Mixed & 3 & Qwen3.8 27B & 1.00 & 0.97 & 0.96 & 9.34 & 0.25 & 26k & 54.8 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

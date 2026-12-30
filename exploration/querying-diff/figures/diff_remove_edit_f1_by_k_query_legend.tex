@@ -1,0 +1,70 @@
+% This file was created with tikzplotlib v0.10.1.post13.
+\begin{tikzpicture}
+
+\definecolor{darkgrey176}{RGB}{176,176,176}
+\definecolor{gainsboro221}{RGB}{221,221,221}
+\definecolor{steelblue68119170}{RGB}{68,119,170}
+
+\begin{axis}[
+height=0.55\linewidth,
+legend cell align={left},
+legend style={fill opacity=0.8, draw opacity=1, text opacity=1, at={(0.5,1)}, anchor=south, draw=none},
+legend style={font=\footnotesize, draw=none, fill=none, at={(0.5,1.02)}, anchor=south},
+tick align=outside,
+tick pos=left,
+width=\linewidth,
+x grid style={darkgrey176},
+xlabel={\(\displaystyle k_{query}\)},
+xmin=-0.15, xmax=3.15,
+xtick style={color=black},
+xtick={0,1,2,3},
+xticklabels={2,3,5,7},
+y grid style={gainsboro221},
+ylabel={Mean \(\displaystyle F_{1,edit}\)},
+ymajorgrids,
+ymin=0, ymax=1.02,
+ytick style={color=black}
+]
+\path [draw=steelblue68119170, line width=0.52pt]
+(axis cs:0,0.96716108073138)
+--(axis cs:0,0.993950030379731);
+
+\path [draw=steelblue68119170, line width=0.52pt]
+(axis cs:1,0.972184625429876)
+--(axis cs:1,0.997061406316155);
+
+\path [draw=steelblue68119170, line width=0.52pt]
+(axis cs:2,0.991144119699578)
+--(axis cs:2,0.99872480766935);
+
+\path [draw=steelblue68119170, line width=0.52pt]
+(axis cs:3,0.991644321856405)
+--(axis cs:3,0.999787857075773);
+
+\addplot [line width=0.52pt, steelblue68119170, mark=-, mark size=2, mark options={solid}, only marks]
+table {%
+0 0.96716108073138
+1 0.972184625429876
+2 0.991144119699578
+3 0.991644321856405
+};
+\addlegendentry{Qwen3.8 27B}
+\addplot [line width=0.52pt, steelblue68119170, mark=-, mark size=2, mark options={solid}, only marks]
+table {%
+0 0.993950030379731
+1 0.997061406316155
+2 0.99872480766935
+3 0.999787857075773
+};
+\addlegendentry{Qwen3.8 27B}
+\addplot [line width=0.52pt, steelblue68119170, mark=*, mark size=2, mark options={solid}]
+table {%
+0 0.980555555555556
+1 0.984623015873016
+2 0.994934463684464
+3 0.995716089466089
+};
+\addlegendentry{Qwen3.8 27B}
+\end{axis}
+
+\end{tikzpicture}

@@ -1,0 +1,79 @@
+% This file was created with tikzplotlib v0.10.1.post13.
+\begin{tikzpicture}
+
+\definecolor{darkgrey176}{RGB}{176,176,176}
+\definecolor{darkslategrey51}{RGB}{51,51,51}
+\definecolor{forestgreen3413651}{RGB}{34,136,51}
+\definecolor{gainsboro221}{RGB}{221,221,221}
+\definecolor{lightcoral238102119}{RGB}{238,102,119}
+\definecolor{steelblue31119180}{RGB}{31,119,180}
+\definecolor{steelblue68119170}{RGB}{68,119,170}
+
+\begin{axis}[
+height=0.55\linewidth,
+legend style={font=\footnotesize, draw=none, fill=none, at={(0.5,1.02)}, anchor=south},
+tick align=outside,
+tick pos=left,
+width=\linewidth,
+x grid style={darkgrey176},
+xmin=-0.425333333333333, xmax=0.425333333333333,
+xtick style={color=black},
+xtick={0},
+xticklabels={Qwen3.8 27B},
+y grid style={gainsboro221},
+ylabel={Mean \(\displaystyle F_{1,edit}\)},
+ymajorgrids,
+ymin=0, ymax=1.02,
+ytick style={color=black}
+]
+\draw[draw=none,fill=steelblue68119170] (axis cs:-0.386666666666667,0) rectangle (axis cs:-0.146666666666667,0.86391369047619);
+\addlegendimage{ybar,ybar legend,draw=none,fill=steelblue68119170}
+\addlegendentry{Add}
+
+\draw[draw=none,fill=lightcoral238102119] (axis cs:-0.12,0) rectangle (axis cs:0.12,0.987790604457271);
+\addlegendimage{ybar,ybar legend,draw=none,fill=lightcoral238102119}
+\addlegendentry{Remove}
+
+\draw[draw=none,fill=forestgreen3413651] (axis cs:0.146666666666667,0) rectangle (axis cs:0.386666666666667,0.926132136093074);
+\addlegendimage{ybar,ybar legend,draw=none,fill=forestgreen3413651}
+\addlegendentry{Mixed}
+
+\path [draw=darkslategrey51, semithick]
+(axis cs:-0.266666666666667,0.837964732955159)
+--(axis cs:-0.266666666666667,0.889862647997222);
+
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+-0.266666666666667 0.837964732955159
+};
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+-0.266666666666667 0.889862647997222
+};
+\path [draw=darkslategrey51, semithick]
+(axis cs:0,0.981444977966061)
+--(axis cs:0,0.994136230948481);
+
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+0 0.981444977966061
+};
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+0 0.994136230948481
+};
+\path [draw=darkslategrey51, semithick]
+(axis cs:0.266666666666667,0.907908502912867)
+--(axis cs:0.266666666666667,0.94435576927328);
+
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+0.266666666666667 0.907908502912867
+};
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+0.266666666666667 0.94435576927328
+};
+\end{axis}
+
+\end{tikzpicture}

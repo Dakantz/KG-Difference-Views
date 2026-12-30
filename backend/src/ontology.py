@@ -19,7 +19,7 @@ from rdflib.plugins.parsers.notation3 import BadSyntax
 import sparql_parse_lock  # noqa: F401  rdflib's SPARQL parser is not thread-safe
 from eval_config import MultimodalConfig
 
-from utils import to_prefix
+from utils import repair_iri_brackets, to_prefix
 
 
 class Prefix(BaseModel):
@@ -106,6 +106,14 @@ class OntologyConfig(BaseModel):
         return config
 
 
+class SparqlEndpointError(RuntimeError):
+    """The SPARQL endpoint answered a query with an HTTP error."""
+
+    def __init__(self, code, message: str):
+        super().__init__(f"SPARQL endpoint error {code}: {message}")
+        self.code = code
+
+
 INT_COMPATIBLE_TYPES = [
     "http://www.w3.org/2001/XMLSchema#int",
     "http://www.w3.org/2001/XMLSchema#integer",
@@ -152,6 +160,7 @@ class OntologyManager:
         return ns_man
 
     def wrap_iri(self, s: str) -> str:
+        s = repair_iri_brackets(s)
         if (
             s.startswith("http://")
             or s.startswith("https://")
@@ -176,21 +185,29 @@ class OntologyManager:
         q = prefixes + "\n" + q
         return q
 
+    @staticmethod
+    def __run(graph: Graph, q: str):
+        """``graph.query(q)``, raising SparqlEndpointError where rdflib's SPARQLStore returns
+        the HTTP error of the endpoint as a ``(code, message, None)`` tuple (POST requests)."""
+        res = graph.query(q)
+        if isinstance(res, tuple):
+            code, message = res[0], res[1] if len(res) > 1 else ""
+            raise SparqlEndpointError(code, message)
+        return res
+
     def __query(self, q: str):
         # add prefixes to the query
         q = self.__prefix_query(q)
-        # print("Querying:", q)
-        res = list(self.onto.query(q))
+        res = list(self.__run(self.onto, q))
         if self.addtional_graph is not None:
-            add_res = list(self.addtional_graph.query(q))
-            res.extend(add_res)
+            res.extend(self.__run(self.addtional_graph, q))
         return res
 
     def __queries_res_raw(self, q: str):
         q = self.__prefix_query(q)
-        res = [self.onto.query(q)]
+        res = [self.__run(self.onto, q)]
         if self.addtional_graph is not None:
-            res.append(self.addtional_graph.query(q))
+            res.append(self.__run(self.addtional_graph, q))
         return res
 
     def __subjects_for(self, q: str, **enrich_kwargs) -> list[Subject]:
@@ -275,13 +292,15 @@ class OntologyManager:
     def get_instances(self, query: InstanceQuery) -> list[Instance]:
         if query.q is None:
             query.q = ""
+        cls = self.wrap_iri(query.cls)
+        text = query.q.replace("\\", "\\\\").replace('"', '\\"')
         individuals = self.q_to_df_values(
             f"""SELECT DISTINCT ?ind ?ind_lbl
                     WHERE {{
-                        ?ind rdf:type {query.cls}.
+                        ?ind rdf:type {cls}.
                         ?ind rdfs:label ?ind_lbl.
                         FILTER (lang(?ind_lbl) IN ("{self.config.language}", ""))
-                        FILTER (CONTAINS(LCASE(?ind_lbl), LCASE("{query.q}")))
+                        FILTER (CONTAINS(LCASE(?ind_lbl), LCASE("{text}")))
                     }}
                     ORDER BY ?ind ?ind_lbl
                     LIMIT {query.limit} OFFSET {query.skip} 

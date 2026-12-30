@@ -31,9 +31,12 @@
         <div class="result_plot_stage" ref="stage_ref">
             <Loading v-if="ui_data.loading"></Loading>
             <div v-else-if="has_chart" class="result_plot_container">
-                <VuePlotly :data="chart_data" :layout="shown_layout" :config="{
-                    displayModeBar: false,
-                }"></VuePlotly>
+                <div ref="canvas_ref" class="result_plot_canvas">
+                    <VuePlotly :data="chart_data" :layout="shown_layout" :config="{
+                        displayModeBar: false,
+                    }"></VuePlotly>
+                    <PlotLegend v-if="legend" :legend="legend" :host="canvas_ref" :collapsible="!figure_mode"></PlotLegend>
+                </div>
                 <OnsetBtn v-if="!figure_mode" @click="initDownloadData" :toggleable="false" size="small" icon="mdi-download">Download Data
                 </OnsetBtn>
             </div>
@@ -51,7 +54,7 @@
 </template>
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, defineProps, watch, computed, reactive, inject } from 'vue'
-import { FIGURE_MODE } from '@/utils/figure'
+import { FIGURE_MODE, FIGURE_PLOT_LEGEND } from '@/utils/figure'
 import { Bar } from 'vue-chartjs'
 import type { NodeLinkRepository } from '@/utils/sparql/store';
 import { AggregateFunction, QueryProp, SubQueryType } from '@/utils/sparql/representation';
@@ -62,7 +65,8 @@ import { VuePlotly } from '@clalarco/vue3-plotly';
 import type { NodeLinkRepositoryDiff } from '@/utils/sparql/diff';
 import { ChartMode, PropSpecificType, PropType } from '@/utils/result-plot/plot-types';
 import { bucketizeData, analyzeProps, buildChartTraces, combineTraces, downloadDataAsCSV, propColumn, tensorProps, type TraceData } from '@/utils/result-plot/plot-builder';
-import { buildEmbeddingDiffTraces } from '@/utils/result-plot/plot-embedding-builder';
+import { buildEmbeddingDiffTraces, projectionLegend } from '@/utils/result-plot/plot-embedding-builder';
+import PlotLegend from './PlotLegend.vue';
 import { PlotCache, PlotCacheEntry } from '@/utils/result-plot/plot-cache';
 import { jsonClone } from '@/utils/parsing';
 import OnsetBtn from '@/components/ui/OnsetBtn.vue';
@@ -101,6 +105,9 @@ const stage_ref = ref<HTMLDivElement | null>(null)
 const DOWNLOAD_ROW = 36
 // paper figures (FigureView): the plot fills the panel (also when it is resized), tight margins
 const figure_mode = inject(FIGURE_MODE, false)
+// the figure page can leave the legend out (spec plot_legend)
+const figure_legend = inject(FIGURE_PLOT_LEGEND, null)
+const canvas_ref = ref<HTMLDivElement | null>(null)
 const container_size = reactive({ width: 0, height: 0, message: 0 })
 const FIGURE_MARGIN = { l: 8, r: 8, b: 8, pad: 2 }
 const shown_layout = computed(() => {
@@ -108,7 +115,8 @@ const shown_layout = computed(() => {
     if (!figure_mode || !(container_size.width > 0)) {
         return options
     }
-    const legend = chart_data.value.length > 1
+    // Plotly's legend: the previous and current traces of a chart (projections have PlotLegend)
+    const legend = chart_data.value.length > 1 && ui_data.chart_mode != ChartMode.DIM_REDUCED
     const title = !!options.title?.text
     return {
         ...options,
@@ -142,6 +150,10 @@ const has_chart = computed(() => chart_data.value.some((trace) => {
     const t = trace as { x?: unknown[], y?: unknown[], z?: unknown[] }
     return (t.x?.length ?? 0) > 0 || (t.y?.length ?? 0) > 0 || (t.z?.length ?? 0) > 0
 }))
+/** the legend of a projection's colours (none for other charts, or if the figure leaves it out) */
+const legend = computed(() => ui_data.chart_mode == ChartMode.DIM_REDUCED && (figure_legend?.value ?? true)
+    ? projectionLegend(chart_data.value)
+    : null)
 const chart_options = ref({
     bargap: 0.05,
     bargroupgap: 0.2,
@@ -731,6 +743,12 @@ watch(() => diff, () => {
     gap: var(--space-1);
     max-width: 100%;
     max-height: 100%;
+}
+
+/* the legend is placed over the plot area (PlotLegend) */
+.result_plot_canvas {
+    position: relative;
+    max-width: 100%;
 }
 
 .result_plot_message {

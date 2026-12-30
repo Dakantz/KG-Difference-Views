@@ -1,0 +1,8 @@
+# the root .gitignore drops *.csv, *.md and results/, but the queries, runs, tables and
+# figures of these benchmarks are kept as artifacts
+!results/
+!*.csv
+!README.md
+.env
+data/
+*.tmp

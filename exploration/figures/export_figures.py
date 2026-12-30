@@ -27,6 +27,7 @@ Spec format (see specs/*.json):
       "width": 1400, "height": 520,        # figure size in CSS pixels
       "panels": ["editor", "results"],     # shown panels, also exported one by one
       "results_width": 520, "history_width": 420, "colour_blind": false,
+      "plot_legend": true,                 # the legend of a projection (dim-reduced results plot)
       "zoom": "fit",                       # the query fills the editor (default), or a fixed CSS zoom
       "fit_padding": 12, "max_zoom": 4,    # free pixels around the fitted query, its largest zoom
       "settle": 1.5,                       # seconds of no loading animation before a capture
@@ -368,6 +369,7 @@ def render(driver, spec: dict, args) -> None:
         **({"fit": True, "zoom": 1} if zoom == "fit" else {"fit": False, "zoom": zoom}),
         "fit_padding": spec.get("fit_padding", 12), "max_zoom": spec.get("max_zoom", 4),
         "colour_blind": spec.get("colour_blind", args.colour_blind),
+        "plot_legend": spec.get("plot_legend", True),
     }
     spec["panels"] = layout["panels"]
     scale = args.scale

@@ -57,6 +57,33 @@ def test_instances_search_and_paging(ontology):
     assert [i.label for i in ontology.get_instances(InstanceQuery(cls=dbo("Ship"), limit=1, skip=1))] == ["HMS Victory"]
 
 
+def test_instances_of_unwrapped_iri_and_quoted_text(ontology):
+    ship = dbo("Ship")[1:-1]
+    assert [i.label for i in ontology.get_instances(InstanceQuery(cls=ship))] == ["Bounty", "HMS Victory"]
+    assert ontology.get_instances(InstanceQuery(cls=dbo("Ship"), q='a "b" \\c')) == []
+
+
+def test_iri_with_a_dropped_bracket(ontology):
+    ship = dbo("Ship")
+    assert ontology.wrap_iri(ship[:-1]) == ship
+    assert ontology.instance_count(ship[:-1]) == ontology.instance_count(ship)
+    assert ontology.outgoing_edges_for(ship[:-1]) == ontology.outgoing_edges_for(ship)
+
+
+def test_endpoint_errors_raise(ontology, monkeypatch):
+    from ontology import SparqlEndpointError
+
+    # rdflib's SPARQLStore returns an HTTP error of a POST request as a tuple
+    monkeypatch.setattr(ontology.onto, "query", lambda q: (400, "HTTP Error 400: Bad Request", None))
+    for call in (
+        lambda: ontology.instance_count(dbo("Ship")),
+        lambda: ontology.q_to_df_values("SELECT ?s WHERE { ?s ?p ?o }"),
+        lambda: ontology.get_instances(InstanceQuery(cls=dbo("Ship"))),
+    ):
+        with pytest.raises(SparqlEndpointError, match="400"):
+            call()
+
+
 def test_labels(ontology):
     assert ontology.label_for(dbo("Ship")) == "ship"
     # only the configured language

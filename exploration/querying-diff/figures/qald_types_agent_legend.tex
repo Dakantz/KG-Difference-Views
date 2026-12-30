@@ -1,0 +1,85 @@
+% This file was created with tikzplotlib v0.10.1.post13.
+\begin{tikzpicture}
+
+\definecolor{darkgrey176}{RGB}{176,176,176}
+\definecolor{darkslategrey51}{RGB}{51,51,51}
+\definecolor{gainsboro221}{RGB}{221,221,221}
+\definecolor{steelblue31119180}{RGB}{31,119,180}
+\definecolor{steelblue68119170}{RGB}{68,119,170}
+
+\begin{axis}[
+height=0.55\linewidth,
+legend cell align={left},
+legend style={fill opacity=0.8, draw opacity=1, text opacity=1, at={(0.5,1)}, anchor=south, draw=none},
+legend style={font=\footnotesize, draw=none, fill=none, at={(0.5,1.02)}, anchor=south},
+tick align=outside,
+tick pos=left,
+width=\linewidth,
+x grid style={darkgrey176},
+xmin=-0.646, xmax=5.646,
+xtick style={color=black},
+xtick={0,1,2,3,4,5},
+xticklabel style={rotate=25.0,anchor=east},
+xticklabels={Single triple,Multiple triples,Filter,Count,Superlative,Yes/no},
+y grid style={gainsboro221},
+ylabel={Mean answer \(\displaystyle F_1\)},
+ymajorgrids,
+ymin=0, ymax=1.02,
+ytick style={color=black}
+]
+\draw[draw=none,fill=steelblue68119170] (axis cs:-0.36,0) rectangle (axis cs:0.36,0.235373611332105);
+\addlegendimage{ybar,ybar legend,draw=none,fill=steelblue68119170}
+\addlegendentry{Qwen3.8 27B}
+
+\draw[draw=none,fill=steelblue68119170] (axis cs:0.64,0) rectangle (axis cs:1.36,0.265543764033819);
+\draw[draw=none,fill=steelblue68119170] (axis cs:1.64,0) rectangle (axis cs:2.36,0);
+\draw[draw=none,fill=steelblue68119170] (axis cs:2.64,0) rectangle (axis cs:3.36,0.125);
+\draw[draw=none,fill=steelblue68119170] (axis cs:3.64,0) rectangle (axis cs:4.36,0);
+\draw[draw=none,fill=steelblue68119170] (axis cs:4.64,0) rectangle (axis cs:5.36,0.5);
+\path [draw=darkslategrey51, semithick]
+(axis cs:0,0.112387649961244)
+--(axis cs:0,0.358359572702965);
+
+\path [draw=darkslategrey51, semithick]
+(axis cs:1,0.127683580607935)
+--(axis cs:1,0.403403947459704);
+
+\path [draw=darkslategrey51, semithick]
+(axis cs:2,0)
+--(axis cs:2,0);
+
+\path [draw=darkslategrey51, semithick]
+(axis cs:3,0)
+--(axis cs:3,0.37);
+
+\path [draw=darkslategrey51, semithick]
+(axis cs:4,0)
+--(axis cs:4,0);
+
+\path [draw=darkslategrey51, semithick]
+(axis cs:5,0)
+--(axis cs:5,1);
+
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+0 0.112387649961244
+1 0.127683580607935
+2 0
+3 0
+4 0
+5 0
+};
+\addlegendentry{Qwen3.8 27B}
+\addplot [semithick, steelblue31119180, mark=-, mark size=2, mark options={solid,draw=darkslategrey51}, only marks]
+table {%
+0 0.358359572702965
+1 0.403403947459704
+2 0
+3 0.37
+4 0
+5 1
+};
+\addlegendentry{Qwen3.8 27B}
+\end{axis}
+
+\end{tikzpicture}

@@ -61,7 +61,9 @@ def json_schema_for(annotation: Any) -> dict:
         return {"type": _PRIMITIVES.get(type(args[0]), "string"), "enum": list(args)}
     if origin in (typing.Union, types.UnionType):
         members = [a for a in args if a is not type(None)]
-        schema = json_schema_for(members[0]) if len(members) == 1 else {"type": "string"}
+        schema = (
+            json_schema_for(members[0]) if len(members) == 1 else {"type": "string"}
+        )
         if len(members) < len(args):
             # nullable: strict tool schemas require every parameter, optional ones accept null
             schema = {**schema, "type": [schema["type"], "null"]}
@@ -76,7 +78,9 @@ def json_schema_for(annotation: Any) -> dict:
     return {"type": _PRIMITIVES.get(annotation, "string")}
 
 
-_SECTION = re.compile(r"^\s*(Args|Arguments|Parameters|Returns|Raises|Example|Examples):\s*$")
+_SECTION = re.compile(
+    r"^\s*(Args|Arguments|Parameters|Returns|Raises|Example|Examples):\s*$"
+)
 _ARG_LINE = re.compile(r"^\s*(\*{0,2}\w+)\s*(?:\(([^)]*)\))?\s*:\s*(.*)$")
 
 
@@ -125,18 +129,26 @@ class ToolSpec:
     group: str | None = None
 
     @classmethod
-    def from_method(cls, func: Callable, strict: bool = True, group: str | None = None) -> "ToolSpec":
+    def from_method(
+        cls, func: Callable, strict: bool = True, group: str | None = None
+    ) -> "ToolSpec":
         description, arg_docs = parse_docstring(func.__doc__)
         hints = typing.get_type_hints(func)
         parameters: dict[str, dict] = {}
         required: list[str] = []
         for name, param in inspect.signature(func).parameters.items():
-            if name == "self" or param.kind in (param.VAR_POSITIONAL, param.VAR_KEYWORD):
+            if name == "self" or param.kind in (
+                param.VAR_POSITIONAL,
+                param.VAR_KEYWORD,
+            ):
                 continue
             schema = json_schema_for(hints.get(name, param.annotation))
             if name in arg_docs:
                 schema["description"] = arg_docs[name]
-            if param.default is not inspect.Parameter.empty and param.default is not None:
+            if (
+                param.default is not inspect.Parameter.empty
+                and param.default is not None
+            ):
                 schema["default"] = (
                     param.default.value
                     if isinstance(param.default, enum.Enum)
@@ -180,7 +192,9 @@ def tool(strict: bool = True, group: str | None = None):
 
     def wrap(func: Callable) -> Callable:
         assert not func.__name__.startswith("_"), "Only public methods can be tools"
-        setattr(func, _TOOL_ATTR, ToolSpec.from_method(func, strict=strict, group=group))
+        setattr(
+            func, _TOOL_ATTR, ToolSpec.from_method(func, strict=strict, group=group)
+        )
         return func
 
     return wrap
@@ -251,7 +265,11 @@ class ToolCollection:
     def call(self, name: str, arguments: str | dict | None) -> ToolResult:
         """Run tool ``name`` with the model's (JSON) arguments, never raises."""
         try:
-            args = json.loads(arguments or "{}") if isinstance(arguments, str) else dict(arguments or {})
+            args = (
+                json.loads(arguments or "{}")
+                if isinstance(arguments, str)
+                else dict(arguments or {})
+            )
         except json.JSONDecodeError as e:
             return ToolResult(name, {}, error=f"Arguments are not valid JSON: {e}")
         if not isinstance(args, dict):
@@ -259,15 +277,21 @@ class ToolCollection:
         spec = self.active_tools().get(name)
         if spec is None:
             return ToolResult(
-                name, args, error=f"Tool {name} not found, available: {self.tool_names()}"
+                name,
+                args,
+                error=f"Tool {name} not found, available: {self.tool_names()}",
             )
         unknown = set(args) - set(spec.parameters)
         if unknown:
-            return ToolResult(name, args, error=f"Unknown arguments {sorted(unknown)} for {name}.")
+            return ToolResult(
+                name, args, error=f"Unknown arguments {sorted(unknown)} for {name}."
+            )
         try:
             return ToolResult(name, args, output=to_jsonable(spec.func(self, **args)))
         except ToolError as e:
             return ToolResult(name, args, error=str(e))
         except Exception as e:
             traceback.print_exc()
-            return ToolResult(name, args, error=f"Tool {name} raised {type(e).__name__}: {e}")
+            return ToolResult(
+                name, args, error=f"Tool {name} raised {type(e).__name__}: {e}"
+            )

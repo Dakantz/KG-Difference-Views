@@ -639,10 +639,14 @@ OPTIONAL {{?obj rdfs:label ?obj_lbl.}}
         )[0]
 
     def get_parents(self, cls: str) -> list[str]:
+        if cls.startswith("_:"):
+            # a blank node (e.g. an OWL restriction) would be a variable in the query,
+            # matching every node in the store
+            return [cls]
         cls = self.wrap_iri(cls)
         if cls not in self.__parents_cache:
             parents = self.q_to_df_values(
-                f"""SELECT DISTINCT ?p WHERE {{ {cls} rdfs:subClassOf* ?p. }}"""
+                f"""SELECT DISTINCT ?p WHERE {{ {cls} rdfs:subClassOf* ?p. FILTER(isIRI(?p)) }}"""
             )
             self.__parents_cache[cls] = (
                 [to_prefix(p, self.namespaces()) for p in parents["p"].to_list()]

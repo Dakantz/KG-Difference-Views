@@ -197,3 +197,8 @@ def test_get_parents_match_subject_ids(ontology):
 def test_get_parents(ontology):
     assert ontology.get_parents(f"{DBO}Place") == [dbo("Place")]
     assert ontology.get_parents("<urn:unknown>") == ["<urn:unknown>"]
+
+
+def test_get_parents_of_blank_node(ontology):
+    # in a query, a blank node would match every subject, literal "parents" included
+    assert ontology.get_parents("_:bn1") == ["_:bn1"]
